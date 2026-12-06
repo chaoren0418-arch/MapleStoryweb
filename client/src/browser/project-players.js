@@ -1,3 +1,5 @@
+import { t } from "../online/i18n.js";
+
 const REFRESH_MS = 10000;
 const REQUEST_TIMEOUT_MS = 5000;
 
@@ -26,10 +28,10 @@ export function initializeProjectPlayers(signal) {
         throw new Error("Invalid player count");
       }
       if (!signal.aborted) {
-        element.textContent = `Players online: ${onlinePlayers}`;
+        element.textContent = t.playersOnline(onlinePlayers);
       }
     } catch {
-      if (!signal.aborted) element.textContent = "Players online: —";
+      if (!signal.aborted) element.textContent = t.playersOnlinePlaceholder;
     } finally {
       if (!signal.aborted) timer = setTimeout(refresh, REFRESH_MS);
     }

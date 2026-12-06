@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 function node(tag, className, text = "") {
   const element = document.createElement(tag);
   element.className = className;
@@ -15,12 +17,12 @@ export class AccountRecovery {
     this.window = node("section", "online-registration inspection-chrome");
     this.window.setAttribute("role", "dialog");
     this.window.setAttribute("aria-modal", "true");
-    this.window.setAttribute("aria-label", "Recover your account");
+    this.window.setAttribute("aria-label", t.recoverAccount);
     const header = node("header", "online-registration-titlebar");
     const close = node("button", "online-registration-close", "×");
     close.type = "button";
-    close.setAttribute("aria-label", "Close account recovery");
-    header.append(node("span", "", "Recover your account"), close);
+    close.setAttribute("aria-label", t.closeAccountRecovery);
+    header.append(node("span", "", t.recoverAccount), close);
     this.form = this.buildForm();
     this.window.append(header, this.form);
     this.overlay.append(this.window);
@@ -42,11 +44,7 @@ export class AccountRecovery {
   buildForm() {
     const form = node("form", "online-registration-form");
     form.append(
-      node(
-        "p",
-        "online-registration-instructions",
-        "Enter the email address associated with your account. Email recovery is not available yet.",
-      ),
+      node("p", "online-registration-instructions", t.recoveryInstructions),
     );
     const label = node("label", "online-login-row");
     this.email = node("input", "");
@@ -54,12 +52,12 @@ export class AccountRecovery {
     this.email.required = true;
     this.email.maxLength = 254;
     this.email.autocomplete = "email";
-    this.email.setAttribute("aria-label", "Recovery email address");
-    label.append(node("span", "", "Email address"), this.email);
+    this.email.setAttribute("aria-label", t.recoveryEmailAria);
+    label.append(node("span", "", t.emailAddress), this.email);
     this.status = node("p", "online-registration-status");
     this.status.setAttribute("role", "status");
     const actions = node("div", "online-registration-actions");
-    const submit = node("button", "", "Continue");
+    const submit = node("button", "", t.continueLabel);
     submit.type = "submit";
     actions.append(submit);
     form.append(label, this.status, actions);
@@ -85,8 +83,7 @@ export class AccountRecovery {
   submit(event) {
     event.preventDefault();
     if (!this.form.reportValidity()) return;
-    this.status.textContent =
-      "Email recovery is coming soon. No email has been sent. Please contact the server administrator for help.";
+    this.status.textContent = t.recoveryComingSoon;
   }
 
   key(event) {

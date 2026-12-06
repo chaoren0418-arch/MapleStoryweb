@@ -10,6 +10,7 @@ import { UIRasterPlane } from "../ui/ui-raster-plane.js";
 import { createProfile } from "../profile/profile-validation.js";
 import { LoginBackdrop } from "./login-backdrop.js";
 import { OnlineDialogs } from "./dialogs.js";
+import { t } from "./i18n.js";
 
 const MAX_CHARACTERS = 64;
 // 00605975 visits i + page*3; 00606ba9 positions all three avatars together.
@@ -23,15 +24,15 @@ const MAX_PASSWORD = 256;
 const STAT_KEYS = ["str", "dex", "int", "luk"];
 /** 00618026 paints the eight Info choices first, followed by gender (row8). */
 const CREATE_ROWS = [
-  ["face", "Face"],
-  ["hairBase", "Hair"],
-  ["hairColor", "Hair colour"],
-  ["skin", "Skin"],
-  ["top", "Top"],
-  ["bottom", "Bottom"],
-  ["shoes", "Shoes"],
-  ["weapon", "Weapon"],
-  ["gender", "Gender"],
+  ["face", t.rowFace],
+  ["hairBase", t.rowHair],
+  ["hairColor", t.rowHairColor],
+  ["skin", t.rowSkin],
+  ["top", t.rowTop],
+  ["bottom", t.rowBottom],
+  ["shoes", t.rowShoes],
+  ["weapon", t.rowWeapon],
+  ["gender", t.rowGender],
 ];
 /** Apparel the original create packet always carried, in its transmitted order. */
 const CREATE_GEAR = ["top", "bottom", "shoes", "weapon"];
@@ -44,45 +45,7 @@ function localError(message) {
   return error;
 }
 
-const FAILURE_TEXT = new Map([
-  [
-    "CHARACTER_BUSY",
-    "That character is still connected elsewhere. Wait a moment and enter again.",
-  ],
-  ["NAME_TAKEN", "That name is already used. Choose another one."],
-  [
-    "CHARACTER_LIMIT",
-    "This account already has the maximum number of characters.",
-  ],
-  ["POW_INVALID", "The proof-of-work challenge was rejected. Try again."],
-  [
-    "RATE_LIMITED",
-    "Too many attempts just now. Wait a few seconds and try again.",
-  ],
-  ["INVALID_CREDENTIALS", "The account name or password was rejected."],
-  ["UNAUTHENTICATED", "The account name or password was rejected."],
-  [
-    "CONTENT_MISMATCH",
-    "This client build does not match the server content. Reload the page to update it.",
-  ],
-  ["TRANSPORT_CLOSED", "The connection to the server was lost. Try again."],
-  ["NETWORK_ERROR", "The connection to the server was lost. Try again."],
-  ["SOCKET_ERROR", "The connection to the server was lost. Try again."],
-  [
-    "NOT_ALLOWED",
-    "The server refused that request for this session. Sign in again.",
-  ],
-  [
-    "INVALID_MESSAGE",
-    "The server rejected those values. Check the name, stats and look.",
-  ],
-  ["NOT_FOUND", "That character no longer exists. Refresh the list."],
-  ["SERVER_BUSY", "The server is busy right now. Try again in a moment."],
-  [
-    "REQUEST_FAILED",
-    "The server request failed. Check the account or connection and retry.",
-  ],
-]);
+const FAILURE_TEXT = new Map(Object.entries(t.errors));
 
 function failureText(error, code) {
   if (
@@ -92,7 +55,7 @@ function failureText(error, code) {
   ) {
     return error.message;
   }
-  return FAILURE_TEXT.get(code) ?? `The server request failed (${code}).`;
+  return FAILURE_TEXT.get(code) ?? t.requestFailedCode(code);
 }
 
 /** Create rows use the original category name for their fallback label. */
@@ -198,7 +161,7 @@ export class OnlineLogin {
     this.listeners = [];
     this.controller = new AbortController();
     this.host = element("section", "online-login");
-    this.host.setAttribute("aria-label", "Online MapleStory sign in");
+    this.host.setAttribute("aria-label", t.loginAria);
     this.window = element("div", "online-login-window");
     const body = element("div", "online-login-body");
     this.buildAccountStage(body);
@@ -212,7 +175,7 @@ export class OnlineLogin {
     this.recovery = new AccountRecovery(this);
     this.resize(app.screen.width, app.screen.height);
     this.installCues();
-    this.setStatus("Preparing the sign in window…");
+    this.setStatus(t.preparingSignIn);
     this.renderStage();
   }
 
@@ -259,23 +222,23 @@ export class OnlineLogin {
 
   buildAccountStage(body) {
     const stage = element("div", "online-login-account");
-    this.signUpTab = element("button", "online-login-register", "Register");
+    this.signUpTab = element("button", "online-login-register", t.register);
     this.signUpTab.type = "button";
     this.signUpTab.setAttribute("aria-haspopup", "dialog");
     this.listen(this.signUpTab, "click", () => this.openRegistration());
     stage.append(this.signUpTab);
     const form = element("form", "online-login-form");
     form.autocomplete = "on";
-    this.name = textInput("name", "Account name", 16);
-    this.password = passwordInput("password", "Password", "current-password");
+    this.name = textInput("name", t.accountName, 16);
+    this.password = passwordInput("password", t.password, "current-password");
     form.append(
-      field("Account name", this.name),
-      field("Password", this.password),
+      field(t.accountName, this.name),
+      field(t.password, this.password),
     );
     this.submitButton = element(
       "button",
       "online-login-button primary online-login-submit",
-      "Sign in",
+      t.signIn,
     );
     this.submitButton.type = "submit";
     form.append(this.submitButton);
@@ -294,10 +257,10 @@ export class OnlineLogin {
   buildAccountTools(stage) {
     this.accountButtons = [];
     for (const [action, label, path, x, y] of [
-      ["home", "Homepage", "Title/BtHomePage", 524, 348],
-      ["quit", "Quit", "Title/BtQuit", 624, 348],
-      ["recovery", "Find login ID", "Title/BtLoginIDLost", 554, 301],
-      ["recovery", "Find password", "Title/BtPasswdLost", 636, 302],
+      ["home", t.homepage, "Title/BtHomePage", 524, 348],
+      ["quit", t.quit, "Title/BtQuit", 624, 348],
+      ["recovery", t.findLoginId, "Title/BtLoginIDLost", 554, 301],
+      ["recovery", t.findPassword, "Title/BtPasswdLost", 636, 302],
     ]) {
       const button = element(
         "button",
@@ -334,7 +297,7 @@ export class OnlineLogin {
     this.registrationWindow.tabIndex = -1;
     this.registrationWindow.setAttribute("role", "dialog");
     this.registrationWindow.setAttribute("aria-modal", "true");
-    this.registrationWindow.setAttribute("aria-label", "Create account");
+    this.registrationWindow.setAttribute("aria-label", t.createAccount);
     const titlebar = element("header", "online-registration-titlebar");
     this.registrationClose = element(
       "button",
@@ -342,9 +305,9 @@ export class OnlineLogin {
       "×",
     );
     this.registrationClose.type = "button";
-    this.registrationClose.setAttribute("aria-label", "Close registration");
+    this.registrationClose.setAttribute("aria-label", t.closeRegistration);
     titlebar.append(
-      element("span", "online-registration-title", "Create account"),
+      element("span", "online-registration-title", t.createAccount),
       this.registrationClose,
     );
     const form = this.buildRegistrationForm();
@@ -379,27 +342,27 @@ export class OnlineLogin {
   buildRegistrationForm() {
     const form = element("form", "online-registration-form");
     form.autocomplete = "on";
-    this.registrationName = textInput("registration-name", "Account name", 16);
+    this.registrationName = textInput("registration-name", t.accountName, 16);
     this.registrationPassword = passwordInput(
       "registration-password",
-      "Password",
+      t.password,
       "new-password",
     );
     this.registrationConfirm = passwordInput(
       "registration-confirm",
-      "Confirm password",
+      t.confirmPassword,
       "new-password",
     );
     const instructions = element(
       "p",
       "online-registration-instructions",
-      "Account names use 3–16 letters, digits, underscore or hyphen. Passwords use 8–256 characters.",
+      t.accountHint,
     );
     form.append(
       instructions,
-      field("Account name", this.registrationName),
-      field("Password", this.registrationPassword),
-      field("Confirm password", this.registrationConfirm),
+      field(t.accountName, this.registrationName),
+      field(t.password, this.registrationPassword),
+      field(t.confirmPassword, this.registrationConfirm),
     );
     this.registrationStatus = element("p", "online-registration-status");
     this.registrationStatus.setAttribute("role", "status");
@@ -407,13 +370,13 @@ export class OnlineLogin {
     this.registrationSubmit = element(
       "button",
       "online-registration-submit",
-      "Create account",
+      t.createAccount,
     );
     this.registrationSubmit.type = "submit";
     this.registrationCancel = element(
       "button",
       "online-registration-cancel",
-      "Cancel",
+      t.cancel,
     );
     this.registrationCancel.type = "button";
     const actions = element("div", "online-registration-actions");
@@ -435,7 +398,7 @@ export class OnlineLogin {
     this.registrationPreviousFocus = document.activeElement;
     this.registrationOverlay.hidden = false;
     this.window.inert = true;
-    this.setStatus("Choose an account name and password.");
+    this.setStatus(t.chooseAccountPassword);
     this.registrationName.focus();
   }
 
@@ -443,7 +406,7 @@ export class OnlineLogin {
     if (this.pending || this.destroyed || this.dialogs.open) return;
     const previousFocus = this.registrationPreviousFocus;
     this.resetRegistration();
-    this.setStatus("Sign in with your server account.");
+    this.setStatus(t.signInPrompt);
     if (previousFocus?.isConnected) previousFocus.focus();
     else this.signUpTab.focus();
   }
@@ -503,7 +466,7 @@ export class OnlineLogin {
     stage.hidden = true;
     this.roster = element("div", "online-login-roster");
     this.roster.setAttribute("role", "group");
-    this.roster.setAttribute("aria-label", "Characters");
+    this.roster.setAttribute("aria-label", t.characters);
     this.rosterSlots = [];
     for (let index = 0; index < CHARACTERS_PER_PAGE; index++) {
       this.rosterSlots.push(this.buildRosterSlot(index));
@@ -550,12 +513,12 @@ export class OnlineLogin {
     this.previous = element(
       "button",
       "online-login-button online-login-previous",
-      "Previous page",
+      t.previousPage,
     );
     this.next = element(
       "button",
       "online-login-button online-login-next",
-      "Next page",
+      t.nextPage,
     );
     for (const [button, delta] of [
       [this.previous, -1],
@@ -572,7 +535,7 @@ export class OnlineLogin {
     const detail = element("div", "online-login-character-detail");
     // 00603201 loads string 2976 and draws it at (36,99) without ranking data.
     detail.append(
-      element("span", "online-login-info-ranking", "Ranking Not Available"),
+      element("span", "online-login-info-ranking", t.rankingUnavailable),
     );
     this.characterInfo = {};
     for (const key of ["job", "level", "fame", ...STAT_KEYS]) {
@@ -606,27 +569,27 @@ export class OnlineLogin {
     this.enterButton = element(
       "button",
       "online-login-button primary online-login-enter",
-      "Enter the world",
+      t.enterWorld,
     );
     this.createButton = element(
       "button",
       "online-login-button online-login-new",
-      "Create character",
+      t.createCharacterBtn,
     );
     this.refreshButton = element(
       "button",
       "online-login-button online-login-refresh",
-      "Refresh",
+      t.refresh,
     );
     this.signOutButton = element(
       "button",
       "online-login-button online-login-signout",
-      "Sign out",
+      t.signOut,
     );
     this.deleteButton = element(
       "button",
       "online-login-button online-login-delete",
-      "Delete character",
+      t.deleteCharacter,
     );
     for (const button of [
       this.enterButton,
@@ -660,9 +623,9 @@ export class OnlineLogin {
     const character = this.characters[this.selected];
     if (!character) return;
     const confirmed = await this.dialogs.confirm({
-      title: "Delete character",
-      text: `Delete ${character.name}? This cannot be undone.`,
-      confirm: "Delete",
+      title: t.deleteCharacter,
+      text: t.confirmDelete(character.name),
+      confirm: t.delete,
     });
     if (!confirmed || this.pending || this.destroyed) return;
     await this.performDelete(character);
@@ -670,13 +633,13 @@ export class OnlineLogin {
 
   async performDelete(character) {
     const generation = ++this.generation;
-    this.setPending(true, `Deleting ${character.name}…`);
+    this.setPending(true, t.deleting(character.name));
     try {
       const characters = await this.transport.deleteCharacter(character.id);
       if (this.destroyed || generation !== this.generation) return;
       this.selected = 0;
       this.acceptCharacters(characters);
-      this.setStatus(`${character.name} was deleted.`);
+      this.setStatus(t.deleted(character.name));
     } catch (error) {
       if (this.destroyed || generation !== this.generation) return;
       // A character deleted by another tab is already gone; refresh instead of
@@ -701,7 +664,7 @@ export class OnlineLogin {
     const look = element("div", "online-login-look");
     this.createPreviewElement = element("div", "online-login-preview");
     this.createPreviewElement.setAttribute("role", "img");
-    this.createPreviewElement.setAttribute("aria-label", "Character preview");
+    this.createPreviewElement.setAttribute("aria-label", t.characterPreview);
     this.previewNote = element("p", "online-login-note", "");
     look.append(this.createPreviewElement, this.previewNote);
     this.createOptions = this.buildCreateOptions();
@@ -711,12 +674,12 @@ export class OnlineLogin {
     this.backButton = element(
       "button",
       "online-login-button online-login-back",
-      "Back",
+      t.back,
     );
     this.submitCreate = element(
       "button",
       "online-login-button primary online-login-create-submit",
-      "Create",
+      t.create,
     );
     for (const button of [this.backButton, this.submitCreate]) {
       button.type = "button";
@@ -751,7 +714,7 @@ export class OnlineLogin {
         button.type = "button";
         button.setAttribute(
           "aria-label",
-          `${button === previous ? "Previous" : "Next"} ${label.toLowerCase()}`,
+          `${button === previous ? t.previous : t.next} ${label}`,
         );
       }
       this.listen(previous, "click", () => this.cycleOption(field, -1));
@@ -771,8 +734,8 @@ export class OnlineLogin {
   /** Restore the retained NewChar dice assets as an explicit third browser step. */
   buildStatsStep() {
     const step = element("section", "online-login-stats-step");
-    step.setAttribute("aria-label", "Starting stats");
-    step.append(element("h2", "online-login-stats-title", "Starting stats"));
+    step.setAttribute("aria-label", t.startingStats);
+    step.append(element("h2", "online-login-stats-title", t.startingStats));
     this.statValues = {};
     for (const [index, key] of STAT_KEYS.entries()) {
       const output = element("output", "online-login-stat-value", "—");
@@ -781,15 +744,11 @@ export class OnlineLogin {
       this.statValues[key] = output;
       step.append(output);
     }
-    this.rollButton = element("button", "online-login-roll", "Roll the dice");
+    this.rollButton = element("button", "online-login-roll", t.rollTheDice);
     this.rollButton.type = "button";
-    this.rollButton.setAttribute("aria-label", "Roll the dice");
-    this.rollButton.title = "Roll the dice";
-    this.rollNote = element(
-      "p",
-      "online-login-roll-note",
-      "Roll the dice to choose your starting stats.",
-    );
+    this.rollButton.setAttribute("aria-label", t.rollTheDice);
+    this.rollButton.title = t.rollTheDice;
+    this.rollNote = element("p", "online-login-roll-note", t.rollDiceHint);
     this.rollNote.setAttribute("role", "status");
     this.listen(this.rollButton, "click", () =>
       this.rollStats().catch((error) => this.report(error)),
@@ -804,8 +763,8 @@ export class OnlineLogin {
     const generation = ++this.generation;
     this.diceElapsedMs = 0;
     this.rollingStats = true;
-    this.setPending(true, "Rolling starting stats…");
-    this.rollNote.textContent = "Rolling…";
+    this.setPending(true, t.rollingStats);
+    this.rollNote.textContent = t.rolling;
     try {
       const roll = await this.transport.rollCharacterStats();
       if (this.cancelled(generation)) return;
@@ -837,17 +796,10 @@ export class OnlineLogin {
 
   buildNameStep() {
     const step = element("div", "online-login-name-step");
-    this.characterNameInput = textInput("character", "Character name", 13);
+    this.characterNameInput = textInput("character", t.characterName, 13);
     this.characterNameInput.autocomplete = "off";
-    this.nameNote = element(
-      "p",
-      "online-login-note",
-      "4 to 13 letters or digits.",
-    );
-    step.append(
-      field("Character name", this.characterNameInput),
-      this.nameNote,
-    );
+    this.nameNote = element("p", "online-login-note", t.characterNameHint);
+    step.append(field(t.characterName, this.characterNameInput), this.nameNote);
     this.nameStep = step;
     return step;
   }
@@ -855,9 +807,7 @@ export class OnlineLogin {
   showCreate() {
     if (this.pending || this.destroyed) return;
     if (!this.prepared) {
-      this.setStatus(
-        "Still preparing the character choices from the server content.",
-      );
+      this.setStatus(t.preparingCharacterChoices);
       return;
     }
     this.stage = "create";
@@ -1185,7 +1135,7 @@ export class OnlineLogin {
   async createCharacter() {
     const name = this.characterNameInput.value.trim();
     if (!CHARACTER_NAME_PATTERN.test(name)) {
-      this.notify("Character names use 4 to 13 letters or digits.");
+      this.notify(t.characterNameRule);
       return;
     }
     if (this.pending || this.destroyed) return;
@@ -1202,7 +1152,7 @@ export class OnlineLogin {
 
   async submitCharacter(name) {
     const generation = ++this.generation;
-    this.setPending(true, `Creating ${name}…`);
+    this.setPending(true, t.creating(name));
     try {
       const created = await this.transport.createCharacter({
         name,
@@ -1229,7 +1179,7 @@ export class OnlineLogin {
   /** Use the existing account-roster authority for name checks; creation rechecks atomically. */
   async acceptName(name) {
     const generation = ++this.generation;
-    this.setPending(true, "Checking the character name…");
+    this.setPending(true, t.checkingName);
     try {
       const characters = await this.transport.listCharacters();
       if (this.cancelled(generation)) return;
@@ -1267,7 +1217,7 @@ export class OnlineLogin {
       characters.findIndex((character) => character.id === created.id),
     );
     this.showCharacters(characters);
-    this.setStatus(`${created.name} is ready. Enter the world when you are.`);
+    this.setStatus(t.characterReady(created.name));
     this.enterButton.focus();
   }
 
@@ -1296,8 +1246,8 @@ export class OnlineLogin {
     this.playTitleBgm();
     this.setStatus(
       !this.registrationOverlay.hidden
-        ? "Choose an account name and password."
-        : "Sign in with your server account.",
+        ? t.chooseAccountPassword
+        : t.signInPrompt,
     );
     this.renderStage();
     if (!this.dialogs.open && !this.pending) {
@@ -1351,19 +1301,13 @@ export class OnlineLogin {
         : "account";
     this.backdrop?.showStage(this.host.dataset.stage);
     if (creating) {
-      this.host.setAttribute(
-        "aria-label",
-        "Online MapleStory character creation",
-      );
+      this.host.setAttribute("aria-label", t.createStageAria);
       this.renderCreate();
     } else if (selecting) {
-      this.host.setAttribute(
-        "aria-label",
-        "Online MapleStory character selection",
-      );
+      this.host.setAttribute("aria-label", t.selectStageAria);
       this.renderRoster();
     } else {
-      this.host.setAttribute("aria-label", "Online MapleStory sign in");
+      this.host.setAttribute("aria-label", t.loginAria);
     }
   }
 
@@ -1400,7 +1344,7 @@ export class OnlineLogin {
     }
     const credentials = this.validate(signup);
     const generation = ++this.generation;
-    this.setPending(true, "Requesting a proof-of-work challenge…");
+    this.setPending(true, t.requestingChallenge);
     try {
       const proof = await this.mineProof();
       if (this.cancelled(generation)) return;
@@ -1453,15 +1397,13 @@ export class OnlineLogin {
       signal: this.controller.signal,
       onProgress: (nonce, elapsed) => {
         const rate = Math.round((nonce / Math.max(1, elapsed)) * 1000);
-        this.setStatus(
-          `Solving the proof-of-work challenge… ${nonce} hashes (${rate}/s)`,
-        );
+        this.setStatus(t.solvingChallenge(nonce, rate));
       },
     });
   }
 
   async authorize(credentials, proof, signup) {
-    this.setStatus(signup ? "Creating the account…" : "Signing in…");
+    this.setStatus(signup ? t.creatingAccount : t.signingIn);
     return signup
       ? this.transport.register({ ...credentials, proof })
       : this.transport.login({ ...credentials, proof });
@@ -1472,7 +1414,7 @@ export class OnlineLogin {
     this.resetRegistration();
     this.showCharacters(characters);
     if (!characters.length) {
-      this.setStatus("No characters yet. Create your first character.");
+      this.setStatus(t.noCharactersYet);
     }
   }
 
@@ -1572,8 +1514,8 @@ export class OnlineLogin {
     slot.button.setAttribute(
       "aria-label",
       character
-        ? `Character ${index + 1}: ${character.name}`
-        : `Empty character slot ${index + 1}`,
+        ? t.characterSlot(index + 1, character.name)
+        : t.emptySlot(index + 1),
     );
     slot.name.textContent = character?.name ?? "";
     this.renderRosterPreview(slot, character);
@@ -1608,9 +1550,7 @@ export class OnlineLogin {
       profile = this.characterProfile(character);
     } catch (error) {
       this.clearPreview(preview);
-      this.notify(
-        "This character's look could not be read from the server. Sign in again.",
-      );
+      this.notify(t.lookUnreadable);
       this.hooks.report(error);
       return;
     }
@@ -1653,16 +1593,12 @@ export class OnlineLogin {
   async refreshCharacters() {
     if (this.pending || this.destroyed) return;
     const generation = ++this.generation;
-    this.setPending(true, "Refreshing characters…");
+    this.setPending(true, t.refreshingCharacters);
     try {
       const characters = await this.transport.listCharacters();
       if (this.destroyed || generation !== this.generation) return;
       this.showCharacters(characters);
-      this.setStatus(
-        characters.length
-          ? "Choose a character, then enter the authoritative field."
-          : "No characters yet. Create your first character.",
-      );
+      this.setStatus(characters.length ? t.chooseCharacter : t.noCharactersYet);
     } catch (error) {
       if (!this.destroyed && generation === this.generation) this.report(error);
     } finally {
@@ -1676,7 +1612,7 @@ export class OnlineLogin {
     if (this.pending || this.destroyed || !this.characters.length) return;
     const generation = ++this.generation;
     this.playCue("CharSelect");
-    this.setPending(true, "Connecting to the authoritative field…");
+    this.setPending(true, t.connectingField);
     try {
       await this.connectField(this.characters[this.selected].id);
     } catch (error) {
@@ -1696,7 +1632,7 @@ export class OnlineLogin {
       if (error?.code !== "CHARACTER_BUSY") throw error;
       const delay = Number(this.transport.retryAfterMs);
       if (!Number.isFinite(delay) || delay < 0 || delay > 5000) throw error;
-      this.setStatus("That character is still connected. Retrying…");
+      this.setStatus(t.characterStillConnected);
       await new Promise((resolve) => {
         setTimeout(resolve, delay);
       });
@@ -1708,12 +1644,12 @@ export class OnlineLogin {
   async signOut() {
     if (this.pending || this.destroyed) return;
     const generation = ++this.generation;
-    this.setPending(true, "Signing out…");
+    this.setPending(true, t.signingOut);
     try {
       await this.transport.revoke();
       if (this.destroyed || generation !== this.generation) return;
       this.selectionReset();
-      this.setStatus("Signed out. Sign in with your server account.");
+      this.setStatus(t.signedOut);
       this.name.focus();
     } catch (error) {
       if (!this.destroyed && generation === this.generation) this.report(error);
@@ -1809,11 +1745,9 @@ export class OnlineLogin {
       this.playTitleBgm();
     }
     if (value.code === "SIGNED_OUT") {
-      this.setStatus("Signed out. Sign in with your server account.");
+      this.setStatus(t.signedOut);
     } else if (wasHidden) {
-      this.setStatus(
-        "Connection closed. Sign in again, or press Enter to reconnect.",
-      );
+      this.setStatus(t.connectionClosed);
     }
   }
 
@@ -1896,7 +1830,7 @@ export class OnlineLogin {
   /** Original login modal artwork frames messages that require acknowledgement. */
   notify(text) {
     this.dialogs
-      .message({ title: "MapleStory", text, ok: "OK" })
+      .message({ title: "MapleStory", text, ok: t.ok })
       .catch((error) => this.hooks.report(error));
   }
 

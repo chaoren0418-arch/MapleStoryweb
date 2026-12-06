@@ -1,3 +1,5 @@
+import { t } from "../online/i18n.js";
+
 const MAX_DISPLAY_DENSITY = 4;
 const MAX_WIDTH = 2560;
 const MAX_HEIGHT = 1440;
@@ -33,10 +35,7 @@ export async function initializeBrowserSurface(app, viewport) {
   app.stage.sortableChildren = true;
   app.canvas.id = "scene-canvas";
   app.canvas.tabIndex = 0;
-  app.canvas.setAttribute(
-    "aria-label",
-    "Playable original asset map. Arrows move and climb. Other actions follow your KeyConfig. Enter opens chat.",
-  );
+  app.canvas.setAttribute("aria-label", t.sceneAria);
   viewport.prepend(app.canvas);
   resizeBrowserSurface(app, viewport);
 }

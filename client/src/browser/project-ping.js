@@ -1,12 +1,14 @@
+import { t } from "../online/i18n.js";
+
 /** Round-trip bands: one protocol tick is 30ms, so these are roughly 3 and 6 ticks. */
 const GOOD_MAX_MS = 100;
 const FAIR_MAX_MS = 200;
-const PLACEHOLDER = "Ping: —";
+const PLACEHOLDER = t.pingPlaceholder;
 
 /** A measured heartbeat is a positive millisecond value; zero means none yet. */
 export function formatProjectPing(roundTripMs) {
   return Number.isFinite(roundTripMs) && roundTripMs > 0
-    ? `Ping: ${Math.round(roundTripMs)} ms`
+    ? t.ping(Math.round(roundTripMs))
     : PLACEHOLDER;
 }
 

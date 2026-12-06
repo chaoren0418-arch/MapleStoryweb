@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 const MAX_QUEUE = 4;
 
 function element(tag, className, text = "") {
@@ -35,12 +37,12 @@ export class OnlineDialogs {
     this.cancelButton = element(
       "button",
       "online-login-button online-dialog-cancel",
-      "Cancel",
+      t.cancel,
     );
     this.confirmButton = element(
       "button",
       "online-login-button primary online-dialog-confirm",
-      "OK",
+      t.ok,
     );
     for (const button of [this.cancelButton, this.confirmButton]) {
       button.type = "button";
@@ -69,12 +71,12 @@ export class OnlineDialogs {
   }
 
   /** Information dialog with a single acknowledgement. Resolves once it is dismissed. */
-  message({ title = "MapleStory", text, ok = "OK" }) {
+  message({ title = "MapleStory", text, ok = t.ok }) {
     return this.enqueue({ title, text, ok, cancel: null });
   }
 
   /** Confirmation dialog; resolves true only for the affirmative action. */
-  confirm({ title = "MapleStory", text, confirm, cancel = "Cancel" }) {
+  confirm({ title = "MapleStory", text, confirm, cancel = t.cancel }) {
     return this.enqueue({ title, text, ok: confirm, cancel });
   }
 

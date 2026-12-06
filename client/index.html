@@ -23,10 +23,10 @@
     </script>
   </head>
   <body>
-    <nav id="project-bar" aria-label="Project links">
-      <span id="project-ping" data-quality="unknown">Ping: —</span>
-      <span id="project-players" title="Connected players across all maps"
-        >Players online: —</span
+    <nav id="project-bar" aria-label="專案連結">
+      <span id="project-ping" data-quality="unknown">延遲：—</span>
+      <span id="project-players" title="所有地圖的在線玩家總數"
+        >在線玩家：—</span
       >
       <a
         href="https://x.com/tensorfish"
@@ -44,12 +44,12 @@
         href="https://docs.openms.dev"
         target="_blank"
         rel="noopener noreferrer"
-        >Docs</a
+        >文件</a
       >
       <a href="mailto:tensorfish@proton.me?subject=OpenMS%20bug%20report"
-        >Bug Report</a
+        >回報問題</a
       >
-      <button id="project-about-open" type="button">About</button>
+      <button id="project-about-open" type="button">關於</button>
     </nav>
     <dialog
       id="project-about"
@@ -57,13 +57,13 @@
       aria-describedby="project-about-summary"
     >
       <div class="about-titlebar">
-        <h2 id="project-about-title">About OpenMS</h2>
+        <h2 id="project-about-title">關於 OpenMS</h2>
         <form method="dialog" class="about-close-form">
           <button
             type="submit"
             class="about-close"
-            aria-label="Close"
-            title="Close"
+            aria-label="關閉"
+            title="關閉"
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -71,12 +71,11 @@
       </div>
       <div class="about-body">
         <p id="project-about-summary">
-          OpenMS is a fan-made MapleStory v83 browser game, still in
-          development. It is provided as-is, at your own risk, with no
-          responsibility or liability accepted for its use.
+          OpenMS 是一款由玩家製作、仍在開發中的 MapleStory v83
+          網頁遊戲。本遊戲以現狀提供，使用風險由你自行承擔，開發者不對其使用承擔任何責任。
         </p>
         <form method="dialog" class="about-actions">
-          <button type="submit" class="about-ok">OK</button>
+          <button type="submit" class="about-ok">確定</button>
         </form>
       </div>
     </dialog>
@@ -413,7 +412,7 @@
           </details>
         </section>
       </aside>
-      <section id="viewport" aria-label="Scene viewport"></section>
+      <section id="viewport" aria-label="遊戲場景"></section>
     </main>
     <script type="module" src="/dist/online/main.js"></script>
   </body>

@@ -1,15 +1,17 @@
+import { t } from "./i18n.js";
+
 /** Shared labels for map preparation and the optional background download window. */
 export function assetLabel(url) {
-  if (!url) return "Preparing artwork…";
+  if (!url) return t.preparingArtwork;
   const kind = url.includes("/audio/")
-    ? "Music / sound"
+    ? t.assetMusic
     : url.includes("/atlases/")
-      ? "Map / monster artwork"
+      ? t.assetMapMonster
       : url.includes("/regions/")
-        ? "Map scenery"
+        ? t.assetMapScenery
         : url.includes("/maps/")
-          ? "Map layout"
-          : "Game artwork";
+          ? t.assetMapLayout
+          : t.assetGameArt;
   return `${kind} · ${url.split("/").at(-1).slice(0, 18)}…`;
 }
 
@@ -23,19 +25,19 @@ export function assetLabel(url) {
 export function indicatorPresentation(state, active, title) {
   const status = state?.status ?? (active ? "downloading" : "idle");
   const phase = state?.paused ? "paused" : status;
-  const hint = "Show download details";
+  const hint = t.showDownloadDetails;
   switch (phase) {
     case "complete":
-      return { phase, label: `Downloads complete. ${hint}` };
+      return { phase, label: `${t.downloadsComplete} ${hint}` };
     case "paused":
-      return { phase, label: `Downloads paused. ${hint}` };
+      return { phase, label: `${t.downloadsPaused} ${hint}` };
     case "failed":
-      return { phase, label: `Downloads stopped. ${hint}` };
+      return { phase, label: `${t.downloadsStopped} ${hint}` };
     case "cache-unavailable":
     case "storage-full":
-      return { phase, label: `Downloads unavailable. ${hint}` };
+      return { phase, label: `${t.downloadsUnavailable} ${hint}` };
     case "downloading":
-      return { phase, label: `Downloading ${title}. ${hint}` };
+      return { phase, label: `${t.downloadingTitle(title)} ${hint}` };
     default:
       return { phase, label: `${title}. ${hint}` };
   }
@@ -51,7 +53,7 @@ function element(tag, className, text = "") {
 function bar() {
   const root = element("div", "download-progress");
   root.setAttribute("role", "progressbar");
-  root.setAttribute("aria-label", "Files saved for this region");
+  root.setAttribute("aria-label", t.filesSavedRegion);
   const fill = element("div", "download-fill");
   root.append(fill);
   return { root, fill };
@@ -70,7 +72,7 @@ export class DownloadDetails {
     this.indicator.hidden = true;
     this.indicator.setAttribute("aria-haspopup", "dialog");
     this.dialog = element("dialog", "download-dialog");
-    this.dialog.setAttribute("aria-label", "Game downloads");
+    this.dialog.setAttribute("aria-label", t.gameDownloads);
     this.buildDialog();
     this.indicator.addEventListener("click", () => {
       this.onOpen?.();
@@ -95,10 +97,10 @@ export class DownloadDetails {
     viewport.append(this.dialog);
   }
   buildDialog() {
-    const titlebar = element("div", "download-titlebar", "Game downloads");
+    const titlebar = element("div", "download-titlebar", t.gameDownloads);
     const close = element("button", "download-close", "×");
     close.type = "button";
-    close.setAttribute("aria-label", "Close download details");
+    close.setAttribute("aria-label", t.closeDownloadDetails);
     close.addEventListener("click", () => this.dialog.close());
     titlebar.append(close);
     const body = element("div", "download-body");
@@ -108,14 +110,10 @@ export class DownloadDetails {
     this.current = element("p", "download-current");
     this.storage = element("p", "download-storage");
     this.queued = element("p", "download-queued");
-    this.toggle = element("button", "download-toggle", "Pause downloads");
+    this.toggle = element("button", "download-toggle", t.pauseDownloads);
     this.toggle.type = "button";
     this.toggle.addEventListener("click", () => this.onToggle?.());
-    const hint = element(
-      "p",
-      "download-hint",
-      "You can keep playing. The current map loads first. Saved files are checked by hash and reused next time.",
-    );
+    const hint = element("p", "download-hint", t.downloadDialogHint);
     body.append(
       this.heading,
       this.largeBar.root,
@@ -148,11 +146,11 @@ export class DownloadDetails {
       ? assetLabel(foreground.current)
       : state
         ? state.name
-        : "Loading game files…";
+        : t.loadingGameFiles;
     const detail = this.describe(state);
     this.heading.textContent = state?.maps
-      ? `${state.name} · ${state.maps} maps`
-      : "Current map";
+      ? t.mapsCount(state.name, state.maps)
+      : t.currentMap;
     this.detail.textContent = detail || foreground.count;
     this.current.textContent =
       (state?.current ?? []).join("\n") ||
@@ -170,31 +168,41 @@ export class DownloadDetails {
   }
   updateStorage(state) {
     this.storage.textContent = state?.cacheLimit
-      ? `Browser cache: ${this.formatBytes(state.cacheBytes)} of ${this.formatBytes(state.cacheLimit)}`
+      ? t.browserCache(
+          this.formatBytes(state.cacheBytes),
+          this.formatBytes(state.cacheLimit),
+        )
       : "";
     this.queued.textContent = state?.queuedRegions?.length
-      ? `Next: ${state.queuedRegions.join(", ")}`
+      ? t.nextRegions(state.queuedRegions.join("、"))
       : "";
     this.toggle.hidden = !state || state.status !== "downloading";
     this.toggle.textContent = state?.paused
-      ? "Resume downloads"
-      : "Pause downloads";
+      ? t.resumeDownloads
+      : t.pauseDownloads;
   }
   describe(state) {
     if (!state) return "";
     if (state.status === "cache-unavailable") {
-      return "Browser storage is unavailable. Assets load as needed.";
+      return t.storageUnavailable;
     }
     if (state.status === "storage-full") {
-      return "Not enough browser storage for this region. Assets load as needed.";
+      return t.storageFull;
     }
-    if (state.status === "failed") return `Download stopped: ${state.error}`;
+    if (state.status === "failed") return t.downloadStopped(state.error);
     const verb = state.paused
-      ? "Paused"
+      ? t.savedVerbPaused
       : state.status === "complete"
-        ? "Saved"
-        : "Saving";
-    return `${verb} ${state.complete} / ${state.files} files${downloadCountText(state)} · ${this.formatBytes(state.doneBytes)} / ${this.formatBytes(state.bytes)}`;
+        ? t.savedVerbComplete
+        : t.savedVerbSaving;
+    return t.savedFiles({
+      verb,
+      complete: state.complete,
+      files: state.files,
+      extra: downloadCountText(state),
+      done: this.formatBytes(state.doneBytes),
+      total: this.formatBytes(state.bytes),
+    });
   }
   updateBar(target, state) {
     const percent = state?.bytes
@@ -220,6 +228,6 @@ export class DownloadDetails {
  */
 export function downloadCountText(state) {
   return Number.isInteger(state?.downloads) && state.downloads < state.files
-    ? ` (${state.downloads} downloads)`
+    ? t.downloadsCount(state.downloads)
     : "";
 }

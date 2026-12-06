@@ -1,13 +1,12 @@
 import { LoadingDecoration } from "../delivery/loading-decoration.js";
 import { DownloadDetails, assetLabel } from "./download-details.js";
+import { t } from "./i18n.js";
 
 /** A required startup resource failed; a manual reload is the only bounded recovery. */
-export const STARTUP_ASSET_FAILURE_MESSAGE =
-  "The files needed to start the game could not be loaded. Reload this page to try again.";
+export const STARTUP_ASSET_FAILURE_MESSAGE = t.startupAssetFailure;
 
 /** Bootstrap failed before the login page existed; the same surface owns that too. */
-export const STARTUP_CONNECTION_FAILURE_MESSAGE =
-  "The game could not reach the server. Check your connection, then reload this page to try again.";
+export const STARTUP_CONNECTION_FAILURE_MESSAGE = t.startupConnectionFailure;
 
 /** Bounded frontier; the bar never invents work or a percentage. */
 const MAX_PLANNED = 4096;
@@ -49,7 +48,7 @@ export class OnlineLoading {
     this.overlay = document.createElement("section");
     this.overlay.id = "delivery-startup";
     this.overlay.hidden = true;
-    this.overlay.setAttribute("aria-label", "Preparing game files");
+    this.overlay.setAttribute("aria-label", t.preparingGameFiles);
     this.overlay.setAttribute("aria-busy", "true");
     const windowNode = document.createElement("div");
     windowNode.className = "delivery-window";
@@ -70,7 +69,7 @@ export class OnlineLoading {
     this.progress.className = "delivery-progress";
     this.progress.dataset.indeterminate = "true";
     this.progress.setAttribute("role", "progressbar");
-    this.progress.setAttribute("aria-label", "Preparing game files");
+    this.progress.setAttribute("aria-label", t.preparingGameFiles);
     this.progress.setAttribute("aria-valuemin", "0");
     this.progress.setAttribute("aria-valuemax", "100");
     this.fill = document.createElement("div");
@@ -80,8 +79,7 @@ export class OnlineLoading {
     this.count.className = "delivery-count";
     this.hint = document.createElement("p");
     this.hint.className = "delivery-hint";
-    this.hint.textContent =
-      "Keep this tab open. The game continues automatically.";
+    this.hint.textContent = t.keepTabOpen;
     card.append(this.status, this.progress, this.count, this.hint);
     windowNode.append(titlebar, card);
     this.overlay.append(windowNode);
@@ -319,21 +317,21 @@ export class OnlineLoading {
       this.live || [...this.owners].some((owner) => owner.kind === "download");
     if (!this.startup) {
       const map = this.maps.values().next().value;
-      this.status.textContent = `Loading ${map?.name ?? "map assets"}…`;
+      this.status.textContent = t.loadingMap(map?.name ?? t.mapAssets);
       this.hint.textContent = assetLabel(this.current);
-    } else if (downloading) this.status.textContent = "Downloading game files…";
+    } else if (downloading) this.status.textContent = t.downloadingGameFiles;
     else if (determinate && done >= planned && files > 0) {
-      this.status.textContent = "Finishing up…";
+      this.status.textContent = t.finishingUp;
     } else {
-      this.status.textContent = "Checking saved game files…";
+      this.status.textContent = t.checkingSavedFiles;
     }
     this.overlay.setAttribute("aria-label", this.status.textContent);
     this.progress.setAttribute("aria-label", this.status.textContent);
-    const counted = `${complete} of ${files} files`;
+    const counted = t.filesCounted(complete, files);
     if (determinate) {
-      this.count.textContent = `${counted} · ${formatBytes(done)} of ${formatBytes(planned)}`;
+      this.count.textContent = `${counted} · ${formatBytes(done)} / ${formatBytes(planned)}`;
     } else if (streamed > 0) {
-      this.count.textContent = `${formatBytes(streamed)} downloaded`;
+      this.count.textContent = t.downloaded(formatBytes(streamed));
     } else {
       this.count.textContent = files > 0 ? counted : "";
     }
@@ -352,7 +350,7 @@ export class OnlineLoading {
     this.overlay.dataset.state = "error";
     this.overlay.dataset.art =
       this.decoration?.image?.hidden === false ? "shown" : "missing";
-    this.overlay.setAttribute("aria-label", "Game files unavailable");
+    this.overlay.setAttribute("aria-label", t.gameFilesUnavailable);
     this.overlay.setAttribute("aria-busy", "false");
     this.progress.hidden = true;
     this.count.hidden = true;
