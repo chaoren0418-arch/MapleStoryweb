@@ -65,13 +65,21 @@ test("dialogue definitions require dense node ids and resolvable option targets"
   ).toThrow("Integer outside allowed range");
 });
 
-test("dialogue definitions keep plain text", () => {
+test("dialogue definitions accept formatting markup but reject links and dependencies", () => {
+  const formatted = withNodes([
+    {
+      id: 0,
+      text: "Head to #rPerion#k and see #bDances with Balrog#k.",
+      options: [{ label: "#bWhy#k", next: null }],
+    },
+  ]);
+  expect(validateDefinition("dialogue", formatted)).toEqual(formatted);
   expect(() =>
     validateDefinition(
       "dialogue",
-      withNodes([{ id: 0, text: "#bMarkup#k", options: [] }]),
+      withNodes([{ id: 0, text: "Collect #t4000019#.", options: [] }]),
     ),
-  ).toThrow("markup is not an authoring operation");
+  ).toThrow("#b/#g/#r/#d/#k/#e/#n");
   expect(() =>
     validateDefinition(
       "dialogue",
@@ -79,7 +87,7 @@ test("dialogue definitions keep plain text", () => {
         { id: 0, text: "Plain.", options: [{ label: "#L0#go", next: null }] },
       ]),
     ),
-  ).toThrow("markup is not an authoring operation");
+  ).toThrow("#b/#g/#r/#d/#k/#e/#n");
   expect(() =>
     validateDefinition(
       "dialogue",
@@ -102,7 +110,7 @@ test("dialogue definitions bound nodes, options and required fields", () => {
         {
           id: 0,
           text: "Plain.",
-          options: Array.from({ length: 7 }, () => ({
+          options: Array.from({ length: 25 }, () => ({
             label: "go",
             next: null,
           })),
@@ -114,7 +122,7 @@ test("dialogue definitions bound nodes, options and required fields", () => {
     validateDefinition(
       "dialogue",
       withNodes(
-        Array.from({ length: 17 }, (_, id) => ({
+        Array.from({ length: 65 }, (_, id) => ({
           id,
           text: "Line.",
           options: [],

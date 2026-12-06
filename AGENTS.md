@@ -37,6 +37,7 @@ Keep static extraction reusable across sessions. Do not delete the extraction ca
 - [Scene format and browser API contract](docs/scene-contract.md)
 - [In-game inventory and priority boundaries](docs/ingame-inventory.md)
 - [UI](docs/ingame-ui.md), [portals](docs/ingame-portals.md), [life](docs/ingame-life.md), and [audio/effects](docs/ingame-audiovisual.md)
+- [NPC dialogue localization (繁體中文)](docs/i18n-npc-dialogue.md)
 - [Validation procedure](docs/validation-method.md)
 - [Validation results](docs/validation.md)
 - [Extraction report](docs/extraction.json) and [archive scan](docs/archive-scan.json)

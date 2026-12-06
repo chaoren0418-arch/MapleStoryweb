@@ -286,27 +286,40 @@ test("an untrusted authored graph is refused whole as CONTENT_MISMATCH", () => {
     ["out-of-range node id", { start: 0, nodes: [node(5)] }],
     ["missing text", { start: 0, nodes: [{ id: 0, options: [] }] }],
     ["empty text", { start: 0, nodes: [node(0, { text: "" })] }],
-    ["text markup", { start: 0, nodes: [node(0, { text: "#bLine#k" })] }],
-    ["text over 512", { start: 0, nodes: [node(0, { text: "x".repeat(513) })] }],
+    ["link markup", { start: 0, nodes: [node(0, { text: "#L0#Line#l" })] }],
+    [
+      "dependency markup",
+      { start: 0, nodes: [node(0, { text: "#t4000019#" })] },
+    ],
+    [
+      "text over 512",
+      { start: 0, nodes: [node(0, { text: "x".repeat(513) })] },
+    ],
     ["invalid start", { start: 4, nodes: [node(0)] }],
     ["missing nodes", { start: 0 }],
-    ["seventeen nodes", { start: 0, nodes: Array.from({ length: 17 }, (_, id) => node(id)) }],
     [
-      "seven options",
+      "sixty-five nodes",
+      { start: 0, nodes: Array.from({ length: 65 }, (_, id) => node(id)) },
+    ],
+    [
+      "twenty-five options",
       {
         start: 0,
         nodes: [
           node(0, {
-            options: Array.from({ length: 7 }, () => ({ label: "ok", next: 0 })),
+            options: Array.from({ length: 25 }, () => ({
+              label: "ok",
+              next: 0,
+            })),
           }),
         ],
       },
     ],
     [
-      "option markup",
+      "option link markup",
       {
         start: 0,
-        nodes: [node(0, { options: [{ label: "#bWhy#k", next: 0 }] })],
+        nodes: [node(0, { options: [{ label: "#L1#Why#l", next: 0 }] })],
       },
     ],
     [
@@ -341,11 +354,11 @@ test("an untrusted authored graph is refused whole as CONTENT_MISMATCH", () => {
 
 test("a graph at exactly every authored bound is admitted", () => {
   const max = {
-    start: 15,
-    nodes: Array.from({ length: 16 }, (_, id) => ({
+    start: 63,
+    nodes: Array.from({ length: 64 }, (_, id) => ({
       id,
       text: "x".repeat(512),
-      options: Array.from({ length: 6 }, () => ({
+      options: Array.from({ length: 24 }, () => ({
         label: "y".repeat(64),
         next: id,
       })),
@@ -354,6 +367,45 @@ test("a graph at exactly every authored bound is admitted", () => {
   expect(routeFor({ [NPC_ID]: max })).toMatchObject({
     status: "supported",
     precedence: "authored-dialogue",
-    dialogue: { start: 15 },
+    dialogue: { start: 63 },
   });
+});
+
+test("formatting markup is admitted while link and dependency markup is refused", () => {
+  const formatted = {
+    start: 0,
+    nodes: [
+      {
+        id: 0,
+        text: "Visit #rPerion#k for #bDances with Balrog#k.",
+        options: [{ label: "Become a #bWarrior#k", next: null }],
+      },
+    ],
+  };
+  expect(routeFor({ [NPC_ID]: formatted })).toMatchObject({
+    precedence: "authored-dialogue",
+    dialogue: { start: 0 },
+  });
+  const codeFor = (dialogue) => {
+    try {
+      routeFor({ [NPC_ID]: dialogue });
+      return null;
+    } catch (error) {
+      return error.code;
+    }
+  };
+  expect(
+    codeFor({
+      start: 0,
+      nodes: [{ id: 0, text: "Map #m100000000#", options: [] }],
+    }),
+  ).toBe("CONTENT_MISMATCH");
+  expect(
+    codeFor({
+      start: 0,
+      nodes: [
+        { id: 0, text: "Hi", options: [{ label: "#L0#go#l", next: null }] },
+      ],
+    }),
+  ).toBe("CONTENT_MISMATCH");
 });

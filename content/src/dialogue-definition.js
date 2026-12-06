@@ -7,14 +7,23 @@ import {
   text,
 } from "./validation.js";
 
-/** One conversation is a closed plain-text graph; every reference is an explicit node id. */
+/** One conversation is a closed text graph; every reference is an explicit node id. */
 const DIALOGUE_LIMITS = Object.freeze({
-  nodes: 16,
-  options: 6,
+  nodes: 64,
+  options: 24,
   text: 512,
   label: 64,
   identity: 999999999,
 });
+
+/**
+ * The only markup an authored conversation may carry: the renderer's
+ * dependency-free text colour/weight codes (#b #g #r #d #k #e #n). Link rows
+ * (#L…#/#l) are composed by the runtime from the option set, and every
+ * dependency-bearing token (#t item, #m map, #p npc, #f image, …) is withheld
+ * because the overlay performs no catalog dependency closure.
+ */
+const FORMATTING_MARKUP = /#[bgrdken]/g;
 
 /** Authored NPC conversations keep dense node ids and resolvable option targets. */
 export function validateDialogueDefinition(value) {
@@ -40,7 +49,7 @@ function validateNode(node, index, count) {
     "Dialogue node ids must be dense and ordered",
     `${path}/id`,
   );
-  plainText(node.text, DIALOGUE_LIMITS.text, `${path}/text`);
+  renderableText(node.text, DIALOGUE_LIMITS.text, `${path}/text`);
   const options = list(
     node.options,
     DIALOGUE_LIMITS.options,
@@ -49,18 +58,18 @@ function validateNode(node, index, count) {
   for (const [optionIndex, option] of options.entries()) {
     const optionPath = `${path}/options/${optionIndex}`;
     record(option, ["label", "next"], [], optionPath);
-    plainText(option.label, DIALOGUE_LIMITS.label, `${optionPath}/label`);
+    renderableText(option.label, DIALOGUE_LIMITS.label, `${optionPath}/label`);
     if (option.next !== null) {
       integer(option.next, 0, count - 1, `${optionPath}/next`);
     }
   }
 }
 
-function plainText(value, maximum, path) {
+function renderableText(value, maximum, path) {
   text(value, maximum, path);
   requireContent(
-    !value.includes("#"),
-    "Use plain dialogue text; markup is not an authoring operation",
+    !value.replace(FORMATTING_MARKUP, "").includes("#"),
+    "Dialogue markup is limited to #b/#g/#r/#d/#k/#e/#n formatting",
     path,
   );
 }

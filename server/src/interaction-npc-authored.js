@@ -9,19 +9,26 @@ import {
 
 // Versioned authored-dialogue policy, not recovered native-server constants.
 const AUTHORED_DIALOGUE_LIMITS = Object.freeze({
-  nodes: 16,
-  options: 6,
+  nodes: 64,
+  options: 24,
   text: 512,
   label: 64,
 });
 
-/** Authored prose is displayed verbatim: the '#' markup alphabet is never admitted. */
+// Dependency-free renderer colour/weight codes; link rows and every
+// dependency-bearing token stay out of the untrusted overlay.
+const FORMATTING_MARKUP = /#[bgrdken]/g;
+
+/**
+ * Authored prose is displayed verbatim save for the renderer's formatting
+ * codes; link and dependency-bearing markup is never admitted.
+ */
 function admittedProse(value, limit) {
   return (
     typeof value === "string" &&
     value.length > 0 &&
     value.length <= limit &&
-    !value.includes("#")
+    !value.replace(FORMATTING_MARKUP, "").includes("#")
   );
 }
 
