@@ -232,6 +232,16 @@ main {
   image-rendering: pixelated;
   touch-action: none;
 }
+/* The world backing store is supersampled to an integer multiple of the logical plane
+ * (browser-surface.js displayDensity). At fractional OS display scaling (125/150/175%) the
+ * even backing grid must resolve to physical pixels in ONE scroll-independent compositor
+ * rescale; a smooth downscale keeps texel rows evenly weighted, where nearest/pixelated would
+ * re-round moving texel edges and reopen the travelling-line shimmer. At integer ratios backing
+ * equals physical, so this is a lossless 1:1 pass. The UI raster planes above draw at exact
+ * device pixels (1:1) and keep the inherited pixelated rule. */
+#viewport canvas#scene-canvas {
+  image-rendering: auto;
+}
 #viewport canvas[hidden] {
   display: none;
 }
