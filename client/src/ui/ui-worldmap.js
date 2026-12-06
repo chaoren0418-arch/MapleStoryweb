@@ -1,3 +1,5 @@
+import { t } from "../online/i18n.js";
+
 const MAX_MAPS = 32;
 const MAX_SPOTS = 256;
 const MAX_LINKS = 64;
@@ -298,7 +300,7 @@ function showMap(panel, name) {
   const maps = panel.resource.manifest.metadata.worldMaps;
   const map = maps[name];
   if (!map) {
-    panel.owner.status("Original region artwork is unavailable.");
+    panel.owner.status(t.worldMap.regionUnavailable);
     return false;
   }
   let candidate = null;

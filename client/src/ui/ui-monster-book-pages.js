@@ -1,6 +1,7 @@
 import { EntityAnimation } from "../rendering/animation.js";
 import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { itemTooltip } from "./ui-tooltip.js";
+import { t } from "../online/i18n.js";
 
 const MAX_EPISODE_CHARACTERS = 32768;
 const MAX_EPISODE_LINES = 4096;
@@ -77,8 +78,7 @@ export function locationPages(locations) {
       page.push({ text: location.streetName, heading: true });
     }
     page.push({
-      text:
-        location.name ?? `Original map name unavailable (${location.mapId})`,
+      text: location.name ?? t.monsterBook.mapUnavailable(location.mapId),
       heading: false,
     });
     street = location.streetName;
@@ -145,7 +145,7 @@ async function basicPage(layer, card, count, signal) {
   // Original strings at00b3a2ac..d0; 00865782 reveals HP/MP only above card rank1.
   bookText(
     layer,
-    `HP : ${hp}   MP : ${mp}`,
+    t.monsterBook.hpmp(hp, mp),
     { x: 278, y: 289, width: 130 },
     "center",
   );
@@ -154,7 +154,7 @@ async function basicPage(layer, card, count, signal) {
 
 function locationsPage(layer, state) {
   if (state.locations === null) {
-    bookText(layer, "Original location information is unavailable.", {
+    bookText(layer, t.monsterBook.locationUnavailable, {
       x: 250,
       y: 60,
       width: 200,
@@ -179,14 +179,13 @@ function locationsPage(layer, state) {
 
 function episodePage(layer, state) {
   const prose =
-    state.episode?.[state.detailPage] ??
-    "Original episode information is unavailable.";
+    state.episode?.[state.detailPage] ?? t.monsterBook.episodeUnavailable;
   bookText(layer, prose, { x: 250, y: 52, width: 200 });
 }
 
 async function rewardPage(layer, card, state, signal) {
   if (card.rewards === null) {
-    bookText(layer, "Original drop information is unavailable.", {
+    bookText(layer, t.monsterBook.dropUnavailable, {
       x: 250,
       y: 60,
       width: 200,
@@ -225,7 +224,7 @@ async function rewardPage(layer, card, state, signal) {
     const name =
       template?.name ??
       layer.owner.index.itemNames?.[id] ??
-      "Original item name unavailable";
+      t.monsterBook.itemUnavailable;
     layer.hit(
       name,
       rect,
@@ -248,7 +247,7 @@ export async function drawBookDetails(layer, service, state, signal) {
   const count = service.snapshot().cards[card.itemId] ?? 0;
   const title = bookText(
     layer,
-    card.name ?? "Original monster name unavailable",
+    card.name ?? t.monsterBook.nameUnavailable,
     { x: 250, y: 30, width: 195 },
     "center",
   );

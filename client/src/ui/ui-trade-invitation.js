@@ -1,3 +1,5 @@
+import { t } from "../online/i18n.js";
+
 // Original00522f14 /005203bb /0052065d: type2 FadeYesNo, not the barter-confirmation dialog.
 const FADE_MS = 1000;
 const INVITATION_MS = 180000;
@@ -18,7 +20,7 @@ export function layoutTradeInvitation(panel, trade) {
   panel.invitationOpenedAt = panel.owner.hooks.now?.() ?? performance.now();
   panel.invitationAlpha = -1;
   invitationArtwork(panel, {
-    title: "Trade request",
+    title: t.invitation.tradeRequest,
     sender: trade.stores[0].profile.name,
     icon: 2,
     answer: (accepted) => answerInvitation(panel, accepted),
@@ -41,21 +43,22 @@ function invitationArtwork(panel, options) {
   panel.image("FadeYesNo/backgrnd", 0, 0);
   panel.image(`FadeYesNo/icon${options.icon}`, 6, 9);
   const title = panel.text(options.title, 25, 5, 148);
-  const sender = panel.text(`from '${options.sender}'`, 25, 18, 148);
+  const fromText = t.invitation.from(options.sender);
+  const sender = panel.text(fromText, 25, 18, 148);
   title.title = options.detail || options.title;
-  sender.title = `from '${options.sender}'`;
+  sender.title = fromText;
   for (const text of [title, sender]) {
     text.style.cssText +=
       "font:12px Arial,sans-serif;line-height:13px;color:#fff;white-space:nowrap;overflow:hidden;";
   }
   panel.button("FadeYesNo/BtOK", 177, 7, {
-    label: `Accept ${options.detail || options.title.toLowerCase()}`,
-    tooltip: `${options.detail || options.title} from '${options.sender}'`,
+    label: t.invitation.accept(options.title),
+    tooltip: t.invitation.fromTooltip(options.title, options.sender),
     action: () => options.answer(true),
   });
   panel.button("FadeYesNo/BtCancel", 177, 20, {
-    label: `Decline ${options.detail || options.title.toLowerCase()}`,
-    tooltip: `${options.detail || options.title} from '${options.sender}'`,
+    label: t.invitation.decline(options.title),
+    tooltip: t.invitation.fromTooltip(options.title, options.sender),
     action: () => options.answer(false),
   });
 }
@@ -110,23 +113,23 @@ export function layoutSocialInvitation(panel, invitation) {
 function socialInvitationPresentation(kind) {
   switch (kind) {
     case "friend":
-      return { title: "Buddy request", icon: 1 };
+      return { title: t.invitation.buddyRequest, icon: 1 };
     case "party":
-      return { title: "Party invite", icon: 3 };
+      return { title: t.invitation.partyInvite, icon: 3 };
     case "guild":
-      return { title: "Guild invite", icon: 4 };
+      return { title: t.invitation.guildInvite, icon: 4 };
     case "guild-create":
-      return { title: "Found a guild", icon: 4 };
+      return { title: t.invitation.guildCreate, icon: 4 };
     case "alliance":
-      return { title: "Alliance invite", icon: 4 };
+      return { title: t.invitation.allianceInvite, icon: 4 };
     case "alliance-create":
-      return { title: "Found an alliance", icon: 4 };
+      return { title: t.invitation.allianceCreate, icon: 4 };
     case "family":
-      return { title: "Family invitation", icon: 5 };
+      return { title: t.invitation.familyInvitation, icon: 5 };
     case "family-summon":
-      return { title: "Family summon", icon: 5 };
+      return { title: t.invitation.familySummon, icon: 5 };
     case "messenger":
-      return { title: "An invitation", icon: 0 };
+      return { title: t.invitation.generic, icon: 0 };
     default:
       throw new Error(`Unsupported social invitation kind: ${kind}`);
   }

@@ -6,6 +6,7 @@ import {
   durationFrame,
   MAX_TEMPORARY_STATS,
 } from "../skills/temporary-stats.js";
+import { t } from "../online/i18n.js";
 
 const MAX_SOURCES = 128; // Browser lease budget: learned skills plus active/owned consumables.
 const DESTROY_DISPLAY = Object.freeze({ children: true });
@@ -108,7 +109,7 @@ export class TemporaryStatView {
     };
     this.slots[index] = slot;
     slot.button = this.panel.hit(
-      "Temporary effect",
+      t.temporaryStats.effect,
       { x: 0, y: 23, width: 32, height: 32 },
       {
         pointerup: (event) => this.cancel(slot, event),
@@ -246,7 +247,7 @@ export class TemporaryStatView {
       slot.button.style.left = `${left}px`;
       slot.button.setAttribute(
         "aria-label",
-        icon.template.name || "Temporary effect",
+        icon.template.name || t.temporaryStats.effect,
       );
       slot.button.hidden = false;
     }

@@ -1,5 +1,6 @@
 import { UISurface } from "./ui-surface.js";
 import { loadVisualBundle } from "../rendering/visual-resources.js";
+import { t } from "../online/i18n.js";
 
 // Bounded browser diagnostics policy; this is not original GM networking.
 const MAX_ERRORS = 64;
@@ -214,18 +215,18 @@ export class GameLogs {
 
 /** Reuse Notice3/4 original compact tiles; dimensions/text editor are browser diagnostics policy. */
 export function layoutGameLogs(panel) {
-  panel.element.setAttribute("aria-label", "Game Logs");
+  panel.element.setAttribute("aria-label", t.gameLogs.title);
   panel.element.setAttribute("role", "dialog");
   panel.image("Notice4/t", 0, 0);
   panel.image("Notice4/s", 0, 321);
   // Tile over the prompt-only input well, retaining the native bottom 18px border.
   for (let row = 0; row < 18; row++) panel.image("Notice4/c", 0, 21 + row * 20);
-  panel.text("Game Logs", 12, 5, 242);
+  panel.text(t.gameLogs.title, 12, 5, 242);
   const text = document.createElement("textarea");
   text.readOnly = true;
   text.spellcheck = false;
-  text.setAttribute("aria-label", "Game error records");
-  text.placeholder = "No errors recorded in this session.";
+  text.setAttribute("aria-label", t.gameLogs.records);
+  text.placeholder = t.gameLogs.empty;
   text.style.cssText =
     "position:absolute;left:12px;top:28px;width:242px;height:304px;box-sizing:border-box;resize:none;pointer-events:auto;font:11px/15px monospace;background:#fff;color:#111;";
   panel.element.append(text);
@@ -237,14 +238,14 @@ export function layoutGameLogs(panel) {
     event.stopPropagation();
     panel.owner.close(panel.name);
   });
-  logButton(panel, "Select", [12, 340, 56], () => {
+  logButton(panel, t.gameLogs.select, [12, 340, 56], () => {
     text.focus();
     text.select();
   });
-  const close = logButton(panel, "Close", [180, 340, 74], () =>
+  const close = logButton(panel, t.gameLogs.close, [180, 340, 74], () =>
     panel.owner.close(panel.name),
   );
-  close.setAttribute("aria-label", "Close Game Logs");
+  close.setAttribute("aria-label", t.gameLogs.closeAria);
 }
 
 /** Fixed footer grid inside the 266px native frame; diagnostics have no original button art. */
@@ -257,8 +258,8 @@ function logButton(panel, label, [x, y, width], action) {
 /** Original005203bb request frame/control coordinates, adapted solely for local errors. */
 function layoutErrorNotification(panel) {
   panel.image("FadeYesNo/backgrnd", 0, 0);
-  const title = panel.text("Game error recorded", 12, 5, 160);
-  const detail = panel.text("Open Game Logs for details", 12, 18, 160);
+  const title = panel.text(t.gameLogs.errorRecorded, 12, 5, 160);
+  const detail = panel.text(t.gameLogs.openForDetails, 12, 18, 160);
   for (const text of [title, detail]) {
     text.style.cssText +=
       "font:11px/13px Arial,sans-serif;color:#ff4040;white-space:nowrap;overflow:hidden;";
@@ -266,14 +267,14 @@ function layoutErrorNotification(panel) {
   panel.element.setAttribute("role", "status");
   panel.element.setAttribute("aria-live", "polite");
   panel.button("FadeYesNo/BtOK", 177, 7, {
-    label: "Open Game Logs",
+    label: t.gameLogs.open,
     action: () => {
       panel.owner.logs.dismissNotification();
       panel.owner.open("GameLogs").catch((error) => panel.owner.report(error));
     },
   });
   panel.button("FadeYesNo/BtCancel", 177, 20, {
-    label: "Dismiss game error notification",
+    label: t.gameLogs.dismiss,
     action: () => panel.owner.logs.dismissNotification(),
   });
 }

@@ -5,10 +5,11 @@ import {
   episodePages,
   locationPages,
 } from "./ui-monster-book-pages.js";
+import { t } from "../online/i18n.js";
 
 const GRID_COLUMNS = 5;
 const GRID_PAGE = 25;
-const TABS = ["Basic Info", "Episode", "Dropping", "Found In"];
+const TABS = t.monsterBook.tabs;
 const TAB_COUNTS = [1, 3, 4, 5];
 
 function selectedCard(service, state) {
@@ -63,12 +64,12 @@ function coverContext(panel, service, itemId, event) {
   layer.image("MonsterBook/ContextMenu/s", x, y + 32);
   const view = service.snapshot();
   layer.button("MonsterBook/ContextMenu/BtRegister", x + 2, y + 3, {
-    label: "Register book cover",
+    label: t.monsterBook.registerCover,
     disabled: !view.cards[itemId] || view.cover === itemId,
     action: () => chooseCover(panel, service, itemId),
   });
   layer.button("MonsterBook/ContextMenu/BtRelease", x + 2, y + 18, {
-    label: "Release book cover",
+    label: t.monsterBook.releaseCover,
     disabled: view.cover === 0,
     action: () => chooseCover(panel, service, 0),
   });
@@ -78,7 +79,7 @@ function coverContext(panel, service, itemId, event) {
 function cardTooltip(panel, service, card) {
   const count = service.snapshot().cards[card.itemId] ?? 0;
   return {
-    title: card.name ?? "Original monster name unavailable",
+    title: card.name ?? t.monsterBook.nameUnavailable,
     lines: [{ text: `${count} / 5`, tone: "normal" }],
     source: { surface: panel, path: card.iconPath },
   };
@@ -102,7 +103,7 @@ function drawCard(panel, layer, service, entry) {
     layer.image("MonsterBook/select", x - 2, y - 2);
   }
   const hit = layer.hit(
-    card.name ?? "Monster card",
+    card.name ?? t.monsterBook.card,
     { x, y, width: 27, height: 38 },
     {
       pointerdown: (event) => {
@@ -140,7 +141,7 @@ function drawSummary(layer, service) {
   if (cover) {
     bookText(
       layer,
-      cover.name ?? "Original monster name unavailable",
+      cover.name ?? t.monsterBook.nameUnavailable,
       { x: 81, y: 171, width: 100 },
       "right",
     );
@@ -290,7 +291,7 @@ function drawCategoryTabs(panel, service, layer, view) {
       `MonsterBook/LeftTab/${id}`,
       { x: -7, selectedX: -2, y: 126 + id * 20 },
       {
-        label: `Monster card category ${id + 1}`,
+        label: t.monsterBook.category(id + 1),
         selected: state.category === id,
         tooltip: `${owned} / ${category.cardIds.length}`,
         action: () => {
@@ -313,7 +314,7 @@ function drawCategoryTabs(panel, service, layer, view) {
     "MonsterBook/LeftTabInfo/0",
     { x: -7, selectedX: -2, y: 25 },
     {
-      label: "Monster Book information",
+      label: t.monsterBook.info,
       selected: state.category === 9,
       action: () => {
         panel.owner.sound("Tab");
@@ -429,7 +430,7 @@ function searchCard(panel, service) {
     }
   }
   panel.owner.showTooltip(
-    "No monster with that name was found.",
+    t.monsterBook.notFound,
     panel.x + 49,
     panel.y + 48,
     panel.bookSearch,
@@ -438,13 +439,13 @@ function searchCard(panel, service) {
 
 function addControls(panel, service) {
   panel.button("MonsterBook/BtClose", 429, 8, {
-    label: "Close Monster Book",
+    label: t.monsterBook.close,
     action: () => panel.owner.close(panel.name),
   });
   panel.bookSearch = document.createElement("input");
   panel.bookSearch.type = "text";
   panel.bookSearch.maxLength = 128;
-  panel.bookSearch.setAttribute("aria-label", "Monster name");
+  panel.bookSearch.setAttribute("aria-label", t.monsterBook.monsterName);
   panel.bookSearch.style.cssText =
     "position:absolute;left:49px;top:30px;width:120px;height:15px;border:0;padding:0;box-sizing:border-box;font:12px Arial;pointer-events:auto;";
   panel.element.append(panel.bookSearch);
@@ -460,7 +461,7 @@ function addControls(panel, service) {
     }
   });
   panel.bookSearchButton = panel.button("MonsterBook/BtSearch", 175, 29, {
-    label: "Search monster name",
+    label: t.monsterBook.search,
     action: () => searchCard(panel, service),
   });
   const positions = [
@@ -475,7 +476,14 @@ function addControls(panel, service) {
       x,
       285,
       {
-        label: `${direction < 0 ? "Previous" : "Next"} ${side === "left" ? "cards" : "detail page"}`,
+        label:
+          side === "left"
+            ? direction < 0
+              ? t.monsterBook.prevCards
+              : t.monsterBook.nextCards
+            : direction < 0
+              ? t.monsterBook.prevDetail
+              : t.monsterBook.nextDetail,
         action: () => changePage(panel, service, side, direction),
       },
     ),

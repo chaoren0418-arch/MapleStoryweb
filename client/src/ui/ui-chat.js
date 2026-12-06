@@ -8,6 +8,7 @@ import {
   sanitizeChat,
   admitChat,
 } from "../social/chat-rules.js";
+import { t } from "../online/i18n.js";
 
 // 00490701 bounds history to eight; 008d379a selects 70 for ordinary users.
 const HISTORY_LIMIT = 8;
@@ -64,14 +65,14 @@ export class UIChat {
     this.createInput();
     this.createSelector();
     this.maximum = this.backing.button("BtMax", 536, HUD_CLIENT_Y + 519, {
-      label: "Expand chat",
+      label: t.chat.expand,
       action: () => {
         this.setState(3);
         this.input.focus();
       },
     });
     this.minimum = this.backing.button("BtMin", 536, HUD_CLIENT_Y + 519, {
-      label: "Minimize chat",
+      label: t.chat.minimize,
       action: () => this.close(),
     });
     this.maximum.element.style.zIndex = "3";
@@ -79,7 +80,7 @@ export class UIChat {
     this.resizeHighlight = panel.image("base/chat", 0, HUD_CLIENT_Y + 434);
     this.resizeHighlight.container.visible = false;
     this.grip = panel.hit(
-      "Resize chat",
+      t.chat.resize,
       { x: 0, y: HUD_CLIENT_Y + 435, width: 580, height: 10 },
       {
         pointerdown: (event) => this.beginResize(event),
@@ -130,7 +131,7 @@ export class UIChat {
     this.input.maxLength = CHAT_LIMIT;
     this.input.autocomplete = "off";
     this.input.spellcheck = false;
-    this.input.setAttribute("aria-label", "Chat message");
+    this.input.setAttribute("aria-label", t.chat.message);
     // The edit owns its backing; a transparent black-text input leaks the world/log through it.
     this.input.style.cssText = `position:absolute;left:85px;top:${HUD_CLIENT_Y + 520}px;width:440px;height:12px;padding:0;border:0;outline:0;background:#fff;color:#000;font:12px Arial,sans-serif;line-height:12px;pointer-events:auto;user-select:text;`;
     this.layer.element.append(this.input);
@@ -297,7 +298,7 @@ export class UIChat {
       return { accepted: false, reason: "chat-blocked" };
     }
     if (typeof text !== "string" || text.length > CHAT_LIMIT) {
-      this.owner.status("Chat is limited to 70 characters.");
+      this.owner.status(t.chat.lengthLimit);
       return { accepted: false, reason: "chat-length" };
     }
     if (!validChannelIndex(channelIndex)) {
@@ -337,9 +338,7 @@ export class UIChat {
       ) {
         this.selector.selectedIndex = result.channelIndex;
       }
-      this.owner.status(
-        result.reason ?? "The local chat authority did not accept the message.",
-      );
+      this.owner.status(result.reason ?? t.chat.notAccepted);
       return;
     }
     if (
@@ -356,8 +355,8 @@ export class UIChat {
     if (result.delivery === "server" || result.delivery === "pending") return;
     this.owner.status(
       result.delivery === "local-only"
-        ? "Local speech displayed; not sent to a server."
-        : "Delivered to the permitted loaded local participants; no server was contacted.",
+        ? t.chat.localOnly
+        : t.chat.localDelivered,
     );
   }
 
@@ -430,9 +429,7 @@ export class UIChat {
   /** 004904be: four equal messages / 30 s or four submissions / 2 s block for 2800 ms. */
   admit(text, now) {
     if (admitChat(this, text, now)) return true;
-    this.owner.status(
-      "Chat is too frequent; wait 2.8 seconds before speaking again.",
-    );
+    this.owner.status(t.chat.tooFrequent);
     return false;
   }
 
