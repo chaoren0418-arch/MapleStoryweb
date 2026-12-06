@@ -103,6 +103,40 @@ NPC would silently drop the effect. Example: NPC 2007 on Maple Road warps to
 Lith Harbor, so it keeps its numeric script (English) until the overlay gains
 an effects schema. Robin (2003) is pure text, so it is overlaid in full.
 
+### Deterministic eligibility scan
+
+Eligibility is decided by a reproducible scanner,
+[`docs/tools/classify-npc-dialogue.js`](tools/classify-npc-dialogue.js), run over
+all 708 upstream scripts (it never modifies them):
+
+```sh
+bun docs/tools/classify-npc-dialogue.js \
+  --src infra/gameplay-definitions/npc --out <scratch>/npc-classify.json
+```
+
+A script is **eligible** only if every effect signal is absent. The scanner
+checks three surfaces, because effects do not only appear as `cm.<method>`:
+
+- **`cm.<method>` calls** — any state-mutating / shop / storage / special-UI /
+  free-input / audiovisual / event-machinery method disqualifies (warp,
+  gainItem, gainMeso, startQuest, openShopNPC, sendStorage, teachSkill,
+  changeJobById, setHair/Face/Skin, doGachapon, sendGetNumber/Text, message,
+  getEventManager, …). Pure display (`send*`) plus read-only queries remain.
+- **Non-`cm` calls** on the objects a script reaches via
+  `cm.getPlayer()`/`getClient()`/`getMap()` — e.g. `.levelUp()`, `.sendPacket()`,
+  `.changeMap()`, `.spawnMonsterOnGroundBelow()`, `.destroyNPC()`, guild
+  mutators. These are invisible to a `cm.`-only scan; the hardened scanner
+  matches them as bare `.method(` tokens.
+- **`Java.type(` escape hatch** — any raw-engine access disqualifies.
+
+Scripts that only read player/world state (`getLevel`, `haveItem`,
+`isQuestStarted`, …) are split out as `eligible-statebranch`: their dialogue
+may branch on state a static graph cannot reproduce, so they are deferred, not
+overlaid. The measured distribution over 682 numeric scripts: **102
+eligible-clean, 8 eligible-statebranch, 31 no-dialogue, 541 ineligible, 0
+unknown-method** (the scanner categorises every `cm` method, so an uncovered
+method would surface rather than pass silently).
+
 ## Repeatable path (per NPC)
 
 1. **Check eligibility** — read the upstream
@@ -243,3 +277,47 @@ below was screened by reading its upstream script for non-dialogue effects.
 Henesys-proper resident NPCs are almost all service NPCs (job / shop / storage /
 hair / skin / cab / party-quest), so this seam localizes little there; the
 eligible 弓箭手村 entries above are event/utility NPCs placed on those maps.
+
+## Coverage — batches 3–4 (full deterministic scan)
+
+Batches 3–4 scale the overlay from the 9 pilots to **100 NPCs** total, covering
+**all but 2 of the 102 `eligible-clean` NPCs** found by the deterministic scan
+above. Translation reconciles proper nouns against the Taiwan v113 `String.wz`
+(extracted with [`client/tools/tms-strings.js`](../client/tools/tms-strings.js));
+dependency tokens (`#p` NPC, `#t` item, `#m` map) are inlined as the canonical
+繁中 name. Each overlay is validated by `validateDialogueDefinition` and the
+content/server dialogue tests (max node text 391/512, max label 15/64).
+
+### Localized (100 NPCs, by area)
+
+- **楓之港→維多利亞 船上/難民:** 1096001 打掃中的船員 · 1100005 奇里盧 · 1100006 奇盧 · 1200005/1200006 噗洛 · 1209001/1209002/1209004/1209005 難民 · 1209003 難民三人組
+- **維多利亞島城鎮/物件:** 2003 羅賓 · 12101 瑞恩 · 1032110 魔法圖書館角落 · 1052109/1052110/1052112 地鐵垃圾桶 · 1092015 淨水器 · 1094000 巴爾特
+- **耶雷弗 (Cygnus):** 1102002 奇里督 · 1103000 優納米斯
+- **靜默群眾 (map 1104xxx):** 1104202 那因哈特 · 1104203 米哈逸 · 1104204 奧茲 · 1104205 伊麗娜 · 1104206 伊卡勒特 · 1104207 鷹眼
+- **企鵝婚禮:** 1300001 企鵝國王 · 1300006 蘇佩王子
+- **楓之島/聖誕/玩具城:** 2001000 克里夫 · 2012012 麗莎 · 2040030 小精靈(寵物指南) · 2040031 文件捆 · 2040041 海藍氣球 · 2041017 飯輪‧鐵男 · 2041024 造型物 · 2041029 可玲 · 2082004 安迪 · 2096000 練習紀錄表
+- **納希綠洲城 (Ariant):** 2101000 西琳 · 2101001 吉優勒 · 2101002 艾里斯卡 · 2101003 亞廷 · 2101004 提肯 · 2101005 巴伊倫 · 2101006 小王子 · 2101007 雅莉達 · 2101008 沙惠拉吉德 · 2101009 阿都拉八世 · 2101011 米奇里
+- **瑪迦提亞 (Magatia):** 2111001 麥德 · 2111004 菲莉亞 · 2111005 琪妮 · 2111007 仲介商 · 2111008 派登 · 2111009 勒塞倫
+- **新城創立者/妖精:** 2131000 赫麗娜 · 2131002 優莉絲 · 2131004 好睡小子 · 2132000 卡德倫 · 2132001 克魯 · 2132002 拉爾斯 · 2132003 希德里恩
+- **新葉城 (New Leaf City):** 9201013 瑪格麗特修女 · 9201051 強 貝瑞加德 · 9201052 福斯魏德教授 · 9201054 莉塔 羅莉絲 · 9201071 日見石墓穴 · 9201072 月長石墓穴 · 9201073 墓碑 · 9201082/9201083/9201093/9201094/9201102/9201143 市民 · 9201106 遠征隊招募者 · 9201111 禁忌之槍傳說 · 9201142 惡夢守衛
+- **沙蓮尼安公會任務:** 9040002 杉峰 · 9040007 威廉公爵的遺書 · 9040011 留言板 · 9040012 騎士盔甲
+- **弓箭手村/妖精自介:** 1012116 弓箭手村草叢 · 1002006 吉夫 · 9010001 提亞 · 9010002 羅亞 · 9010003 莉亞 · 9010004 咪亞 · 9010021 狼魂‧萊克
+- **活動/世界 NPC:** 9000000 珀爾 · 9000007 千吉 · 9000008 權達開 · 9000009 百京 · 9000013 東尼(三週年活動說明) · 9000040 達利額 · 9000041 繳納箱 · 9120023 光晏 · 2120003 美伊德 · 9270031 大衛&艾瑞絲 · 9310058 聖誕老公公
+
+### Deferred `eligible-clean` (2) — dependency-heavy reward boards
+
+| NPC id  | 繁中 name  | Why deferred                                                  |
+| ------- | ---------- | ------------------------------------------------------------- |
+| 1052015 | 比利       | Cafe-PQ reward board: lists ~180 item ids per tier via `#t`   |
+| 9000038 | 幹員 昂    | Ariant-PQ reward board: same pattern                          |
+
+Both are pure display (no grant), but faithful reproduction would inline
+hundreds of item names across 6 tiers, risking the 512-char node bound for
+little value. Revisit if the schema gains a server-resolved item-name token.
+
+### Deferred `eligible-statebranch` (8) — dialogue branches on player/world state
+
+2040052 · 2111014 · 9201100 · 9201103 · 9201104 · 9201105 · 9209000 · 9209100.
+These read quest/level/map/skill-book state to choose what to say; a static
+overlay graph cannot reproduce the branch faithfully, so they keep their numeric
+script until the overlay schema can express a state guard.
