@@ -1,3 +1,34 @@
+/* Bundled Traditional-Chinese coverage (Noto Sans TC, SIL OFL; client/public/fonts/).
+   The engine draws most visible text (nameplates, tooltips, chat, HUD) with a browser
+   font — originally "Arial"/"Tahoma", which carry no CJK glyphs. Rather than rewrite the
+   ~40 scattered font declarations, we extend those same family names with a CJK-only face
+   (restricted by unicode-range), so every existing Arial/Tahoma reference — in CSS and in
+   canvas/Pixi alike — resolves Latin to the real local font (unchanged metrics and look)
+   and CJK to the bundled face. No external CDN; works offline. See client/src/rendering/cjk-font.js. */
+@font-face {
+  font-family: "Arial";
+  src: local("Arial");
+}
+@font-face {
+  font-family: "Tahoma";
+  src: local("Tahoma");
+}
+@font-face {
+  font-family: "Arial";
+  src: url("/fonts/noto-sans-tc.woff2") format("woff2");
+  font-display: swap;
+  unicode-range:
+    U+2E80-2EFF, U+3000-303F, U+3040-30FF, U+3100-312F, U+31A0-31BF,
+    U+3200-32FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "Tahoma";
+  src: url("/fonts/noto-sans-tc.woff2") format("woff2");
+  font-display: swap;
+  unicode-range:
+    U+2E80-2EFF, U+3000-303F, U+3040-30FF, U+3100-312F, U+31A0-31BF,
+    U+3200-32FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
+}
 /* Percentage heights use the root's zoom-adjusted viewport, unlike 100dvh. */
 html {
   --project-bar-height: 27px;
