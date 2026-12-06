@@ -10,6 +10,7 @@ import { drawKeyLabel } from "./ui-keyconfig.js";
 import { HUD_CLIENT_Y } from "./ui-hud.js";
 import { bindingTooltip } from "./ui-tooltip.js";
 import { itemCount } from "../items/inventory-model.js";
+import { t } from "../online/i18n.js";
 
 // 008de8d5 / DAT_00be2db0: CWnd-local647,427; add the native window origin.
 export const QUICK_SLOT_COORDINATES = Object.freeze([
@@ -169,10 +170,10 @@ function quickHit(layer, record, path) {
   const label =
     record.template?.name ||
     action?.name ||
-    (record.binding.type ? "Unavailable action" : "Empty");
+    (record.binding.type ? t.quickslots.unavailableAction : t.quickslots.empty);
   const rect = { x: point.x, y: point.y, width: 32, height: 32 };
   const button = layer.hit(
-    `Quick slot ${record.slot + 1}: ${label}${record.count ? ` × ${record.count}` : ""}`,
+    `${t.quickslots.slot(record.slot + 1)}: ${label}${record.count ? ` × ${record.count}` : ""}`,
     rect,
     {
       click: async () => {
@@ -197,7 +198,7 @@ function quickHit(layer, record, path) {
         ...bindingTooltip(
           layer.owner,
           record.binding,
-          `Quick slot ${record.slot + 1}`,
+          t.quickslots.slot(record.slot + 1),
         ),
         source: path ? { surface: layer, path } : null,
       }),

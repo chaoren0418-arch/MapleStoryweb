@@ -13,8 +13,9 @@ import {
   refreshSocialSelection,
 } from "./ui-social-controls.js";
 import { renderQuestText } from "./quest-ui.js";
+import { t } from "../online/i18n.js";
 
-const TABS = ["Basic", "Job", "General", "Challenge", "Event"];
+const TABS = t.title.tabs;
 const ROW_HEIGHT = 49;
 const VISIBLE_ROWS = 5;
 
@@ -89,7 +90,7 @@ function paintMedalRows(state, rows, body) {
   if (!rows.length) {
     socialText(
       body,
-      state.tab ? "No medals in this category." : "No medals owned.",
+      state.tab ? t.title.noMedalsCategory : t.title.noMedalsOwned,
       { x: 15, y: state.tab ? 62 : 107, width: 219, height: 38 },
       { wrap: true },
     );
@@ -119,9 +120,7 @@ function paintMedalRow(state, body, entry, y) {
   socialText(body, entry.name, { x: 50, y: y + 5, width: 182 });
   socialText(
     body,
-    entry.equipped
-      ? "Equipped"
-      : ["Available", "In progress", "Completed"][entry.state] || "",
+    entry.equipped ? t.title.equipped : t.title.states[entry.state] || "",
     { x: 50, y: y + 23, width: 182 },
     { color: "#777777" },
   );
@@ -222,7 +221,7 @@ function drawMedalControls(state, entry, x) {
     path: "BtClose",
     x: x + 288,
     y: 6,
-    label: "Close medal details",
+    label: t.title.closeDetails,
     action: () => {
       state.detailQuestId = null;
     },
@@ -232,22 +231,22 @@ function drawMedalControls(state, entry, x) {
     path: "Title/BtOK",
     x: x + 184,
     y: 350,
-    label: "Challenge medal",
+    label: t.title.challenge,
     enabled: () =>
       Boolean(entry.canChallenge || entry.canClaim) &&
       admitted(state, questAction),
-    tooltip: entry.reason || "Continue this medal's original quest dialogue.",
+    tooltip: entry.reason || t.title.challengeTooltip,
     action: () => state.social.execute(questAction, { questId: entry.questId }),
   });
   socialButton(state, {
     path: "Title/BtGiveup",
     x: x + 243,
     y: 350,
-    label: "Forfeit medal challenge",
+    label: t.title.forfeit,
     enabled: () =>
       Boolean(entry.canForfeit) && admitted(state, "medal.forfeit"),
     action: () =>
-      confirmSocial(state, "medal.forfeit", "Forfeit this medal challenge?", {
+      confirmSocial(state, "medal.forfeit", t.title.forfeitConfirm, {
         questId: entry.questId,
         confirmed: true,
       }),

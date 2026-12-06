@@ -10,8 +10,9 @@ import {
   questEndpointNpc,
   questListIcon as localQuestListIcon,
 } from "../quests/quest-journal-model.js";
+import { t } from "../online/i18n.js";
 
-const TAB_NAMES = ["Available", "In progress", "Completed"];
+const TAB_NAMES = t.quest.tabs;
 
 function questGroups(quests, partition) {
   return quests.journal
@@ -131,7 +132,7 @@ function drawQuestRow(view, layer, row, y) {
     );
   } else {
     layer.button(view.collapsed.has(row.key) ? "BtMax" : "BtMin", 13, y + 3, {
-      label: `${view.collapsed.has(row.key) ? "Expand" : "Collapse"} ${row.name}`,
+      label: `${view.collapsed.has(row.key) ? t.quest.expand : t.quest.collapse} ${row.name}`,
       action: () => toggleCategory(view, row.key),
     });
   }
@@ -339,7 +340,7 @@ function detailHeader(view, layer, record) {
   const npcId = questEndpointNpc(record, view.tab);
   if (npcId) loadQuestPortrait(view, layer, npcId);
   const information = layer.button("Quest/BtDetail", 125, 94, {
-    label: "More information",
+    label: t.quest.moreInfo,
     action: () => {
       view.moreInfo = !view.moreInfo;
       view.detailPositions[0] = 0;
@@ -351,7 +352,7 @@ function detailHeader(view, layer, record) {
 
 function detailControls(view, layer, record) {
   layer.button("BtClose", 285, 6, {
-    label: "Close quest detail",
+    label: t.quest.closeDetail,
     action: () => {
       view.selected = null;
       detail(view);
@@ -360,19 +361,19 @@ function detailControls(view, layer, record) {
   });
   if (view.tab === 0) {
     layer.button("Quest/BtMarkNpc", 217, 372, {
-      label: "Find NPC",
+      label: t.quest.findNpc,
       disabled: !questEndpointNpc(record, view.tab),
       action: () => markNpc(view, record),
     });
     return;
   }
   layer.button("BtQGiveup", 242, 372, {
-    label: "Give up quest",
+    label: t.quest.giveUp,
     disabled: !view.quests.giveUpAdmission(record.id).ok,
     action: () => action(view, "giveup"),
   });
   layer.button("Quest/BtAlert", 150, 372, {
-    label: "Register quest helper",
+    label: t.quest.registerHelper,
     disabled: !view.quests.trackerAdmission(record.id).ok,
     action: () => action(view, "alert"),
   });
@@ -464,7 +465,7 @@ export function mountQuestJournal(panel, quests) {
     moreInfo: false,
   };
   list.button("BtClose", 225, 6, {
-    label: "Close quest journal",
+    label: t.quest.closeJournal,
     action: () => panel.owner.close("Quest"),
   });
   tabs(view);

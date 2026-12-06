@@ -3,13 +3,14 @@ import { NativeScrollbar } from "./ui-scrollbar.js";
 import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
 import { inventoryType } from "../items/inventory-model.js";
+import { t } from "../online/i18n.js";
 
 // Original007c618e/007c77ee/007c7c56: Trunk463x318, left5/right4 rows, step40.
 const COLUMNS = Object.freeze({
   withdraw: { x: 6, y: 87, rows: 5, scrollX: 210, extent: 197 },
   deposit: { x: 236, y: 127, rows: 4, scrollX: 441, extent: 158 },
 });
-const TAB_NAMES = ["Equip", "Use", "Setup", "Etc", "Cash"];
+const TAB_NAMES = t.storage.tabs;
 
 function label(panel, value, bounds) {
   const text = panel.text(value, bounds.x, bounds.y, bounds.width);
@@ -87,12 +88,12 @@ class StorageView {
 
   controls() {
     const rows = [
-      ["BtExit", 154, 15, "Exit storage", null],
-      ["BtGet", 154, 35, "Retrieve item", "withdraw"],
-      ["BtPut", 384, 15, "Store item", "deposit"],
-      ["BtSort", 154, 55, "Arrange storage", "sort"],
-      ["BtOutCoin", 5, 294, "Withdraw mesos", "withdraw-meso"],
-      ["BtInCoin", 236, 294, "Deposit mesos", "deposit-meso"],
+      ["BtExit", 154, 15, t.storage.exit, null],
+      ["BtGet", 154, 35, t.storage.retrieve, "withdraw"],
+      ["BtPut", 384, 15, t.storage.store, "deposit"],
+      ["BtSort", 154, 55, t.storage.arrange, "sort"],
+      ["BtOutCoin", 5, 294, t.storage.withdrawMeso, "withdraw-meso"],
+      ["BtInCoin", 236, 294, t.storage.depositMeso, "deposit-meso"],
     ];
     for (const [path, x, y, title, kind] of rows) {
       const button = this.panel.button(`Trunk/${path}`, x, y, {
@@ -279,7 +280,7 @@ class StorageView {
       drawItemCount(layer, row.count, { x, y });
     }
     const hit = layer.hit(
-      `${row.kind} ${row.template.name}`,
+      `${row.kind === "withdraw" ? t.storage.withdraw : t.storage.deposit} ${row.template.name}`,
       { x, y, width: 198, height: 35 },
       {
         click: () => this.select(row),

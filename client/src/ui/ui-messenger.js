@@ -9,6 +9,7 @@ import {
   refreshSocialSelection,
   admitted,
 } from "./ui-social-controls.js";
+import { t } from "../online/i18n.js";
 
 const MODES = [
   {
@@ -66,14 +67,14 @@ function buildMessenger(state) {
     path: "BtClose",
     x: mode.width - 19,
     y: titleY,
-    label: "Close messenger",
+    label: t.messenger.close,
     action: () => state.panel.owner.close(state.panel.name),
   });
   socialButton(state, {
     path: "BtMin",
     x: mode.width - 47,
     y: titleY,
-    label: "Minimize messenger",
+    label: t.messenger.minimize,
     enabled: state.mode < 2,
     action: () => {
       state.mode++;
@@ -83,7 +84,7 @@ function buildMessenger(state) {
     path: "BtMax",
     x: mode.width - 33,
     y: titleY,
-    label: "Expand messenger",
+    label: t.messenger.expand,
     enabled: state.mode > 0,
     action: () => {
       state.mode--;
@@ -124,7 +125,7 @@ function buildMessengerInput(state, mode) {
     path: "Messenger/BtEnter",
     x: 249,
     y: mode.inputY - 1,
-    label: "Send messenger message",
+    label: t.messenger.send,
     enabled: () =>
       admitted(state, "messenger.send") && Boolean(state.input.value.trim()),
     action: () => sendMessage(state),
@@ -143,7 +144,7 @@ function refreshMessenger(state) {
   state.log.replaceChildren();
   appendMessage(
     state,
-    "[ Maple Messenger Help ]\nInvite : /invite character-name\nEnd : /q",
+    t.messenger.help,
     "#777777",
   );
   for (const message of messages) {
@@ -190,7 +191,7 @@ function drawMessengerMember(state, layer, member, index) {
   );
   drawMessengerPortrait(state, layer, member, x);
   layer.hit(
-    member ? `Messenger participant ${member.name}` : "Invite to messenger",
+    member ? t.messenger.participant(member.name) : t.messenger.invite,
     {
       x,
       y: state.mode === 0 ? 29 : 26,
@@ -204,7 +205,7 @@ function drawMessengerMember(state, layer, member, index) {
             requestTarget(
               state,
               "messenger.invite",
-              "Enter the character name to invite.",
+              t.messenger.invitePrompt,
             ),
           );
         }
@@ -213,7 +214,7 @@ function drawMessengerMember(state, layer, member, index) {
     {
       tooltip: member
         ? `${member.name}\n${member.mapName}`
-        : "Invite a character to this conversation.",
+        : t.messenger.inviteTooltip,
     },
   );
 }

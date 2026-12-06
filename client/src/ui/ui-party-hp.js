@@ -1,3 +1,5 @@
+import { t } from "../online/i18n.js";
+
 const ROOT = "UserList/Party/PartyHP";
 const MAX_PARTY_MEMBERS = 6; // 0091f934/0091fada iterate the six native party slots.
 const FONT = "12px Arial,sans-serif"; // 0098a707 fonts1/2, string0x1597.
@@ -215,7 +217,7 @@ function refreshRow(state, row, member, location) {
   row.health.hidden = false;
   row.health.style.left = `${panel.width - 72}px`;
   row.health.style.top = `${y + 3}px`;
-  row.health.setAttribute("aria-label", `${member.name} health`);
+  row.health.setAttribute("aria-label", t.partyHp.health(member.name));
   row.health.setAttribute("aria-valuemin", "0");
   row.health.setAttribute(
     "aria-valuemax",
@@ -224,7 +226,7 @@ function refreshRow(state, row, member, location) {
   row.health.setAttribute("aria-valuenow", String(present ? hp : 0));
   row.health.setAttribute(
     "aria-valuetext",
-    present ? `${hp} / ${maxHp}` : "Not present in the current map",
+    present ? `${hp} / ${maxHp}` : t.partyHp.notPresent,
   );
   positionRowGauge(state, row, y);
 }

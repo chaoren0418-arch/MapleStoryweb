@@ -10,6 +10,7 @@ import {
   socialHook,
   socialPrompt,
 } from "./ui-social-controls.js";
+import { t } from "../online/i18n.js";
 
 /** Family0080862b/008091d2: entitlement arrows cycle actual authority entries. */
 export function layoutFamily(panel, social) {
@@ -28,7 +29,7 @@ function drawFamily(state) {
     path: "Family/BtOK",
     x: 93,
     y: 368,
-    label: "Close family",
+    label: t.family.close,
     action: () => state.panel.owner.close(state.panel.name),
   });
   state.restoreFocus();
@@ -67,31 +68,27 @@ function drawFamilyControls(state, family) {
     path: "Family/BtJuniorEntry",
     x: 95,
     y: 77,
-    label: "Add junior",
+    label: t.family.addJunior,
     enabled: () => admitted(state, "family.invite"),
     action: () =>
-      requestTarget(
-        state,
-        "family.invite",
-        "Enter the name of the character you wish to add as Junior. You must be in the same map.",
-      ),
+      requestTarget(state, "family.invite", t.family.addJuniorPrompt),
   });
   socialButton(state, {
     path: "Family/BtTree",
     x: 164,
     y: 77,
-    label: "View pedigree",
+    label: t.family.viewPedigree,
     action: () => socialHook(state, "openFamilyTree", state.view.self.id),
   });
   socialButton(state, {
     path: "Family/BtFamilyPrecept",
     x: 209,
     y: 55,
-    label: "Family precept",
+    label: t.family.precept,
     enabled: () => admitted(state, "family.precept"),
     action: () =>
       requestText(state, "family.precept", {
-        text: "Enter the family precept.",
+        text: t.family.preceptPrompt,
         value: family?.precept || "",
         maxLength: 200,
       }),
@@ -112,7 +109,7 @@ function drawEntitlement(state) {
     path: "Family/BtSpecial",
     x: 152,
     y: 322,
-    label: "Use entitlement",
+    label: t.family.useEntitlement,
     enabled: () =>
       Boolean(entry?.available) && admitted(state, "family.entitlement"),
     tooltip: entry?.reason || entry?.description,
@@ -129,7 +126,7 @@ function drawEntitlementArrows(state, entries) {
     path: "Family/BtLeft",
     x: 15,
     y: 177,
-    label: "Previous entitlement",
+    label: t.family.prevEntitlement,
     enabled: entries.length > 1,
     action: () => cycle(-1),
   });
@@ -137,14 +134,14 @@ function drawEntitlementArrows(state, entries) {
     path: "Family/BtRight",
     x: 196,
     y: 177,
-    label: "Next entitlement",
+    label: t.family.nextEntitlement,
     enabled: entries.length > 1,
     action: () => cycle(1),
   });
 }
 
 function drawEntitlementDetails(state, entry) {
-  socialText(state.layer, entry?.name || "No family entitlements", {
+  socialText(state.layer, entry?.name || t.family.noEntitlements, {
     x: 31,
     y: 177,
     width: 160,
@@ -172,7 +169,7 @@ function entitlementDescription(entry) {
     entry?.reason ||
     entry?.description ||
     entry?.name ||
-    "Add a junior to form a family. Reputation and privileges are recorded by the family authority."
+    t.family.entitlementFallback
   );
 }
 
@@ -187,7 +184,7 @@ async function useEntitlement(state, entry) {
   if (entry.kind === "travel" || entry.kind === "summon") {
     const name = await socialPrompt(state, {
       kind: "text",
-      text: "Enter the name of the family member.",
+      text: t.family.memberPrompt,
       maxLength: 12,
     });
     if (name === null) return { ok: false, code: "cancelled" };
@@ -202,7 +199,7 @@ async function useEntitlement(state, entry) {
       return {
         ok: false,
         code: "family-member",
-        reason: "Choose another loaded member of your own family.",
+        reason: t.family.chooseOwnMember,
       };
     }
     payload.targetId = member.id;
@@ -210,7 +207,7 @@ async function useEntitlement(state, entry) {
   return confirmSocial(
     state,
     "family.entitlement",
-    `Use ${entry.name} for ${entry.cost} reputation?`,
+    t.family.useConfirm(entry.name, entry.cost),
     payload,
   );
 }

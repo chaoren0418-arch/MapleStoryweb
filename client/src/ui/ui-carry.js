@@ -1,6 +1,7 @@
 import { itemBindingType } from "../input/keymap.js";
 import { inventoryType, slotItem } from "../items/inventory-model.js";
 import { dropEnhancementItem, enhancementResult } from "./ui-enhancement.js";
+import { t } from "../online/i18n.js";
 
 export function carriedInstance(owner, drag = owner.bindingDrag) {
   if (!drag?.uid || !owner.store?.profile) return null;
@@ -130,7 +131,7 @@ async function performItemDrop(owner, instance, target) {
       return {
         ok: false,
         code: "wrong-inventory",
-        reason: "Choose the same inventory category.",
+        reason: t.inv.wrongCategory,
       };
     }
     return instance.slot < 0
@@ -157,7 +158,7 @@ async function dropWorldItem(owner, instance, actions) {
   if (count > 1 && group !== 207 && group !== 233) {
     count = await owner.prompt({
       kind: "number",
-      text: "How many will you drop?",
+      text: t.inv.dropHowMany,
       value: count,
       min: 1,
       max: count,
@@ -195,7 +196,7 @@ async function finishItemDrop(owner, instance, target) {
     if (result.ok) {
       owner.sound("DragEnd");
     } else if (result.code !== "cancelled") {
-      owner.status(result.reason ?? "The item could not be moved.");
+      owner.status(result.reason ?? t.inv.moveFailed);
     }
   } catch (error) {
     if (owner.ownsProfile(store, epoch)) owner.report(error);

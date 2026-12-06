@@ -4,14 +4,15 @@ import { NativeScrollbar } from "./ui-scrollbar.js";
 import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
 import { inventoryType } from "../items/inventory-model.js";
+import { t } from "../online/i18n.js";
 
 // Original007532ce/00753723/00753a5f/00753db7; Shop WZ background463x339.
 const ROWS = 5;
 const ROW_Y = 146;
 const ROW_STEP = 40;
 const TAB_LABELS = {
-  buy: ["All", "Must"],
-  sell: ["Equip", "Use", "Setup", "Etc", "Cash"],
+  buy: t.shop.tabsBuy,
+  sell: t.shop.tabsSell,
 };
 
 function text(panel, value, x, geometry) {
@@ -76,7 +77,7 @@ class ShopTabs {
         );
       });
       const button = panel.hit(
-        `${side} ${TAB_LABELS[side][i]}`,
+        `${side === "buy" ? t.shop.sideBuy : t.shop.sideSell} ${TAB_LABELS[side][i]}`,
         { x, y: 95, width, height: 21 },
         {
           click: () => this.select(i),
@@ -245,15 +246,15 @@ class ShopView {
     const panel = this.panel;
     // Native007535e6/00753666/007536e6; Exit is the inherited PersonalShop resource.
     this.exitButton = panel.button("PersonalShop/BtExit", 142, 15, {
-      label: "Exit shop",
+      label: t.shop.exit,
       action: () => this.close(),
     });
     this.buyButton = panel.button("Shop/BtBuy", 142, 35, {
-      label: "Buy",
+      label: t.shop.buy,
       action: () => this.buy(),
     });
     this.sellButton = panel.button("Shop/BtSell", 372, 35, {
-      label: "Sell",
+      label: t.shop.sell,
       action: () => this.sell(),
     });
   }
@@ -410,7 +411,7 @@ class ShopView {
     if (path && layer.assets[path]) {
       layer.image(path, right ? 238 : 8, anchor + 15, true);
     }
-    const name = row.template?.name ?? "Original item unavailable";
+    const name = row.template?.name ?? t.shop.itemUnavailable;
     text(layer, name, titleX, {
       y: anchor - 18,
       width: row.rechargeable && right ? 120 : 152,
@@ -447,7 +448,7 @@ class ShopView {
     const right = row.side === "sell";
     if (right && row.rechargeable && row.rechargePrice !== null) {
       layer.button("Shop/BtRecharge", 404, anchor - 19, {
-        label: `Recharge ${name}`,
+        label: t.shop.recharge(name),
         disabled: this.snapshot.pending,
         action: () => this.recharge(row.uid),
       });
@@ -463,8 +464,11 @@ class ShopView {
       const value = row.unavailable
         ? row.reason
         : row.rechargePrice !== null && row.rechargeable
-          ? `${row.unitPrice.toLocaleString("en-US")} meso / rechrg : ${row.rechargePrice}`
-          : `${row.unitPrice.toLocaleString("en-US")} meso`;
+          ? t.shop.priceRecharge(
+              row.unitPrice.toLocaleString("en-US"),
+              row.rechargePrice,
+            )
+          : t.shop.priceUnit(row.unitPrice.toLocaleString("en-US"));
       text(layer, value, point.x, { y: point.y, width: 155 });
       return;
     }

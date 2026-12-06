@@ -11,6 +11,7 @@ import {
 } from "./ui-icons.js";
 import { bindingTooltip } from "./ui-tooltip.js";
 import { itemCount } from "../items/inventory-model.js";
+import { t } from "../online/i18n.js";
 
 export function layoutKeys(panel) {
   const bindings = panel.owner.bindings;
@@ -20,23 +21,23 @@ export function layoutKeys(panel) {
     (key) => key.x !== 0 || key.y !== 0,
   );
   panel.keySaveControl = panel.button("KeyConfig/BtOK", 8, 236, {
-    label: "Save key configuration",
+    label: t.keyConfig.save,
     action: () => saveKeys(panel),
   });
   panel.keyCancelControl = panel.button("KeyConfig/BtCancel", 58, 236, {
-    label: "Cancel key configuration",
+    label: t.keyConfig.cancel,
     action: () => cancelKeys(panel),
   });
   panel.keyDefaultControl = panel.button("KeyConfig/BtDefault", 112, 236, {
-    label: "Restore default keys",
+    label: t.keyConfig.restoreDefault,
     action: () => defaultKeys(panel),
   });
   panel.keyDeleteControl = panel.button("KeyConfig/BtDelete", 177, 236, {
-    label: "Delete all key assignments",
+    label: t.keyConfig.deleteAll,
     action: () => clearKeys(panel),
   });
   panel.keyQuickControl = panel.button("KeyConfig/BtQuickSlot", 260, 236, {
-    label: "Configure quick-slot keys",
+    label: t.keyConfig.configQuickslot,
     action: () => panel.owner.openQuickSlotCapture(),
   });
   panel.keyState = panel.text("", 368, 238, 245);
@@ -49,10 +50,10 @@ function refreshKeyState(panel) {
   const bindings = panel.owner.bindings;
   const busy = bindings.saving || panel.owner.store.profileTransactionPending;
   const text = busy
-    ? "Saving…"
+    ? t.keyConfig.saving
     : bindings.hasChanges()
-      ? "Unsaved live preview"
-      : "Saved";
+      ? t.keyConfig.unsavedPreview
+      : t.keyConfig.saved;
   if (panel.keyState.textContent !== text) panel.keyState.textContent = text;
   for (const control of [
     panel.keySaveControl,
@@ -100,7 +101,7 @@ function drawPalette(panel, layer, active) {
     layer.image(path, action.x, action.y);
     const rect = { x: action.x, y: action.y, width: 32, height: 32 };
     layer.hit(
-      action.name || "Original action",
+      action.name || t.keyConfig.originalAction,
       rect,
       {
         pointerdown: (event) =>
@@ -111,7 +112,7 @@ function drawPalette(panel, layer, active) {
       },
       {
         tooltip: () => ({
-          ...bindingTooltip(panel.owner, action, "Available keyboard action"),
+          ...bindingTooltip(panel.owner, action, t.keyConfig.availableAction),
           source: { surface: layer, path },
         }),
       },
@@ -176,7 +177,7 @@ function drawBoundIcon(icons, entry) {
     },
     {
       tooltip: () => ({
-        ...bindingTooltip(panel.owner, entry.binding, "Keyboard assignment"),
+        ...bindingTooltip(panel.owner, entry.binding, t.keyConfig.assignment),
         source: { surface: icons, path },
       }),
     },
@@ -197,7 +198,8 @@ function drawKey(layer, panel, key, active) {
   );
   const rect = { x: key.x, y: key.y, width: 32, height: 32 };
   const button = layer.hit(
-    action?.name || (binding.type ? "Assigned key" : "Unassigned key"),
+    action?.name ||
+      (binding.type ? t.keyConfig.assignedKey : t.keyConfig.unassignedKey),
     rect,
     {
       pointerdown: (event) => {
@@ -221,7 +223,7 @@ function drawKey(layer, panel, key, active) {
     },
     {
       tooltip: () => ({
-        ...bindingTooltip(panel.owner, binding, "Keyboard assignment"),
+        ...bindingTooltip(panel.owner, binding, t.keyConfig.assignment),
         source:
           binding.type >= 4 && binding.type <= 6
             ? { surface: layer, path }
@@ -262,7 +264,7 @@ export async function saveKeys(panel, signal) {
     return true;
   } catch (error) {
     if (signal?.aborted || panel.owner.bindings !== bindings) return false;
-    panel.owner.status(`Key configuration was not saved: ${error.message}`);
+    panel.owner.status(t.keyConfig.saveFailed(error.message));
     panel.owner.report(error);
     return false;
   } finally {
@@ -306,9 +308,9 @@ export function layoutKeyNotice(panel) {
   if (!notice) throw new Error("Key configuration notice has no transaction");
   panel.image(`KeyConfig/notice/${notice.kind}`, 0, 0);
   const labels = [
-    "Restore default keys",
-    "Delete all key assignments",
-    "Save changes",
+    t.keyConfig.restoreDefault,
+    t.keyConfig.deleteAll,
+    t.keyConfig.saveChanges,
   ];
   panel.element.setAttribute("aria-label", labels[notice.kind]);
   panel.button("KeyConfig/BtOK", 160, 55, {
@@ -316,7 +318,7 @@ export function layoutKeyNotice(panel) {
     action: () => answerKeyNotice(panel.owner, true),
   });
   panel.button("KeyConfig/BtCancel", 210, 55, {
-    label: notice.kind === 2 ? "Discard changes" : "Keep current keys",
+    label: notice.kind === 2 ? t.keyConfig.discard : t.keyConfig.keepCurrent,
     action: () => answerKeyNotice(panel.owner, false),
   });
   const bindings = panel.owner.bindings;
@@ -326,8 +328,8 @@ export function layoutKeyNotice(panel) {
   if (changed && notice.kind !== 1) {
     panel.text(
       notice.kind === 0
-        ? "The changes you've made to the Quick Slots will also change to default."
-        : "The changes you've made to the Quick Slot will also be canceled.",
+        ? t.keyConfig.quickslotDefaultWarn
+        : t.keyConfig.quickslotCancelWarn,
       12,
       85,
       242,

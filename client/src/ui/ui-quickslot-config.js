@@ -1,4 +1,5 @@
 import { isAssignableKey, keyIndexForCode } from "../input/keymap.js";
+import { t } from "../online/i18n.js";
 
 /** 0072df19 origins; 0072cc05 controls1000..1007, OK1 and Cancel2. */
 const POSITIONS = Array.from({ length: 8 }, (_, slot) => ({
@@ -14,16 +15,16 @@ export function layoutQuickSlotConfig(panel) {
   panel.element.setAttribute("aria-modal", "true");
   panel.captureControls = POSITIONS.map((point, slot) =>
     panel.button("KeyConfig/quickslotConfig/BtQuickSetting", point.x, point.y, {
-      label: `Choose physical key for quick slot ${slot + 1}`,
+      label: t.quickslotConfig.chooseKey(slot + 1),
       action: () => selectControl(panel, slot),
     }),
   );
   panel.captureOK = panel.button("KeyConfig/BtOK", 157, 208, {
-    label: "OK",
+    label: t.ok,
     action: () => panel.owner.close("QuickSlotConfig", true),
   });
   panel.captureCancel = panel.button("KeyConfig/BtCancel", 210, 208, {
-    label: "Cancel",
+    label: t.cancel,
     action: () => panel.owner.close("QuickSlotConfig"),
   });
   // 0072d0b8: leaving the eight-box rectangle clears capture focus, not the draft.
@@ -151,8 +152,8 @@ function captureSlotKey(owner, panel, event) {
   if (!isAssignableKey(index) || draft.includes(index)) {
     owner.status(
       !isAssignableKey(index)
-        ? "The key you just pressed is a key that has been disabled."
-        : "This key is already being used.",
+        ? t.quickslotConfig.keyDisabled
+        : t.quickslotConfig.keyInUse,
     );
     return true;
   }

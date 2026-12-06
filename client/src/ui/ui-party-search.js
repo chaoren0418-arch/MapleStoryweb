@@ -10,6 +10,7 @@ import {
   memberText,
 } from "./ui-social-controls.js";
 import { JOB_LABELS } from "./ui-job-labels.js";
+import { t } from "../online/i18n.js";
 
 // 0087796a controls7001..7025 retain the original job families, not invented candidates.
 const JOBS = [
@@ -43,7 +44,7 @@ function drawPartySearch(state) {
     x: 12,
     y: 24,
     width: 100,
-    labels: ["Find party", "Find party member"],
+    labels: t.partySearch.tabs,
     selected: state.tab,
     select: (tab) => {
       state.tab = tab;
@@ -70,16 +71,21 @@ function drawSearchCriteria(state) {
   socialText(state.layer, `${fields.minLevel}`, { x: 72, y: 84, width: 27 });
   socialText(state.layer, `${fields.maxLevel}`, { x: 121, y: 84, width: 27 });
   state.layer.hit(
-    "Minimum search level",
+    t.partySearch.minLevelLabel,
     { x: 70, y: 84, width: 28, height: 18 },
     { click: () => editLevel(state, "minLevel") },
   );
   state.layer.hit(
-    "Maximum search level",
+    t.partySearch.maxLevelLabel,
     { x: 120, y: 84, width: 28, height: 18 },
     { click: () => editLevel(state, "maxLevel") },
   );
-  socialText(state.layer, "Jobs", { x: 17, y: 110, width: 90 }, { bold: true });
+  socialText(
+    state.layer,
+    t.partySearch.jobs,
+    { x: 17, y: 110, width: 90 },
+    { bold: true },
+  );
   for (let index = 0; index < JOBS.length; index++) {
     drawJobChoice(state, JOBS[index], index);
   }
@@ -90,10 +96,10 @@ function drawSearchCriteria(state) {
     { wrap: true },
   );
   state.layer.hit(
-    "Search message",
+    t.partySearch.messageLabel,
     { x: 17, y: 322, width: 266, height: 33 },
     { click: () => editSearchMessage(state) },
-    { tooltip: "Edit your party search message." },
+    { tooltip: t.partySearch.messageTooltip },
   );
 }
 
@@ -102,7 +108,7 @@ function drawJobChoice(state, job, index) {
   const y = 132 + (index % 8) * 22;
   const selected = state.criteria.jobs.includes(job);
   state.layer.image(`PartySearch/check${selected ? 1 : 0}`, x, y);
-  const label = JOB_LABELS[job] || `Job ${job}`;
+  const label = JOB_LABELS[job] || t.partySearch.jobFallback(job);
   socialText(state.layer, label, { x: x + 15, y: y - 1, width: 74 });
   const hit = state.layer.hit(
     label,
@@ -124,7 +130,10 @@ async function editLevel(state, field) {
   try {
     const result = await socialPrompt(state, {
       kind: "number",
-      text: field === "minLevel" ? "Minimum level" : "Maximum level",
+      text:
+        field === "minLevel"
+          ? t.partySearch.minLevelPrompt
+          : t.partySearch.maxLevelPrompt,
       value: state.criteria[field],
       min: 1,
       max: 200,
@@ -142,7 +151,7 @@ async function editSearchMessage(state) {
   try {
     const result = await socialPrompt(state, {
       kind: "text",
-      text: "Enter your party search message.",
+      text: t.partySearch.messagePrompt,
       value: state.criteria.text,
       maxLength: 100,
     });
@@ -169,12 +178,12 @@ function drawSearchResults(state) {
       wrap: true,
       label: (row) => `${memberText(row)}\n${row.mapName}  ${row.text}`,
       tooltip: (row) =>
-        `${row.name}\nLevels ${row.minLevel}–${row.maxLevel}\n${row.text}\nDouble-click to invite.`,
+        t.partySearch.rowTooltip(row.name, row.minLevel, row.maxLevel, row.text),
       activate: (row) =>
         state.social.execute("search.invite", { targetId: row.id }),
       empty: state.registration.paused
-        ? "Party search is paused."
-        : "There are no matching registered characters.",
+        ? t.partySearch.paused
+        : t.partySearch.noMatches,
     },
   );
 }
@@ -205,7 +214,7 @@ function searchButtons(state) {
     path: "PartySearch/BtStart",
     x: 5,
     y: 373,
-    label: "Start party search",
+    label: t.partySearch.start,
     enabled: () => admitted(state, action) && (!active || state.editing),
     action: async () => {
       const outcome = await state.social.execute(action, {
@@ -220,7 +229,7 @@ function searchButtons(state) {
     path: "PartySearch/BtPause",
     x: 73,
     y: 373,
-    label: "Pause party search",
+    label: t.partySearch.pause,
     enabled: () => admitted(state, "search.update") && active,
     action: () => state.social.execute("search.update", { paused: true }),
   });
@@ -228,7 +237,7 @@ function searchButtons(state) {
     path: "PartySearch/BtStop",
     x: 141,
     y: 373,
-    label: "Stop party search",
+    label: t.partySearch.stop,
     enabled: () => admitted(state, "search.remove") && Boolean(registered),
     action: () => state.social.execute("search.remove"),
   });
@@ -236,7 +245,9 @@ function searchButtons(state) {
     path: state.editing ? "PartySearch/BtCancel" : "PartySearch/BtReg",
     x: 241,
     y: 373,
-    label: state.editing ? "Cancel criteria changes" : "Registration criteria",
+    label: state.editing
+      ? t.partySearch.cancelCriteria
+      : t.partySearch.criteria,
     action: () => {
       state.editing = !state.editing;
       if (registered) {
