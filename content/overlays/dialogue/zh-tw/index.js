@@ -112,6 +112,7 @@ import npc2041029 from "./npc-2041029.js";
 import npc9270031 from "./npc-9270031.js";
 import npc9201013 from "./npc-9201013.js";
 import npc9000013 from "./npc-9000013.js";
+import npc2040030 from "./npc-2040030.js";
 
 export const PROJECT_ID = "zh-tw-dialogue";
 
@@ -219,4 +220,5 @@ export const DIALOGUE_OVERLAYS = [
     definition: npc9201013,
   },
   { id: "npc-9000013", name: "東尼(活動協助員)", definition: npc9000013 },
+  { id: "npc-2040030", name: "小精靈(寵物說明)", definition: npc2040030 },
 ];
