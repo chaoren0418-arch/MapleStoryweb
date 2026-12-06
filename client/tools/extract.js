@@ -1,6 +1,6 @@
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { WzArchive } from "../src/assets/wz.js";
 import { parseImage, at, value, resolveNode } from "../src/assets/image.js";
@@ -39,10 +39,102 @@ function progress(message) {
     `[extract +${((performance.now() - started) / 1000).toFixed(2)}s] ${message}`,
   );
 }
-progress("Starting extraction: preparing options and output directories");
+
+/** Keep only string replacement values for one id. */
+function overlayFields(fields) {
+  const strings = Object.create(null);
+  if (!fields || typeof fields !== "object") return strings;
+  for (const [field, replacement] of Object.entries(fields)) {
+    if (typeof replacement === "string") strings[field] = replacement;
+  }
+  return strings;
+}
+
+/** Normalize one image's `leafId -> { field: string }` table. */
+function overlayTable(table) {
+  const entries = Object.create(null);
+  if (!table || typeof table !== "object") return entries;
+  for (const [leafId, fields] of Object.entries(table)) {
+    entries[leafId] = overlayFields(fields);
+  }
+  return entries;
+}
+
+/**
+ * Load a Traditional-Chinese (Taiwan) String overlay table from an explicit
+ * JSON path. Returns null when no path is given, so the overlay stays disabled
+ * by default. Only string replacement values are retained; the result is a
+ * bounded, deterministic lookup of `imageName -> leafId -> { field: string }`.
+ * The producer of this JSON is a separate tool; this consumer never touches the
+ * original (台版) WZ, its crypto, or the generation logic.
+ * @param {string|undefined} path
+ * @returns {{images: Record<string, Record<string, Record<string,string>>>}|null}
+ */
+export function loadTmsStrings(path) {
+  if (!path) return null;
+  const resolved = resolve(path);
+  const parsed = JSON.parse(readFileSync(resolved, "utf8"));
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !parsed.images ||
+    typeof parsed.images !== "object"
+  ) {
+    throw new Error(
+      `--tms-strings ${resolved}: expected an object with an "images" map`,
+    );
+  }
+  const images = Object.create(null);
+  for (const [imageName, table] of Object.entries(parsed.images)) {
+    images[imageName] = overlayTable(table);
+  }
+  return { images };
+}
+
+/**
+ * Overlay localized String values onto an already-parsed String.wz image node
+ * tree, matched by id. Mutates only the in-memory parsed node tree; it never
+ * touches the original bytes, the source record, or its hash. Any node whose
+ * key equals a leafId in `table` has its matching string-leaf children replaced
+ * in place; ids and fields not listed keep their original (English) values, and
+ * a listed field is skipped unless a same-named string leaf exists (fallback).
+ * @param {import('../src/assets/image.js').WzNode} root
+ * @param {Record<string, Record<string,string>>} table
+ * @returns {number} number of leaf values replaced
+ */
+export function overlayStringNode(root, table) {
+  let replaced = 0;
+  const stack = [root];
+  const maxSteps = 4_000_000;
+  for (let step = 0; stack.length; step++) {
+    if (step > maxSteps) {
+      throw new Error("String overlay traversal exceeds bound");
+    }
+    const node = stack.pop();
+    const fields = table[node.name];
+    if (fields) {
+      for (const field in fields) {
+        const leaf = node.children[field];
+        if (leaf && typeof leaf.value === "string") {
+          leaf.value = fields[field];
+          replaced++;
+        }
+      }
+    }
+    for (const key in node.children) stack.push(node.children[key]);
+  }
+  return replaced;
+}
+
+if (import.meta.main) {
+  progress("Starting extraction: preparing options and output directories");
+}
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const args = process.argv.slice(2);
+// Importing this module (e.g. from tests) must not parse the test runner's argv
+// or run the extraction; production spawns this file directly, so import.meta.main
+// is true only then.
+const args = import.meta.main ? process.argv.slice(2) : [];
 const flags = parseFlags(args, {
   assets: { type: "string" },
   "gameplay-definitions-root": { type: "string" },
@@ -51,16 +143,20 @@ const flags = parseFlags(args, {
   map: { type: "string" },
   maps: { type: "string" },
   "preflight-report": { type: "string" },
+  "tms-strings": { type: "string" },
   full: { type: "boolean" },
   help: { type: "boolean" },
 });
 if (flags.help) {
   console.log(
-    "bun tools/openms.js extract [--assets DIR] [--gameplay-definitions-root DIR] [--sql-root DIR] [--cache-dir DIR] [--map ID | --maps ID,ID] [--preflight-report FILE] [--full]\nDefaults relative to the repository: ../Maplestory-Client, infra/gameplay-definitions, infra/sql, client/.cache/extraction. No environment overrides.",
+    "bun tools/openms.js extract [--assets DIR] [--gameplay-definitions-root DIR] [--sql-root DIR] [--cache-dir DIR] [--map ID | --maps ID,ID] [--preflight-report FILE] [--tms-strings FILE] [--full]\nDefaults relative to the repository: ../Maplestory-Client, infra/gameplay-definitions, infra/sql, client/.cache/extraction. No environment overrides. --tms-strings overlays Traditional-Chinese String names by id and is off unless provided.",
   );
   process.exit(0);
 }
 if (flags.map && flags.maps) throw new Error("Use only --map or --maps");
+// Optional, explicit, off by default: a JSON overlay of Taiwan Traditional-Chinese
+// String names applied by id at the single String-reading convergence point below.
+const tmsStrings = loadTmsStrings(flags["tms-strings"]);
 const sources = sourcePaths({
   assets: flags.assets,
   gameplayDefinitionsRoot: flags["gameplay-definitions-root"],
@@ -85,19 +181,23 @@ if (
 }
 let mapIds = [...new Set(selected)].sort();
 const output = resolve(root, "client/public/generated");
-for (const directory of [
-  "atlases",
-  "regions",
-  "maps",
-  "references",
-  "bundles",
-  "audio",
-]) {
-  mkdirSync(resolve(output, directory), { recursive: true });
+if (import.meta.main) {
+  for (const directory of [
+    "atlases",
+    "regions",
+    "maps",
+    "references",
+    "bundles",
+    "audio",
+  ]) {
+    mkdirSync(resolve(output, directory), { recursive: true });
+  }
 }
-progress(
-  `Original assets: ${source}; ${explicitMaps ? `${mapIds.length} selected maps` : `${mapIds.length} roots with world closure`}; ${args.includes("--full") ? "full conversion forced" : "incremental verification and reuse enabled"}`,
-);
+if (import.meta.main) {
+  progress(
+    `Original assets: ${source}; ${explicitMaps ? `${mapIds.length} selected maps` : `${mapIds.length} roots with world closure`}; ${args.includes("--full") ? "full conversion forced" : "incremental verification and reuse enabled"}`,
+  );
+}
 // This conversion process owns these caches; no runtime shares mutable data.
 const archives = new Map(),
   images = new Map(),
@@ -154,6 +254,13 @@ function image(name, path) {
     }
     const node = parseImage(archive(name).imageReader(path));
     node.source = key;
+    // Overlay Traditional-Chinese String names in memory only, after parsing and
+    // before caching. The source record and its hash (computed from the original
+    // bytes above, via retainSource) are untouched; provenance stays English.
+    if (tmsStrings && name === "String") {
+      const table = tmsStrings.images[path];
+      if (table) overlayStringNode(node, table);
+    }
     images.set(key, node);
   }
   return images.get(key);
@@ -826,11 +933,13 @@ async function publishCatalog(catalog, reports) {
   await publishFile(resolve(output, "catalog.json"), encoded);
   await publishReport(catalog, reports);
 }
-try {
-  await run();
-} finally {
-  for (const a of archives.values()) a.close();
+if (import.meta.main) {
+  try {
+    await run();
+  } finally {
+    for (const a of archives.values()) a.close();
+  }
+  progress(
+    `Extraction succeeded: ${mapIds.length} maps; ${incremental.evidence.hits} cached units reused, ${incremental.evidence.misses} converted; elapsed ${((performance.now() - started) / 1000).toFixed(2)}s`,
+  );
 }
-progress(
-  `Extraction succeeded: ${mapIds.length} maps; ${incremental.evidence.hits} cached units reused, ${incremental.evidence.misses} converted; elapsed ${((performance.now() - started) / 1000).toFixed(2)}s`,
-);
