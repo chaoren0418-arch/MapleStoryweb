@@ -6,6 +6,7 @@ import { layoutStatControls } from "./ui-stat.js";
 import { layoutSettings } from "./ui-settings.js";
 import { EQUIP_COORDINATES } from "./ui-inspection.js";
 import { layoutPetEquipment } from "./ui-equipment.js";
+import { captionWindowTitle, captionMenuButton } from "./ui-caption.js";
 import { t } from "../online/i18n.js";
 /** Original status control row translated from CWnd client space (008cfd43..60). */
 export const HUD_TOP = 515 + HUD_CLIENT_Y;
@@ -83,6 +84,7 @@ export function layoutWindow(panel) {
   if (name === "UtilDlgEx") return layoutDialog(panel);
   if (name === "MiniMap") return layoutMinimap(panel);
   panel.image(`${name}/backgrnd`, 0, 0);
+  captionWindowTitle(panel);
   if (MENUS[name]) return layoutMenu(panel);
   if (name === "KeyConfig") return layoutKeys(panel);
   if (name === "Item") return layoutInventory(panel);
@@ -95,10 +97,7 @@ export function layoutWindow(panel) {
 /** 00898117..008981ba: authored Notice/0 and BtOK2 at (124,115), no browser-rendered duplicate text. */
 function layoutRevival(panel) {
   panel.image("Notice/0", 0, 0);
-  panel.element.setAttribute(
-    "aria-label",
-    t.inv.reviveAria,
-  );
+  panel.element.setAttribute("aria-label", t.inv.reviveAria);
   panel.reviveControl = panel.button("BtOK2", 124, 115, {
     label: t.inv.revive,
     action: () => panel.owner.confirmRevival(),
@@ -109,12 +108,13 @@ function layoutMenu(panel) {
   const entries = MENUS[panel.name];
   for (let i = 0; i < entries.length; i++) {
     const [button, target] = entries[i];
-    panel.button(`${panel.name}/${button}`, 6, 24 + i * 26, {
-      label: target,
+    const control = panel.button(`${panel.name}/${button}`, 6, 24 + i * 26, {
+      label: t.caption.menu[target] ?? target,
       action: () => {
         if (panel.owner.close(panel.name)) panel.owner.activate(target);
       },
     });
+    captionMenuButton(control, target);
   }
 }
 

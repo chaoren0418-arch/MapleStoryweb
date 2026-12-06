@@ -1,4 +1,5 @@
 import { itemIcon, replaceIcons } from "./ui-icons.js";
+import { t } from "../online/i18n.js";
 
 /** Native007f5c9b:178x206, cancel65,180, close158,8, white-scroll checkbox10,153. */
 export function layoutEnhancement(panel) {
@@ -9,26 +10,22 @@ export function layoutEnhancement(panel) {
   panel.enhancementPending = false;
   panel.enhancementWhite = false;
   panel.enhancementCancel = panel.button("BtCancel2", 65, 180, {
-    label: "Close Legendary Spirit",
+    label: t.enhancement.close,
     action: () => closeEnhancement(panel),
   });
   panel.button("BtClose", 158, 8, {
-    label: "Close Legendary Spirit",
+    label: t.enhancement.close,
     action: () => closeEnhancement(panel),
   });
   panel.enhancementCheck = panel.image("CheckBox/0", 10, 153);
   panel.hit(
-    "Use White Scroll",
+    t.enhancement.useWhiteScroll,
     { x: 10, y: 150, width: 140, height: 17 },
     {
       click: () => toggleWhiteScroll(panel),
     },
   );
-  panel.hit(
-    "Equipment and scroll target",
-    { x: 74, y: 94, width: 32, height: 32 },
-    {},
-  );
+  panel.hit(t.enhancement.target, { x: 74, y: 94, width: 32, height: 32 }, {});
   panel.enhancementStatus = panel.text("", 8, 55, 162);
   panel.enhancementStatus.setAttribute("role", "status");
   panel.enhancementStatus.style.cssText +=
@@ -69,7 +66,7 @@ export function refreshEnhancement(panel) {
 /** Same item carry owner, same durable item transaction; placing equipment never consumes it. */
 export async function dropEnhancementItem(panel, item) {
   if (panel.enhancementPending) {
-    return { ok: false, reason: "Enhancement is pending" };
+    return { ok: false, reason: t.enhancement.pending };
   }
   if (Math.floor(item.id / 1000000) === 1) {
     panel.enhancementUid = item.uid;
@@ -82,7 +79,7 @@ export async function dropEnhancementItem(panel, item) {
     return { ok: true };
   }
   if (!panel.enhancementUid) {
-    return { ok: false, reason: "Place equipment in Legendary Spirit first" };
+    return { ok: false, reason: t.enhancement.placeFirst };
   }
   const utility = panel.owner.hooks.skillUtilities();
   panel.enhancementPending = true;
@@ -105,9 +102,7 @@ export async function dropEnhancementItem(panel, item) {
 }
 
 export function enhancementResult(outcome) {
-  if (outcome === "success") {
-    return "The scroll's power was transferred to the item.";
-  }
-  if (outcome === "curse") return "The item was destroyed by the scroll.";
-  return "The scroll had no effect.";
+  if (outcome === "success") return t.enhancement.success;
+  if (outcome === "curse") return t.enhancement.curse;
+  return t.enhancement.fail;
 }

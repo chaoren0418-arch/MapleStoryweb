@@ -487,6 +487,229 @@ export const t = {
     forfeitConfirm: "要放棄這個勳章挑戰嗎？",
   },
 
+  // 系統 / 遊戲設定 (ui-settings.js)
+  settings: {
+    gameOptions: {
+      allowWhisper: "密語",
+      allowFriend: "好友邀請",
+      allowMessenger: "聊天邀請",
+      allowTrade: "交易邀請",
+      allowParty: "組隊邀請",
+      allowPartySearch: "組隊搜尋",
+      allowGame: "遊戲邀請",
+      allowGuildChat: "公會聊天",
+      allowGuildInvite: "公會邀請",
+      allowAllianceChat: "聯盟聊天",
+      allowAllianceInvite: "聯盟邀請",
+      allowFamily: "家族邀請",
+    },
+    allow: (label) => `允許${label}`,
+    musicVolume: "音樂音量",
+    soundVolume: "音效音量",
+    mute: (category) => `靜音 ${category}`,
+    alertThreshold: (kind) => `${kind} 警示門檻`,
+    off: "關閉",
+    pictureQuality: "畫質",
+    pictureQualityReason:
+      "原版的 Direct3D 畫質模式並非瀏覽器渲染器的模式。原始圖像會原樣保留，不套用替代的畫質濾鏡。",
+    screenshotLocation: "螢幕截圖位置",
+    screenshotLocationReason:
+      "原版 Windows 的截圖目錄無法從瀏覽器寫入。請使用瀏覽器本身的截圖／下載功能。",
+    mouseSpeed: "滑鼠游標速度",
+    mouseSpeedReason:
+      "指標速度由你的作業系統控制；更改已儲存的原生 Windows 滑鼠設定並不會改變瀏覽器的指標移動。",
+    screenShake: "畫面震動",
+    screenShakeReason:
+      "目前只會執行既有的技能特效；場景渲染器尚未加入原版的畫面震動效果。",
+    monsterInfo: "怪物資訊",
+    monsterInfoReason:
+      "原版的怪物名稱／HP 顯示模式需要其場景覆蓋渲染器；怪物圖鑑是另一個獨立視窗，不是此選項。",
+    fullScreen: "全螢幕",
+    windowed: "視窗",
+    save: "儲存設定",
+    cancel: "取消設定",
+    allowGameDisabled:
+      "需要原版的 Omok／對對碰邀請與遊戲房控制器；此處不模擬任何小遊戲連線。",
+  },
+
+  // 怪物圖鑑 (ui-monster-book.js, ui-monster-book-pages.js)
+  monsterBook: {
+    tabs: ["基本資料", "故事", "掉落", "出沒地點"],
+    registerCover: "設為書籤封面",
+    releaseCover: "取消書籤封面",
+    nameUnavailable: "原始怪物名稱無法取得",
+    card: "怪物卡",
+    info: "怪物圖鑑資訊",
+    category: (n) => `怪物卡分類 ${n}`,
+    close: "關閉怪物圖鑑",
+    monsterName: "怪物名稱",
+    search: "搜尋怪物名稱",
+    prevCards: "上一頁卡片",
+    nextCards: "下一頁卡片",
+    prevDetail: "上一頁詳情",
+    nextDetail: "下一頁詳情",
+    notFound: "找不到該名稱的怪物。",
+    hpmp: (hp, mp) => `HP：${hp}   MP：${mp}`,
+    mapUnavailable: (id) => `原始地圖名稱無法取得（${id}）`,
+    locationUnavailable: "原始出沒地點資訊無法取得。",
+    episodeUnavailable: "原始故事資訊無法取得。",
+    dropUnavailable: "原始掉落資訊無法取得。",
+    itemUnavailable: "原始道具名稱無法取得",
+  },
+
+  // 交易室 (ui-trading-room.js)
+  trade: {
+    you: "你",
+    partner: "對方",
+    locked: (who) => `${who}的交易已鎖定`,
+    slot: (who, n) => `${who}的交易格 ${n}`,
+    trade: "交易",
+    cancel: "取消交易",
+    offerMesos: "提供楓幣",
+    report: "檢舉",
+    reportTooltip: "檢舉玩家需要已連線的管理服務。",
+    conversation: "交易對話",
+    message: "交易訊息",
+    send: "傳送交易訊息",
+    tradeOnce: "可交易 1 次（交易後將無法再交易）",
+    expires: (date) => `到期：${date}`,
+    successReceived: (n) =>
+      `交易成功。\r\n扣除手續費後獲得 ${n} 楓幣。\r\n請確認交易結果。`,
+    success: "交易成功。\r\n請確認交易結果。",
+    cancelledByOther: "交易已取消。\r\n由對方取消。",
+    unavailable: "此交易已不存在。",
+    uniqueItem: "無法進行交易，\r\n因為有些道具\r\n你無法持有超過一個。",
+    differentMap: "無法進行交易，\r\n因為對方在不同的地圖。",
+    unsuccessful: "交易失敗。",
+  },
+
+  // 邀請 / 請求視窗 (ui-trade-invitation.js)
+  invitation: {
+    from: (sender) => `來自『${sender}』`,
+    accept: (what) => `接受${what}`,
+    decline: (what) => `拒絕${what}`,
+    fromTooltip: (what, sender) => `${what}（來自『${sender}』）`,
+    tradeRequest: "交易請求",
+    buddyRequest: "好友邀請",
+    partyInvite: "組隊邀請",
+    guildInvite: "公會邀請",
+    guildCreate: "建立公會",
+    allianceInvite: "聯盟邀請",
+    allianceCreate: "建立聯盟",
+    familyInvitation: "家族邀請",
+    familySummon: "家族召喚",
+    generic: "一則邀請",
+  },
+
+  // 人物檢視 (ui-userinfo.js)
+  userInfo: {
+    toggle: (show, name) => `${show ? "顯示" : "隱藏"}${name}`,
+    modes: { Pet: "寵物", Taming: "騎寵", Collection: "收藏" },
+    petExclusions: "寵物撿取排除",
+    petExclusionsTooltip: "伺服器投影中無法取得寵物撿取排除紀錄。",
+    equippedItems: "已裝備道具",
+    wishList: "願望清單",
+    family: "家族",
+    raiseFame: "提升人氣",
+    lowerFame: "降低人氣",
+    fameTooltip: "變更人氣需要已連線的角色服務。",
+    inviteParty: "邀請入隊",
+    localTrade: "本地交易模擬",
+    localTradeTooltip: "與選取的已載入本地角色交易。",
+    hideEquipped: "隱藏已裝備道具",
+    hideWish: "隱藏願望清單",
+    gift: (name) => `贈送 ${name}`,
+    unknownJob: "職業不明",
+  },
+
+  // 遊戲記錄 (ui-game-logs.js)
+  gameLogs: {
+    title: "遊戲記錄",
+    records: "遊戲錯誤記錄",
+    empty: "本次工作階段沒有記錄到錯誤。",
+    select: "全選",
+    close: "關閉",
+    closeAria: "關閉遊戲記錄",
+    errorRecorded: "已記錄遊戲錯誤",
+    openForDetails: "開啟遊戲記錄以查看詳情",
+    open: "開啟遊戲記錄",
+    dismiss: "關閉遊戲錯誤通知",
+  },
+
+  // 強化（傳說之靈）(ui-enhancement.js)
+  enhancement: {
+    close: "關閉傳說之靈",
+    useWhiteScroll: "使用白卷",
+    target: "裝備與卷軸目標",
+    pending: "強化進行中",
+    placeFirst: "請先將裝備放入傳說之靈。",
+    success: "卷軸的力量已轉移到道具上。",
+    curse: "道具被卷軸破壞了。",
+    fail: "卷軸沒有產生任何效果。",
+  },
+
+  // 暫時狀態圖示 (ui-temporary-stats.js)
+  temporaryStats: {
+    effect: "暫時效果",
+  },
+
+  // 世界地圖 (ui-worldmap.js)
+  worldMap: {
+    regionUnavailable: "原始區域圖像無法取得。",
+  },
+
+  // 聊天視窗 (ui-chat.js)。聊天頻道名稱同時作為識別鍵，暫不在此翻譯（見 docs）。
+  chat: {
+    message: "聊天訊息",
+    expand: "放大聊天視窗",
+    minimize: "縮小聊天視窗",
+    resize: "調整聊天視窗大小",
+    lengthLimit: "聊天訊息最多 70 個字元。",
+    localOnly: "已在本地顯示，未傳送至伺服器。",
+    localDelivered: "已傳送給允許的已載入本地角色；未連線任何伺服器。",
+    notAccepted: "本地聊天系統未接受這則訊息。",
+    tooFrequent: "聊天過於頻繁；請等待 2.8 秒後再發言。",
+  },
+
+  // B 類燒字精靈的引擎繪製覆蓋文字（視窗標題列等）。見 docs/ui-text-localization.md。
+  // 座標／底色為燒字遮蓋用，需進遊戲核對微調（本工作階段無法實機驗證）。
+  caption: {
+    titles: {
+      Stat: "能力",
+      Item: "道具",
+      Skill: "技能",
+      Equip: "裝備",
+      Shop: "商店",
+      Trunk: "倉庫",
+      Quest: "任務",
+      UserInfo: "人物資訊",
+      MonsterBook: "怪物圖鑑",
+      TradingRoom: "交易",
+    },
+    // GameMenu / ShortCut 彈出選單的項目（鍵為視窗目標名）。
+    menu: {
+      Channel: "頻道",
+      GameOpt: "遊戲設定",
+      SysOpt: "系統設定",
+      Quit: "離開遊戲",
+      Item: "道具",
+      Equip: "裝備",
+      Stat: "能力",
+      Skill: "技能",
+      Friends: "好友",
+      Quest: "任務",
+      MonsterBook: "怪物圖鑑",
+      Messenger: "訊息",
+    },
+    // 底部 HUD 按鈕（鍵為視窗目標名）。
+    hud: {
+      CashShop: "商店",
+      NPT: "轉蛋",
+      GameMenu: "選單",
+      ShortCut: "快捷",
+    },
+  },
+
   // 登入畫面
   loginAria: "線上楓之谷登入",
   register: "註冊",

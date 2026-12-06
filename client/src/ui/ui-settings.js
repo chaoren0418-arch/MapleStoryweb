@@ -1,16 +1,18 @@
+import { t } from "../online/i18n.js";
+
 const GAME_OPTIONS = [
-  ["allowWhisper", "Whisper", 33],
-  ["allowFriend", "Friends", 51],
-  ["allowMessenger", "Chat invite", 69],
-  ["allowTrade", "Trade request", 87],
-  ["allowParty", "Party invite", 105],
-  ["allowPartySearch", "Party search", 123],
-  ["allowGame", "Game invite", 141],
-  ["allowGuildChat", "Guild chat", 159],
-  ["allowGuildInvite", "Guild invite", 177],
-  ["allowAllianceChat", "Alliance chat", 195],
-  ["allowAllianceInvite", "Alliance invite", 213],
-  ["allowFamily", "Family invite", 231],
+  ["allowWhisper", 33],
+  ["allowFriend", 51],
+  ["allowMessenger", 69],
+  ["allowTrade", 87],
+  ["allowParty", 105],
+  ["allowPartySearch", 123],
+  ["allowGame", 141],
+  ["allowGuildChat", 159],
+  ["allowGuildInvite", 177],
+  ["allowAllianceChat", 195],
+  ["allowAllianceInvite", 213],
+  ["allowFamily", 231],
 ];
 
 function checkbox(panel, label, point, state) {
@@ -112,7 +114,7 @@ function systemOptions(panel) {
   ]) {
     slider(
       panel,
-      category === "BGM" ? "Music volume" : "Sound volume",
+      category === "BGM" ? t.settings.musicVolume : t.settings.soundVolume,
       { x: 99, y, width: 105 },
       {
         get: () => Math.round((draft[category].volume * 19) / 128),
@@ -125,7 +127,7 @@ function systemOptions(panel) {
     );
     checkbox(
       panel,
-      `Mute ${category}`,
+      t.settings.mute(category),
       { x: 239, y },
       {
         get: () => draft[category].mute,
@@ -142,14 +144,14 @@ function systemOptions(panel) {
   ]) {
     slider(
       panel,
-      `${kind.toUpperCase()} alert threshold`,
+      t.settings.alertThreshold(kind.toUpperCase()),
       { x: 99, y, width: 147 },
       {
         get: () => draft.alerts[kind],
         set: (value) => {
           draft.alerts[kind] = value;
         },
-        label: (value) => (value ? `${value * 5}%` : "Off"),
+        label: (value) => (value ? `${value * 5}%` : t.settings.off),
       },
     );
   }
@@ -159,33 +161,33 @@ function systemOptions(panel) {
 function unsupportedSystemOptions(panel) {
   explain(
     panel,
-    "Picture quality",
+    t.settings.pictureQuality,
     { x: 62, y: 32, width: 220, height: 27 },
-    "The original Direct3D picture-quality modes are not browser renderer modes. Original artwork is retained without a substitute quality filter.",
+    t.settings.pictureQualityReason,
   );
   explain(
     panel,
-    "Screenshot location",
+    t.settings.screenshotLocation,
     { x: 62, y: 122, width: 220, height: 26 },
-    "Original Windows screenshot directories are not writable from this browser. Use the browser's screenshot/download facility.",
+    t.settings.screenshotLocationReason,
   );
   explain(
     panel,
-    "Mouse cursor speed",
+    t.settings.mouseSpeed,
     { x: 62, y: 153, width: 220, height: 26 },
-    "Pointer speed is controlled by your operating system; changing the saved native Windows mouse setting would not change browser pointer motion.",
+    t.settings.mouseSpeedReason,
   );
   explain(
     panel,
-    "Shake up the screen",
+    t.settings.screenShake,
     { x: 62, y: 244, width: 220, height: 26 },
-    "Only authored skill effects run; no original screen-shake effect is currently admitted by the field renderer.",
+    t.settings.screenShakeReason,
   );
   explain(
     panel,
-    "Monster information",
+    t.settings.monsterInfo,
     { x: 62, y: 274, width: 220, height: 25 },
-    "Original monster name/HP display modes require their field-overlay renderer; the Monster Book is a separate window, not this option.",
+    t.settings.monsterInfoReason,
   );
   fullscreenOptions(panel);
 }
@@ -199,7 +201,7 @@ function fullscreenOptions(panel) {
     const off = panel.image("CheckBox/0", 62, y);
     const on = panel.image("CheckBox/1", 62, y);
     const hit = panel.hit(
-      full ? "Full screen" : "Window",
+      full ? t.settings.fullScreen : t.settings.windowed,
       { x: 62, y, width: 190, height: 11 },
       {
         click: async () => {
@@ -232,20 +234,17 @@ function fullscreenOptions(panel) {
 
 function gameOptions(panel) {
   const options = panel.settingsDraft.gameOptions;
-  for (const [key, label, y] of GAME_OPTIONS) {
+  for (const [key, y] of GAME_OPTIONS) {
     checkbox(
       panel,
-      `Allow ${label.toLowerCase()}`,
+      t.settings.allow(t.settings.gameOptions[key]),
       { x: 128, y },
       {
         get: () => options[key],
         set: (value) => {
           options[key] = value;
         },
-        disabled:
-          key === "allowGame"
-            ? "The original Omok/Match Cards invitation and game-room controller is required; no minigame session is simulated."
-            : null,
+        disabled: key === "allowGame" ? t.settings.allowGameDisabled : null,
       },
     );
   }
@@ -312,11 +311,11 @@ export function layoutSettings(panel) {
     panel.name === "GameOpt" ? { x: 34, y: 262 } : { x: 194, y: 342 };
   //00994163/00993a30 select string IDs0x4e9/0x4ea: Basic's47×18 controls.
   panel.settingsSave = panel.button("BtOK2", point.x, point.y, {
-    label: "Save options",
+    label: t.settings.save,
     action: () => saveSettings(panel),
   });
   panel.button("BtCancel2", point.x + 50, point.y, {
-    label: "Cancel options",
+    label: t.settings.cancel,
     action: () => panel.owner.close(panel.name),
   });
 }

@@ -1,5 +1,6 @@
 import { JOB_LABELS } from "./ui-job-labels.js";
 import { NativeScrollbar } from "./ui-scrollbar.js";
+import { t } from "../online/i18n.js";
 import { PROFILE_LIMITS } from "../profile/profile-validation.js";
 import { replaceIcons } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
@@ -50,16 +51,15 @@ function selectMode(panel, mode) {
       x,
       style.bottom,
       {
-        label: `${mode === target ? "Hide" : "Show"} ${name.toLowerCase()}`,
+        label: t.userInfo.toggle(mode !== target, t.userInfo.modes[name]),
         action: () => selectMode(panel, mode === target ? 0 : target),
       },
     );
   }
   layer.button("UserInfo/BtExceptionShow", 199, style.bottom, {
-    label: "Pet item exclusions",
+    label: t.userInfo.petExclusions,
     disabled: true,
-    tooltip:
-      "Pet pickup exclusion records are unavailable in the server projection.",
+    tooltip: t.userInfo.petExclusionsTooltip,
   });
   panel.userInfoValues = new Map();
   // 00901185 name centered at52; identity text rows begin at160,77.
@@ -92,41 +92,41 @@ function selectMode(panel, mode) {
 
 function createActions(panel, layer) {
   layer.button("UserInfo/BtItem", 208, 22, {
-    label: "Equipped items",
+    label: t.userInfo.equippedItems,
     action: () => toggleAttachment(panel, "items"),
   });
   layer.button("UserInfo/BtWish", 208, 41, {
-    label: "Wish list",
+    label: t.userInfo.wishList,
     action: () => toggleAttachment(panel, "wish"),
   });
   // 008ff6fc..008ff75b: self opens Family; another name requests that character's FamilyTree.
   layer.button("UserInfo/BtFamily", 105, 23, {
-    label: "Family",
+    label: t.userInfo.family,
     action: () =>
       userInfoAction(panel, () =>
         panel.owner.hooks.userInfoFamily(panel.owner.hooks.userInfoProfile()),
       ),
   });
   layer.button("BtUP", 237, 114, {
-    label: "Raise fame",
+    label: t.userInfo.raiseFame,
     disabled: true,
-    tooltip: "Fame changes require a connected character service.",
+    tooltip: t.userInfo.fameTooltip,
   });
   layer.button("BtDown", 252, 114, {
-    label: "Lower fame",
+    label: t.userInfo.lowerFame,
     disabled: true,
-    tooltip: "Fame changes require a connected character service.",
+    tooltip: t.userInfo.fameTooltip,
   });
   panel.userInfoParty = layer.button("UserInfo/BtParty", 149, 23, {
-    label: "Invite to party",
+    label: t.userInfo.inviteParty,
     action: () =>
       userInfoAction(panel, () =>
         panel.owner.hooks.userInfoParty(panel.owner.hooks.userInfoProfile()),
       ),
   });
   layer.button("UserInfo/BtTrade", 149, 42, {
-    label: "Local trade simulation",
-    tooltip: "Trade with the selected loaded local character.",
+    label: t.userInfo.localTrade,
+    tooltip: t.userInfo.localTradeTooltip,
     action: () =>
       userInfoAction(panel, () => panel.owner.hooks.openLocalTrade()),
   });
@@ -183,7 +183,7 @@ export function refreshUserInfo(panel) {
 }
 
 function userInfoValue(profile, key) {
-  if (key === "job") return JOB_LABELS[profile.job] || "Unknown job";
+  if (key === "job") return JOB_LABELS[profile.job] || t.userInfo.unknownJob;
   if (key === "guild" || key === "alliance") {
     return profile.social[key]?.name ?? "";
   }
@@ -230,7 +230,7 @@ function toggleAttachment(panel, kind) {
       0,
     );
     layer.button("BtHide", 220, 6, {
-      label: kind === "items" ? "Hide equipped items" : "Hide wish list",
+      label: kind === "items" ? t.userInfo.hideEquipped : t.userInfo.hideWish,
       action: () => toggleAttachment(panel, kind),
     });
     state.scrollbar = new NativeScrollbar(
@@ -329,7 +329,7 @@ function drawUserInfoItem(panel, layer, record, row) {
     ";font:12px/14px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
   if (record.sn) {
     layer.button("UserInfo/BtPresent", 165, 50 + y, {
-      label: `Gift ${record.template.name}`,
+      label: t.userInfo.gift(record.template.name),
       disabled:
         panel.owner.hooks.userInfoProfile() === panel.owner.store.profile,
       action: () =>

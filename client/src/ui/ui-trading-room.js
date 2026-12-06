@@ -2,6 +2,8 @@ import { TRADE_SLOTS, tradeFee } from "../social/local-trade-rules.js";
 import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
 import { NativeScrollbar } from "./ui-scrollbar.js";
+import { t } from "../online/i18n.js";
+import { captionWindowTitle } from "./ui-caption.js";
 
 const CHAT = Object.freeze({ x: 295, y: 25, width: 237, height: 192 });
 const ENDED = new Set(["completed", "cancelled", "declined", "failed"]);
@@ -46,6 +48,7 @@ export function layoutTradingRoom(panel, trade) {
   panel.element.style.width = `${panel.width}px`;
   panel.element.style.height = `${panel.height}px`;
   panel.image("TradingRoom/backgrnd", 0, 0);
+  captionWindowTitle(panel);
   panel.tradeValues = [null, null];
   panel.tradeSlots = [];
   panel.tradeLocks = [];
@@ -104,7 +107,7 @@ function createParticipant(panel, side) {
   const lock = document.createElement("div");
   lock.setAttribute(
     "aria-label",
-    `${local ? "Your" : "Partner's"} offer locked`,
+    t.trade.locked(local ? t.trade.you : t.trade.partner),
   );
   lock.style.cssText = `position:absolute;left:${local ? 169 : 6}px;top:129px;width:113px;height:109px;background:rgba(255,255,255,0.5019607843137255);pointer-events:none;z-index:2;`;
   lock.hidden = true;
@@ -116,7 +119,7 @@ function createOfferHit(panel, side, slot) {
   const local = side === panel.tradeSide;
   const rect = tradingSlotRect(local, slot);
   const hit = panel.hit(
-    `${local ? "Your" : "Partner's"} trade slot ${slot}`,
+    t.trade.slot(local ? t.trade.you : t.trade.partner, slot),
     rect,
     local
       ? {
@@ -140,35 +143,35 @@ function createControls(panel) {
   const trade = panel.trade;
   const side = panel.tradeSide;
   panel.tradeConfirm = panel.button("TradingRoom/BtTrade", 116, 49, {
-    label: "Trade",
+    label: t.trade.trade,
     action: () => runTradeAction(panel, trade.confirm(side)),
   });
   panel.tradeCancel = panel.button("TradingRoom/BtReset", 116, 71, {
-    label: "Cancel trade",
+    label: t.trade.cancel,
     action: () => runTradeAction(panel, trade.cancel(side)),
   });
   panel.tradeCoin = panel.button("TradingRoom/BtCoin", 170, 244, {
-    label: "Offer mesos",
+    label: t.trade.offerMesos,
     action: () => runTradeAction(panel, trade.promptMesos(side)),
   });
   // 007c2542 constructs the shared report control. Reporting requires moderation authority.
   panel.button("BtClaim", 494, 241, {
-    label: "Report",
+    label: t.trade.report,
     disabled: true,
-    tooltip: "Player reports require a connected moderation service.",
+    tooltip: t.trade.reportTooltip,
   });
 }
 
 function createChat(panel) {
   const log = panel.contentArea(CHAT.x, CHAT.y, CHAT.width, CHAT.height);
   log.setAttribute("role", "log");
-  log.setAttribute("aria-label", "Trade conversation");
+  log.setAttribute("aria-label", t.trade.conversation);
   log.style.cssText +=
     "overflow:hidden;font:12px Arial,sans-serif;line-height:13px;white-space:pre-wrap;overflow-wrap:break-word;";
   const input = document.createElement("input");
   input.type = "text";
   input.maxLength = 256;
-  input.setAttribute("aria-label", "Trade message");
+  input.setAttribute("aria-label", t.trade.message);
   input.style.cssText =
     "position:absolute;left:296px;top:245px;width:192px;height:15px;border:0;padding:0;background:transparent;color:black;font:12px Arial,sans-serif;line-height:15px;";
   panel.element.append(input);
@@ -182,7 +185,7 @@ function createChat(panel) {
   );
   panel.tradeChat.scroll = scroll;
   panel.tradeSend = panel.button("Messenger/BtEnter", 520, 244, {
-    label: "Send trade message",
+    label: t.trade.send,
     action: () => sendMessage(panel),
   });
   panel.listen(input, "keydown", (event) => {
@@ -345,14 +348,14 @@ function offerTooltip(panel, layer, entry) {
   });
   if (entry.flags & (Math.floor(entry.id / 1000000) === 1 ? 0x10 : 0x02)) {
     tooltip.lines.push({
-      text: "Can trade 1 time (Trade disabled after transaction)",
+      text: t.trade.tradeOnce,
       tone: "warning",
     });
   }
   if (entry.owner) tooltip.lines.push({ text: entry.owner, tone: "normal" });
   if (entry.expiresAt !== null && entry.expiresAt !== undefined) {
     tooltip.lines.push({
-      text: `Expires: ${new Date(entry.expiresAt).toLocaleString()}`,
+      text: t.trade.expires(new Date(entry.expiresAt).toLocaleString()),
       tone: "warning",
     });
   }
@@ -409,11 +412,11 @@ export function tradeOutcomePresentation(result, side) {
     return received > 0
       ? {
           stringId: 0x198,
-          text: `Trade successful.\r\nReceived ${received} mesos after fees.\r\nPlease check the results.`,
+          text: t.trade.successReceived(received),
         }
       : {
           stringId: 0x197,
-          text: "Trade successful.\r\nPlease check the results.",
+          text: t.trade.success,
         };
   }
   if (result.code === "trade-cancelled" || result.code === "trade-declined") {
@@ -421,24 +424,24 @@ export function tradeOutcomePresentation(result, side) {
       stringId: 0x196,
       text:
         result.side === null
-          ? (result.reason ?? "The trade is no longer available.")
-          : "Trade cancelled.\r\nby the other character.",
+          ? (result.reason ?? t.trade.unavailable)
+          : t.trade.cancelledByOther,
     };
   }
   if (result.code === "unique-item") {
     return {
       stringId: 0x19a,
-      text: "You cannot make the trade because\r\nthere are some items which\r\nyou cannot carry more than one.",
+      text: t.trade.uniqueItem,
     };
   }
   if (result.code === "trade-map") {
     return {
       stringId: 0x19b,
-      text: "You cannot make the trade because\r\nthe other person's on a different map.",
+      text: t.trade.differentMap,
     };
   }
   return {
-    text: result.reason ?? "Trade unsuccessful.",
+    text: result.reason ?? t.trade.unsuccessful,
     stringId: result.reason ? null : 0x199,
   };
 }
