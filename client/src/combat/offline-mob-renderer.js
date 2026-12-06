@@ -12,7 +12,7 @@ export function createMobNameLabel(name) {
   const label = new Text({
     text: name ?? "",
     style: {
-      fontFamily: "sans-serif",
+      fontFamily: "Arial",
       fontSize: 12,
       fill: 0xffffa0,
       align: "center",
