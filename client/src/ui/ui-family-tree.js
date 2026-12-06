@@ -11,6 +11,7 @@ import {
   socialPrompt,
   runSocialAction,
 } from "./ui-social-controls.js";
+import { t } from "../online/i18n.js";
 
 // Maplestory_UNPACKED.exe00809ab9: type0x1c, (111,107),578×386, depth10.
 // 00be2778..00be27cc /0080acd3: eleven133×34 plate hit rectangles.
@@ -38,7 +39,7 @@ export function layoutFamilyTree(panel, social) {
       return {
         ok: false,
         code: "window-closed",
-        reason: "The family tree is closed.",
+        reason: t.familyTree.closed,
       };
     }
     const view = familyTreeView(social, id);
@@ -110,7 +111,9 @@ function drawFamilyTree(state) {
   const leader = state.slots.members[0];
   treeText(
     state,
-    leader ? `${leader.name}'s Family` : `${state.tree.root.name}'s Family`,
+    leader
+      ? t.familyTree.familyOf(leader.name)
+      : t.familyTree.familyOf(state.tree.root.name),
     { x: 205, y: 10, width: 167 },
     "#ffffff",
   );
@@ -133,9 +136,9 @@ function drawPlate(state, index) {
     [x, y] = PLATES[index];
   if (!member) return drawEmptyPlate(state, index);
   drawPlateDetails(state, member, index);
-  const tooltip = `${member.name}\nLv.${member.level} ${JOB_LABELS[member.job] || "Unknown job"}\nReputation: ${member.reputation ?? 0}\nToday's reputation: ${member.todayReputation ?? 0}\nTotal reputation: ${member.totalReputation ?? 0}\n${member.mapName}\nRight-click or Shift+Enter: inspect this saved member's pedigree.`;
+  const tooltip = `${member.name}\nLv.${member.level} ${JOB_LABELS[member.job] || t.familyTree.unknownJob}\n${t.familyTree.reputation}: ${member.reputation ?? 0}\n${t.familyTree.todayReputation}: ${member.todayReputation ?? 0}\n${t.familyTree.totalReputation}: ${member.totalReputation ?? 0}\n${member.mapName}\n${t.familyTree.inspectHint}`;
   state.layer.hit(
-    `Family member ${member.name}`,
+    t.familyTree.memberAria(member.name),
     { x, y, width: 133, height: 34 },
     {
       click: () => choosePlate(state, member, index),
@@ -165,17 +168,17 @@ function drawEmptyPlate(state, index) {
   if (index !== 3) {
     treeText(
       state,
-      junior ? "Add Junior" : "None",
+      junior ? t.familyTree.addJunior : t.familyTree.none,
       { x, y: y + 11, width: 133 },
       "#aaaaaa",
     );
   }
   if (junior && canInvite(state)) {
     state.layer.hit(
-      "Add junior",
+      t.familyTree.addJunior,
       { x, y, width: 133, height: 34 },
       { click: () => runSocialAction(state, () => inviteJunior(state)) },
-      { tooltip: "Add a junior to your own family." },
+      { tooltip: t.familyTree.addJuniorTooltip },
     );
   }
 }
@@ -201,7 +204,7 @@ function drawPlateDetails(state, member, index) {
   );
   treeText(
     state,
-    `Lv.${member.level} ${JOB_LABELS[member.job] || "Unknown job"}`,
+    `Lv.${member.level} ${JOB_LABELS[member.job] || t.familyTree.unknownJob}`,
     { x: x - 10, y: y + (index === 0 ? 21 : 20), width: 153 },
     "#aaaaaa",
   );
@@ -235,7 +238,7 @@ function navigateTree(state, id) {
     return {
       ok: false,
       code: "family-member-missing",
-      reason: "That character is no longer in the viewed saved genealogy.",
+      reason: t.familyTree.notInGenealogy,
     };
   }
   return state.panel.setFamilyRoot(id);
@@ -258,13 +261,13 @@ function inviteJunior(state) {
     return {
       ok: false,
       code: "family-view-only",
-      reason: "Only your own pedigree can add juniors.",
+      reason: t.familyTree.onlyOwnAddJunior,
     };
   }
   return requestTarget(
     state,
     "family.invite",
-    "Enter the name of the character you wish to add as Junior. You must be in the same map.",
+    t.family.addJuniorPrompt,
   );
 }
 
@@ -274,7 +277,7 @@ function drawTreeControls(state) {
     path: "FamilyTree/BtJuniorEntry",
     x: 21,
     y: 57,
-    label: "Add junior",
+    label: t.familyTree.addJunior,
     enabled: () => canInvite(state),
     action: () => inviteJunior(state),
   });
@@ -282,7 +285,7 @@ function drawTreeControls(state) {
     path: "FamilyTree/BtBye",
     x: 71,
     y: 57,
-    label: "Sever family relationship",
+    label: t.familyTree.sever,
     enabled: () => ownsRoot(state) && admitted(state, "family.sever"),
     action: () => severRelationship(state, state.selected),
   });
@@ -293,15 +296,14 @@ async function severRelationship(state, selectedId) {
     return {
       ok: false,
       code: "family-view-only",
-      reason:
-        "Only your own senior or direct junior relationship can be severed.",
+      reason: t.familyTree.onlyOwnSever,
     };
   }
   let member = state.tree.members.find((entry) => entry.id === selectedId);
   if (!member) {
     const name = await socialPrompt(state, {
       kind: "text",
-      text: "Enter the name of your senior or direct junior.",
+      text: t.familyTree.severPrompt,
       maxLength: 12,
     });
     if (name === null) return { ok: false, code: "cancelled" };
@@ -314,7 +316,7 @@ async function severRelationship(state, selectedId) {
     return {
       ok: false,
       code: "family-link",
-      reason: "Choose your own senior or direct junior.",
+      reason: t.familyTree.chooseSever,
     };
   }
   const root = state.tree.root;
@@ -328,14 +330,13 @@ async function severRelationship(state, selectedId) {
     return {
       ok: false,
       code: "family-link",
-      reason:
-        "Only your own senior or direct junior relationship can be severed.",
+      reason: t.familyTree.onlyOwnSever,
     };
   }
   return confirmSocial(
     state,
     "family.sever",
-    `Sever your family relationship with ${member.name}? The local family authority applies its meso and reputation cost.`,
+    t.familyTree.severConfirm(member.name),
     { targetId },
   );
 }

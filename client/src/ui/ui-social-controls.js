@@ -1,6 +1,7 @@
 import { NativeScrollbar } from "./ui-scrollbar.js";
 import { JOB_LABELS } from "./ui-job-labels.js";
 import { tabParts, showTabPart, tabLabel } from "./ui-layout.js";
+import { t } from "../online/i18n.js";
 
 const MAX_SOCIAL_ROWS = 4096;
 
@@ -244,13 +245,13 @@ function nativeSocialTabs(state, config) {
 
 export function memberText(member) {
   const level = Number.isInteger(member.level)
-    ? `Lv. ${member.level}`
-    : "Level unavailable";
-  return `${member.name}  ${level}  ${JOB_LABELS[member.job] || "Job unavailable"}`;
+    ? t.social.lv(member.level)
+    : t.social.levelUnavailable;
+  return `${member.name}  ${level}  ${JOB_LABELS[member.job] || t.social.jobUnavailable}`;
 }
 
 export function memberTooltip(member) {
-  return `${memberText(member)}\n${member.online ? "Online" : "Offline"}\n${member.mapName || ""}\n${member.leader ? "Leader" : member.rankTitle || ""}`;
+  return `${memberText(member)}\n${member.online ? t.social.online : t.social.offline}\n${member.mapName || ""}\n${member.leader ? t.social.leader : member.rankTitle || ""}`;
 }
 
 function socialRowMetrics(rows, geometry, options) {
@@ -293,7 +294,7 @@ export function socialList(state, rows, geometry, options = {}) {
     if (!rows.length) {
       socialText(
         body,
-        options.empty || "No entries.",
+        options.empty || t.social.noEntries,
         { ...geometry, height: 48 },
         { wrap: true },
       );
@@ -425,7 +426,7 @@ export function appendSocialSection(rows, section, members) {
       passive: true,
       height: 18,
       art: section.row,
-      empty: "No members.",
+      empty: t.social.noMembers,
     });
   }
   rows.push({

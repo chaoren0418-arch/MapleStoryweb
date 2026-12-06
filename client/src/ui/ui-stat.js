@@ -1,3 +1,5 @@
+import { t } from "../online/i18n.js";
+
 const DAMAGE_FORMAT = new Intl.NumberFormat("en", {
   notation: "compact",
   maximumFractionDigits: 1,
@@ -22,7 +24,7 @@ export function layoutStatControls(panel) {
     const target = AP_TARGETS[i];
     panel.statControls.push(
       panel.button("Stat/BtApUp", 153, AP_ROWS[i], {
-        label: `Increase ${target.toUpperCase()}`,
+        label: t.stat.increase(target.toUpperCase()),
         action: () => spendAp(panel, target),
         disabled: true,
       }),
@@ -30,7 +32,7 @@ export function layoutStatControls(panel) {
   }
   //008c4c7f creates BtDetail at124,324 for every job/level;008c5531 places the child.
   panel.detailControl = panel.button("Stat/BtDetail", 124, 324, {
-    label: "Detailed statistics",
+    label: t.stat.detail,
     action: () => toggleStatDetail(panel),
   });
 }
@@ -102,7 +104,7 @@ function toggleStatDetail(panel) {
   detail.position(170, 144);
   detail.image("Stat/backgrnd2", 0, 0);
   detail.button("BtHide", 155, 182, {
-    label: "Close detailed statistics",
+    label: t.stat.closeDetail,
     action: () => toggleStatDetail(panel),
   });
   detail.statValues = new Map();
@@ -129,8 +131,8 @@ export function updateStatDetail(panel) {
       key === "damage" && display
         ? `${display.damageMin} ~ ${display.damageMax}`
         : value;
-    element.setAttribute("aria-label", `${key}: ${exact ?? "unavailable"}`);
-    element.setAttribute("title", String(exact ?? "unavailable"));
+    element.setAttribute("aria-label", `${key}: ${exact ?? t.stat.unavailable}`);
+    element.setAttribute("title", String(exact ?? t.stat.unavailable));
   }
 }
 

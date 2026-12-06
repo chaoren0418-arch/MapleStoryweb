@@ -1,5 +1,6 @@
 import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { UISurface } from "./ui-surface.js";
+import { t } from "../online/i18n.js";
 
 // Original00523408 /0051f93d: entrance, hold and exit milliseconds.
 const FADE_MS = 1000;
@@ -184,7 +185,9 @@ function layoutNotification(panel, record, notifications) {
   panel.element.dataset.questId = String(record.id);
   panel.element.style.zIndex = "90";
   const title =
-    Number(record.info?.type) === 51 ? "You got a title!" : "Quest Complete!";
+    Number(record.info?.type) === 51
+      ? t.questReady.gotTitle
+      : t.questReady.questComplete;
   for (const [text, y] of [
     [title, 7],
     [record.name, 20],
@@ -195,7 +198,7 @@ function layoutNotification(panel, record, notifications) {
       "font:12px/13px Arial,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;";
   }
   panel.hit(
-    `Open quest journal: ${record.name}`,
+    t.questReady.openJournal(record.name),
     { x: 0, y: 0, width: 155, height: 44 },
     {
       click: () =>

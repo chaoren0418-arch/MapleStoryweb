@@ -1,30 +1,26 @@
+import { t } from "../online/i18n.js";
+
 // 0081d996: numeric dialog default/min10, maxmin(balance,50000); original string5280.
 export const MESO_DROP_MIN = 10;
 export const MESO_DROP_MAX = 50000;
-const PROMPT = "How many will you drop?";
+const PROMPT = t.mesoDrop.prompt;
 
 /** 009ab50a: ASCII digits, inclusive min/max, warning009929dd then refocus009e3264. */
 export function parseMesoAmount(text, balance) {
   if (typeof text !== "string" || !/^\d{0,10}$/.test(text)) {
-    return { ok: false, reason: "Only numbers are allowed." };
+    return { ok: false, reason: t.mesoDrop.onlyNumbers };
   }
   const amount = Number(text);
   const maximum = Math.min(MESO_DROP_MAX, balance);
   if (!Number.isSafeInteger(balance) || balance < 0) {
-    return { ok: false, reason: "Mesos balance is unavailable." };
+    return { ok: false, reason: t.mesoDrop.balanceUnavailable };
   }
   // Original strings817/818/819 retain distinct malformed, minimum and maximum warnings.
   if (amount < MESO_DROP_MIN) {
-    return {
-      ok: false,
-      reason: `You may only enter a number \r\nequal to or higher than ${MESO_DROP_MIN}.`,
-    };
+    return { ok: false, reason: t.mesoDrop.atLeast(MESO_DROP_MIN) };
   }
   if (amount > maximum) {
-    return {
-      ok: false,
-      reason: `You may only enter a number \r\nequal to or lower than ${maximum}.`,
-    };
+    return { ok: false, reason: t.mesoDrop.atMost(maximum) };
   }
   return { ok: true, amount };
 }
@@ -57,7 +53,7 @@ export function layoutCompactInput(panel, text) {
 
 /** 0081d996 selects compact mode;009a8716 owns the editor and button coordinates. */
 export function layoutMesoDialog(panel) {
-  panel.element.setAttribute("aria-label", "Drop Mesos");
+  panel.element.setAttribute("aria-label", t.mesoDrop.title);
   layoutCompactInput(panel, PROMPT);
   const input = document.createElement("input");
   input.type = "text";
@@ -65,7 +61,7 @@ export function layoutMesoDialog(panel) {
   input.pattern = "[0-9]*";
   input.maxLength = 10;
   input.value = String(MESO_DROP_MIN);
-  input.setAttribute("aria-label", "Mesos to drop");
+  input.setAttribute("aria-label", t.mesoDrop.inputLabel);
   input.style.cssText = `position:absolute;left:19px;top:${panel.height - 73}px;width:226px;height:15px;box-sizing:border-box;border:0;border-radius:0;background:transparent;color:black;font:12px/15px Arial,sans-serif;text-align:right;padding:0 2px;`;
   panel.element.append(input);
   panel.mesoInput = input;
@@ -74,11 +70,11 @@ export function layoutMesoDialog(panel) {
   panel.mesoBalance = panel.text("", 20, panel.height - 54, 226);
   panel.mesoBalance.hidden = true;
   panel.mesoConfirm = panel.button("BtOK2", 158, panel.height - 30, {
-    label: "Drop Mesos",
+    label: t.mesoDrop.title,
     action: () => submitMesoDrop(panel),
   });
   panel.mesoCancel = panel.button("BtCancel2", 208, panel.height - 30, {
-    label: "Cancel mesos drop",
+    label: t.mesoDrop.cancel,
     action: () => panel.owner.close(panel.name),
   });
   panel.listen(input, "input", () => refreshMesoDialog(panel));
@@ -106,12 +102,12 @@ function drawMesoChrome(panel, textHeight) {
 }
 
 function mesoBalanceText(balance, maximum) {
-  if (!Number.isSafeInteger(balance)) return "Balance unavailable";
+  if (!Number.isSafeInteger(balance)) return t.mesoDrop.balanceNA;
   const amount =
     maximum >= MESO_DROP_MIN
-      ? `Amount: ${MESO_DROP_MIN} – ${maximum.toLocaleString("en-US")}`
-      : "Not enough Mesos to drop.";
-  return `Balance: ${balance.toLocaleString("en-US")}\n${amount}`;
+      ? t.mesoDrop.amount(MESO_DROP_MIN, maximum.toLocaleString("en-US"))
+      : t.mesoDrop.notEnough;
+  return t.mesoDrop.balance(balance.toLocaleString("en-US"), amount);
 }
 
 export function refreshMesoDialog(panel) {
@@ -149,7 +145,7 @@ function applyMesoDropResult(panel, result, { owner, store, epoch }) {
     owner.close(panel.name, true);
     return null;
   }
-  return result.reason || `Mesos drop rejected (${result.code || "unknown"}).`;
+  return result.reason || t.mesoDrop.rejected(result.code || "unknown");
 }
 
 /** Reuse the shop's native Notice3 modal; keep the quantity editor and its draft underneath. */
@@ -189,7 +185,7 @@ export async function submitMesoDrop(panel) {
     return;
   }
   if (typeof owner.hooks.onDropMesos !== "function") {
-    await showMesoWarning(panel, "Mesos dropping is unavailable.", ownership);
+    await showMesoWarning(panel, t.mesoDrop.unavailable, ownership);
     return;
   }
   panel.mesoPending = true;
@@ -199,7 +195,7 @@ export async function submitMesoDrop(panel) {
     const result = await owner.hooks.onDropMesos(parsed.amount);
     warning = applyMesoDropResult(panel, result, ownership);
   } catch (error) {
-    warning = `Mesos drop failed: ${error.message}`;
+    warning = t.mesoDrop.failed(error.message);
     owner.report(error);
   } finally {
     panel.mesoPending = false;

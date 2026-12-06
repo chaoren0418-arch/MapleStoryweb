@@ -1,4 +1,5 @@
 import { questObjectives as localQuestObjectives } from "../quests/quest-journal-model.js";
+import { t } from "../online/i18n.js";
 
 function questObjectives(quests, record) {
   return quests.journal
@@ -39,20 +40,20 @@ async function act(view, action, id = null) {
 function controls(view, layer) {
   const { quests } = view;
   layer.button("BtClose", 203, 4, {
-    label: "Close quest helper",
+    label: t.questAlarm.close,
     action: () => act(view, "close"),
   });
   layer.button(quests.trackerMinimized ? "BtMax" : "BtMin", 190, 4, {
     label: quests.trackerMinimized
-      ? "Expand quest helper"
-      : "Minimize quest helper",
+      ? t.questAlarm.expand
+      : t.questAlarm.minimize,
     action: () => {
       quests.trackerMinimized = !quests.trackerMinimized;
       refresh(view);
     },
   });
   const auto = layer.button("QuestAlarm/BtAuto", 140, 4, {
-    label: "Automatic quest registration",
+    label: t.questAlarm.autoRegister,
     action: () => act(view, "auto"),
   });
   auto.element.setAttribute(
@@ -60,7 +61,7 @@ function controls(view, layer) {
     String(quests.store.profile.settings.questTracker.auto),
   );
   layer.button("QuestAlarm/BtQ", 5, 4, {
-    label: "Quest journal",
+    label: t.questAlarm.journal,
     action: () => view.panel.owner.open("Quest"),
   });
 }
@@ -80,7 +81,7 @@ function rows(view, layer) {
     title.style.cssText +=
       "color:#000;font:bold 12px/18px Arial,sans-serif;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
     layer.button("BtClose", 203, y + 2, {
-      label: `Remove ${record.name}`,
+      label: t.questAlarm.remove(record.name),
       action: () => act(view, "remove", id),
     });
     y += 18;
@@ -113,7 +114,7 @@ function objectiveRow(layer, row, y) {
   if (row.kind === "quest") {
     // 00886629/6692 select original strings5262/5263 and fonts13/6.
     const status = document.createElement("span");
-    status.textContent = row.done ? "Complete" : "Incomplete";
+    status.textContent = row.done ? t.questAlarm.complete : t.questAlarm.incomplete;
     status.style.cssText = `flex-shrink:0;color:${row.done ? "#336600" : "#ff2020"};`;
     text.append(status);
     return;

@@ -6,6 +6,7 @@ import { layoutStatControls } from "./ui-stat.js";
 import { layoutSettings } from "./ui-settings.js";
 import { EQUIP_COORDINATES } from "./ui-inspection.js";
 import { layoutPetEquipment } from "./ui-equipment.js";
+import { t } from "../online/i18n.js";
 /** Original status control row translated from CWnd client space (008cfd43..60). */
 export const HUD_TOP = 515 + HUD_CLIENT_Y;
 
@@ -51,11 +52,11 @@ export function layoutHud(panel, index) {
     panel.button(path, x, y, {
       label:
         target === "GameLogs"
-          ? "Game Logs"
+          ? t.inv.gameLogs
           : index.help[target]?.title || target,
       tooltip:
         target === "GameLogs"
-          ? "Game Logs"
+          ? t.inv.gameLogs
           : index.help[target]
             ? {
                 title: index.help[target].title,
@@ -66,11 +67,11 @@ export function layoutHud(panel, index) {
     });
   }
   panel.quickControl = panel.button("QuickSlot", 768, HUD_TOP, {
-    label: "Quick slots",
+    label: t.inv.quickSlots,
     action: () => panel.owner.activate("QuickSlot"),
   });
   panel.quickDownControl = panel.button("QuickSlotD", 768, HUD_TOP, {
-    label: "Hide quick slots",
+    label: t.inv.hideQuickSlots,
     action: () => panel.owner.activate("QuickSlot"),
   });
   panel.quickDownControl.setVisible(false);
@@ -96,10 +97,10 @@ function layoutRevival(panel) {
   panel.image("Notice/0", 0, 0);
   panel.element.setAttribute(
     "aria-label",
-    "Press OK to be revived. Once you have revived, you will be sent to a safe town nearby.",
+    t.inv.reviveAria,
   );
   panel.reviveControl = panel.button("BtOK2", 124, 115, {
-    label: "Revive in the nearest town",
+    label: t.inv.revive,
     action: () => panel.owner.confirmRevival(),
   });
 }
@@ -221,11 +222,11 @@ function layoutInventory(panel) {
   panel.inventoryReady = true;
   // 0081dc20 draws formatted currency with its right edge at138, y266.
   panel.currencyValue = panel.text("", 26, 266, 112);
-  panel.currencyValue.setAttribute("aria-label", "Mesos");
+  panel.currencyValue.setAttribute("aria-label", t.inv.mesos);
   panel.currencyValue.style.cssText +=
     "text-align:right;white-space:nowrap;overflow:hidden;line-height:13px;";
   panel.button("Item/BtCoin", 7, 266, {
-    label: "Drop Mesos",
+    label: t.inv.dropMesos,
     action: () =>
       panel.owner.open("MesoDrop").catch((error) => panel.owner.report(error)),
   });
@@ -241,7 +242,7 @@ function layoutInventory(panel) {
   );
   // 0092c2e8 proves +0x590 is close-X, not width; 0081e3a6 uses close-X minus15.
   panel.gatherControl = panel.button("Item/BtGather", panel.width - 32, 6, {
-    label: "Gather items",
+    label: t.inv.gather,
     action: async () => {
       const result = await panel.owner.hooks
         .inventoryActions()
@@ -251,11 +252,11 @@ function layoutInventory(panel) {
   });
   // 0081c6c9 places BtFull/BtSmall thirty pixels left of the close control.
   panel.fullControl = panel.button("Item/BtFull", panel.width - 47, 6, {
-    label: "Expand inventory",
+    label: t.inv.expand,
     action: () => panel.owner.toggleInventorySkin(panel),
   });
   panel.smallControl = panel.button("Item/BtSmall", panel.width - 47, 6, {
-    label: "Compact inventory",
+    label: t.inv.compact,
     action: () => panel.owner.toggleInventorySkin(panel),
   });
   panel.smallControl.setVisible(false);
@@ -283,7 +284,7 @@ function layoutSkills(panel) {
   panel.skillsReady = true;
   // Original008a8504: Basic/BtMacro opens the five-group attached editor.
   panel.button("BtMacro", 120, 265, {
-    label: "Skill macros",
+    label: t.inv.skillMacros,
     action: () => panel.owner.activate("SkillMacro"),
   });
   // 008aabd7: x153, y99, extent155; count=rows-3, maximum=rows-4.
@@ -318,7 +319,7 @@ function layoutEquipment(panel) {
   for (let index = 0; index < EQUIP_COORDINATES.length; index++) {
     if (!EQUIP_COORDINATES[index]) continue;
     const [x, y] = EQUIP_COORDINATES[index];
-    const slot = panel.hit(`Equipment slot ${index + 1}`, {
+    const slot = panel.hit(t.inv.equipSlot(index + 1), {
       x,
       y,
       width: 32,
@@ -336,7 +337,7 @@ function layoutDialog(panel) {
   panel.content = panel.contentArea(24, 30, 480, 116);
   panel.content.classList.add("maple-ui-dialog-text");
   panel.dialogClose = panel.button("UtilDlgEx/BtClose", 425, 176, {
-    label: "Close dialogue",
+    label: t.inv.closeDialogue,
     action: () => panel.owner.close(panel.name),
   });
 }

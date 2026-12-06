@@ -1,4 +1,5 @@
 import { UISurface } from "./ui-surface.js";
+import { t } from "../online/i18n.js";
 
 // Original EXE 0089ae9a/0089b159/0089b60f/0089b76f; not CUIStatusBar's chat log.
 const ROW_COUNT = 6;
@@ -13,7 +14,7 @@ const WHITE = "#ffffff";
 const YELLOW = "#ffff20";
 const SHADOW = "#000000";
 // 005cfa86 -> original string IDs 0xa,0x15dc,0xb,0x15a2,0x159c.
-const TAB_NAMES = Object.freeze(["", "Eqp", "Use", "Setup", "Etc", "Cash"]);
+const TAB_NAMES = t.notice.tabs;
 const ELLIPSIS = ".."; // 00988cf3, string0x890, not a Unicode ellipsis.
 const MAX_NAME_LENGTH = 4096; // Browser catalog/raster work budget, not a native name limit.
 const MAX_NOTICE_LENGTH = 4096; // Browser received-text measurement budget, not a native limit.
@@ -369,11 +370,11 @@ function validateEventDetails(event) {
 function noticeText(log, event) {
   switch (event.kind) {
     case "inventory-full":
-      return "You can't get anymore items."; //0x127
+      return t.notice.inventoryFull; //0x127
     case "meso":
-      return `You have gained mesos (+${event.amount})`; //0x122, NOT subtype5.
+      return t.notice.meso(event.amount); //0x122, NOT subtype5.
     case "exp":
-      return `You have gained experience (+${event.amount})`; //0x119
+      return t.notice.exp(event.amount); //0x119
     case "item":
       return itemText(log, event);
     default:
@@ -392,9 +393,7 @@ function itemText(log, event) {
   const plural = event.amount >= 2;
   const name = fitItemName(log.rows[0].context, original, plural ? 96 : 120);
   const tab = TAB_NAMES[Math.trunc(event.itemId / 1000000)];
-  return plural
-    ? `You have gained items in the ${tab} tab (${name} [${event.amount}])`
-    : `You have gained an item in the ${tab} tab (${name} [${event.amount}])`;
+  return t.notice.item(tab, name, event.amount);
 }
 
 /** 00988cf3 fits the original name, subtracting string0x890's width only when truncating.

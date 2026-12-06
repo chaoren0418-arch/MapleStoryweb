@@ -14,6 +14,7 @@ import {
   appendSocialSection,
 } from "./ui-social-controls.js";
 import { NativeScrollbar } from "./ui-scrollbar.js";
+import { t } from "../online/i18n.js";
 
 /** 00919b73 creates the guild and union controls at the same native coordinates. */
 export function drawGuild(state, alliance) {
@@ -30,12 +31,12 @@ export function drawGuild(state, alliance) {
       path: `${branch}/BtChange`,
       x: 9,
       y: 363,
-      label: "Change leader",
+      label: t.guild.changeLeader,
       action: () =>
         confirmSocial(
           state,
           `${domain}.leader`,
-          "Transfer the leader position to this member?",
+          t.guild.transferLeaderConfirm,
           { targetId: state.selected },
         ),
       enabled: () =>
@@ -92,7 +93,7 @@ function guildRows(group, branch) {
 
 /** 0090f232..0090f3ce centers the name plus a26px emblem advance in306px. */
 function drawGuildName(state, group, alliance) {
-  const name = group?.name || (alliance ? "No Guild Alliance" : "No guild");
+  const name = group?.name || (alliance ? t.guild.noAlliance : t.guild.noGuild);
   const node = socialText(
     state.layer,
     name,
@@ -137,14 +138,14 @@ function drawGuildMembershipButtons(state, group, domain, branch) {
     path: `${branch}/BtInvite`,
     x: 9,
     y: 316,
-    label: "Invite",
+    label: t.guild.invite,
     action: () =>
       requestTarget(
         state,
         `${domain}.invite`,
         domain === "alliance"
-          ? "Enter the name of the guild leader to invite."
-          : "Enter the character name to invite.",
+          ? t.guild.inviteLeaderPrompt
+          : t.guild.invitePrompt,
       ),
     enabled: () => admitted(state, `${domain}.invite`),
   });
@@ -152,14 +153,14 @@ function drawGuildMembershipButtons(state, group, domain, branch) {
     path: `${branch}/BtWithdraw`,
     x: 80,
     y: 316,
-    label: "Leave",
+    label: t.guild.leave,
     action: () =>
       confirmSocial(
         state,
         `${domain}.leave`,
         domain === "alliance"
-          ? "Are you sure you want to leave the Union?"
-          : "Leave your guild?",
+          ? t.guild.leaveAllianceConfirm
+          : t.guild.leaveGuildConfirm,
       ),
     enabled: () => admitted(state, `${domain}.leave`),
   });
@@ -167,9 +168,9 @@ function drawGuildMembershipButtons(state, group, domain, branch) {
     path: `${branch}/BtKick`,
     x: 159,
     y: 336,
-    label: "Expel",
+    label: t.guild.expel,
     action: () =>
-      confirmSocial(state, `${domain}.expel`, "Expel the selected member?", {
+      confirmSocial(state, `${domain}.expel`, t.guild.expelConfirm, {
         targetId: state.selected,
       }),
     enabled: () =>
@@ -182,7 +183,7 @@ function drawGuildRankButtons(state, group, domain, branch) {
     path: `${branch}/BtUp`,
     x: 9,
     y: 336,
-    label: "Promote",
+    label: t.guild.promote,
     action: () => changeRank(state, domain, -1),
     enabled: () =>
       admitted(state, `${domain}.rank`) && hasOtherGuildMember(state, group),
@@ -191,7 +192,7 @@ function drawGuildRankButtons(state, group, domain, branch) {
     path: `${branch}/BtDown`,
     x: 80,
     y: 336,
-    label: "Demote",
+    label: t.guild.demote,
     action: () => changeRank(state, domain, 1),
     enabled: () =>
       admitted(state, `${domain}.rank`) && hasOtherGuildMember(state, group),
@@ -200,7 +201,7 @@ function drawGuildRankButtons(state, group, domain, branch) {
     path: `${branch}/BtWhere`,
     x: 159,
     y: 316,
-    label: "Find member",
+    label: t.guild.findMember,
     action: () => showWhere(state),
     enabled: () => hasOtherGuildMember(state, group),
   });
@@ -211,7 +212,7 @@ function drawGuildChatButtons(state, group, domain, branch) {
     path: `${branch}/BtChat`,
     x: 238,
     y: 336,
-    label: domain === "alliance" ? "Guild Union chat" : "Guild chat",
+    label: domain === "alliance" ? t.guild.allianceChat : t.guild.guildChat,
     action: () => socialHook(state, "socialChat", { channel: domain }),
     enabled: Boolean(group),
   });
@@ -219,7 +220,7 @@ function drawGuildChatButtons(state, group, domain, branch) {
     path: `${branch}/BtWhisper`,
     x: 238,
     y: 316,
-    label: "Whisper",
+    label: t.guild.whisper,
     action: () =>
       socialHook(state, "socialChat", {
         channel: "whisper",
@@ -231,10 +232,10 @@ function drawGuildChatButtons(state, group, domain, branch) {
     path: `${branch}/Btnotice`,
     x: domain === "alliance" ? 288 : 287,
     y: 80,
-    label: "Edit notice",
+    label: t.guild.editNotice,
     action: () =>
       requestText(state, `${domain}.notice`, {
-        text: "Enter the notice.",
+        text: t.guild.noticePrompt,
         value: group?.notice || "",
         maxLength: domain === "alliance" ? 20 : 100,
       }),
@@ -247,7 +248,7 @@ function drawGuildNavigationButtons(state, group, alliance, branch) {
     path: `${branch}/BtPartyInvite`,
     x: 159,
     y: 363,
-    label: "Invite to party",
+    label: t.guild.inviteParty,
     action: () =>
       state.social.execute("party.invite", { targetId: state.selected }),
     enabled: () =>
@@ -257,7 +258,7 @@ function drawGuildNavigationButtons(state, group, alliance, branch) {
     path: `${branch}/BtInfo`,
     x: 238,
     y: 363,
-    label: "Guild information",
+    label: t.guild.guildInfo,
     action: () => {
       state.mode = "guild-edit";
     },
@@ -268,7 +269,7 @@ function drawGuildNavigationButtons(state, group, alliance, branch) {
       path: `${branch}/BtGuildBBS`,
       x: 80,
       y: 363,
-      label: "Guild bulletin board",
+      label: t.guild.guildBoard,
       action: () => {
         state.mode = "board";
         state.selected = null;
@@ -288,7 +289,7 @@ function unionRows(union) {
       {
         id: "alliance:empty",
         header: `${branch}/guildinfo0`,
-        title: "Guild Alliance",
+        title: t.guild.alliance,
         columns: `${branch}/guildinfo2`,
         row: `${branch}/guildinfo3`,
         footer: `${branch}/guildinfo4`,
@@ -337,7 +338,7 @@ function changeRank(state, domain, delta) {
     return {
       ok: false,
       code: "member-not-selected",
-      reason: "Select a member first.",
+      reason: t.guild.selectMemberFirst,
     };
   }
   return state.social.execute(`${domain}.rank`, {
@@ -375,7 +376,7 @@ export function drawGuildEditor(state) {
     path: "UserList/Guild/GuildGrade/BtModf",
     x: 51,
     y: 247,
-    label: "Edit rank titles",
+    label: t.guild.editRankTitles,
     enabled: () => admitted(state, `${domain}.rank`),
     action: () => editRankTitle(state, 0),
   });
@@ -384,7 +385,7 @@ export function drawGuildEditor(state) {
       path: "UserList/Guild/GuildInfo/BtInfo",
       x: 146,
       y: 247,
-      label: "Edit guild emblem",
+      label: t.guild.editEmblem,
       enabled: () => admitted(state, "guild.emblem"),
       action: () => {
         state.emblemDraft = { ...guild.emblem };
@@ -395,13 +396,13 @@ export function drawGuildEditor(state) {
       path: "UserList/Guild/GuildInfo/BtWithdraw",
       x: 51,
       y: 276,
-      label: "Disband guild",
+      label: t.guild.disband,
       enabled: () => admitted(state, "guild.disband"),
       action: () =>
         confirmSocial(
           state,
           "guild.disband",
-          "Disband this guild? All memberships will be removed.",
+          t.guild.disbandConfirm,
         ),
     });
   }
@@ -409,7 +410,7 @@ export function drawGuildEditor(state) {
     path: "UserList/Guild/GuildGrade/BtSave",
     x: 116,
     y: 353,
-    label: "Return to guild",
+    label: t.guild.returnToGuild,
     action: () => {
       state.mode = null;
     },
@@ -436,7 +437,7 @@ function drawGuildRanks(state, guild, domain) {
       { x: 66, y: y + 4, width: 26, height: 14 },
       { lineHeight: 14 },
     );
-    const text = guild.ranks?.[rank] || `Rank ${rank + 1}`;
+    const text = guild.ranks?.[rank] || t.guild.rank(rank + 1);
     socialText(
       state.layer,
       text,
@@ -444,7 +445,7 @@ function drawGuildRanks(state, guild, domain) {
       { lineHeight: 14 },
     );
     state.layer.hit(
-      `Edit rank ${rank + 1}`,
+      t.guild.editRank(rank + 1),
       { x: 46, y, width: 221, height: 18 },
       {
         click: () => {
@@ -461,7 +462,7 @@ async function editRankTitle(state, rank) {
   const guild = state.view[domain];
   const name = await socialPrompt(state, {
     kind: "text",
-    text: `Enter the title for rank ${rank + 1}.`,
+    text: t.guild.rankTitlePrompt(rank + 1),
     value: guild.ranks[rank],
     maxLength: domain === "alliance" ? 11 : 45,
   });
@@ -529,16 +530,14 @@ function drawEmblemChoices(state, draft, choice) {
     path: "UserList/Guild/MakeMark/BtLeft",
     x: 56,
     y,
-    label: background
-      ? "Previous background and color"
-      : "Previous emblem and color",
+    label: background ? t.guild.prevBgColor : t.guild.prevEmblemColor,
     action: () => cycleEmblem(draft, choice, -1),
   });
   socialButton(state, {
     path: "UserList/Guild/MakeMark/BtRight",
     x: 216,
     y,
-    label: background ? "Next background and color" : "Next emblem and color",
+    label: background ? t.guild.nextBgColor : t.guild.nextEmblemColor,
     action: () => cycleEmblem(draft, choice, 1),
   });
   state.layer.image(current.path, 149, y);
@@ -562,10 +561,10 @@ function drawEmblemSaveButtons(state, back, logo) {
     path: "UserList/Guild/MakeMark/BtAgree",
     x: 96,
     y: 331,
-    label: "Save emblem",
+    label: t.guild.saveEmblem,
     enabled: () => admitted(state, "guild.emblem"),
     action: () =>
-      confirmSocial(state, "guild.emblem", "Save this guild emblem?", {
+      confirmSocial(state, "guild.emblem", t.guild.saveEmblemConfirm, {
         emblem: {
           background: back.id,
           backgroundColor: back.color,
@@ -578,7 +577,7 @@ function drawEmblemSaveButtons(state, back, logo) {
     path: "UserList/Guild/MakeMark/BtDisagree",
     x: 176,
     y: 331,
-    label: "Cancel emblem",
+    label: t.guild.cancelEmblem,
     action: () => {
       state.mode = "guild-edit";
       state.emblemDraft = null;
@@ -597,10 +596,10 @@ export function drawGuildBoard(state) {
     {
       rowHeight: 34,
       label: (thread) =>
-        `${thread.notice ? "Notice: " : ""}${thread.title}\n${authorName(state, thread.authorId)}`,
+        `${thread.notice ? t.guild.noticePrefix : ""}${thread.title}\n${authorName(state, thread.authorId)}`,
       wrap: true,
       tooltip: (thread) => thread.text,
-      empty: "There are no guild posts.",
+      empty: t.guild.noPosts,
       select: (thread) => {
         state.threadId = thread.id;
         state.refresh();
@@ -620,7 +619,7 @@ function boardButtons(state, thread) {
     path: "GuildBBS/BtNotice",
     x: 24,
     y: 477,
-    label: "Write guild notice",
+    label: t.guild.writeNotice,
     action: () => writeThread(state, null, true),
     enabled: () => admitted(state, "guild.notice"),
   });
@@ -628,7 +627,7 @@ function boardButtons(state, thread) {
     path: "GuildBBS/BtWrite",
     x: 91,
     y: 477,
-    label: "Write guild post",
+    label: t.guild.writePost,
     action: () => writeThread(state),
     enabled: () => admitted(state, "guild.board.write"),
   });
@@ -636,7 +635,7 @@ function boardButtons(state, thread) {
     path: "GuildBBS/BtRetouch",
     x: 158,
     y: 477,
-    label: "Edit guild post",
+    label: t.guild.editPost,
     action: () => writeThread(state, thread),
     enabled: () => Boolean(thread && mayEditPost(state, thread.authorId)),
   });
@@ -644,9 +643,9 @@ function boardButtons(state, thread) {
     path: "GuildBBS/BtDelete",
     x: 225,
     y: 477,
-    label: "Delete guild post",
+    label: t.guild.deletePost,
     action: () =>
-      confirmSocial(state, "guild.board.delete", "Delete this guild post?", {
+      confirmSocial(state, "guild.board.delete", t.guild.deletePostConfirm, {
         threadId: thread.id,
       }),
     enabled: () => Boolean(thread && mayEditPost(state, thread.authorId)),
@@ -655,7 +654,7 @@ function boardButtons(state, thread) {
     path: "GuildBBS/BtQuit",
     x: 667,
     y: 498,
-    label: "Close guild board",
+    label: t.guild.closeBoard,
     action: () => {
       state.mode = null;
       state.selected = null;
@@ -677,13 +676,13 @@ function drawThread(state, thread) {
     path: "GuildBBS/BtReply",
     x: 693,
     y: 449,
-    label: "Reply to guild post",
+    label: t.guild.reply,
     enabled: () => admitted(state, "guild.board.comment"),
     action: () =>
       requestText(
         state,
         "guild.board.comment",
-        { text: "Enter your reply.", maxLength: 25 },
+        { text: t.guild.replyPrompt, maxLength: 25 },
         { threadId: thread.id },
       ),
   });
@@ -741,14 +740,14 @@ function drawComments(state, thread) {
         { x: 388, y, width: 283 },
       );
       body.button("GuildBBS/BtReplyDelete", 678, y, {
-        label: `Delete reply by ${authorName(state, comment.authorId)}`,
+        label: t.guild.deleteReply(authorName(state, comment.authorId)),
         disabled: !mayEditPost(state, comment.authorId),
         action: () =>
           runSocialAction(state, () =>
             confirmSocial(
               state,
               "guild.board.comment.remove",
-              "Delete this reply?",
+              t.guild.deleteReplyConfirm,
               { threadId: thread.id, commentId: comment.id },
             ),
           ),
@@ -768,14 +767,14 @@ function drawComments(state, thread) {
 async function writeThread(state, thread = null, notice = false) {
   const name = await socialPrompt(state, {
     kind: "text",
-    text: "Enter the post title.",
+    text: t.guild.postTitlePrompt,
     value: thread?.title || "",
     maxLength: 25,
   });
   if (name === null) return { ok: false, code: "cancelled" };
   const text = await socialPrompt(state, {
     kind: "text",
-    text: "Enter the post contents.",
+    text: t.guild.postContentPrompt,
     value: thread?.text || "",
     maxLength: 600,
   });
@@ -799,6 +798,6 @@ async function writeThread(state, thread = null, notice = false) {
 function authorName(state, id) {
   return (
     state.view.participants.find((member) => member.id === id)?.name ||
-    "Unloaded local character"
+    t.guild.unloadedCharacter
   );
 }

@@ -3,6 +3,7 @@ import { UISurface } from "./ui-surface.js";
 import { itemCount } from "../items/inventory-model.js";
 import { renderQuestText } from "./quest-ui.js";
 import { loadVisualBundle } from "../rendering/visual-resources.js";
+import { t } from "../online/i18n.js";
 
 const MAX_TOOLTIP_LINES = 64;
 const MAX_TOOLTIP_TEXT = 8192;
@@ -20,36 +21,36 @@ const COLORS = {
   rankDetail: "#ffffff", // 008e57f2 / font18.
 };
 const REQUIREMENTS = [
-  ["reqLevel", "LEVEL", "level"],
-  ["reqSTR", "STR", "str"],
-  ["reqDEX", "DEX", "dex"],
-  ["reqINT", "INT", "int"],
-  ["reqLUK", "LUK", "luk"],
-  ["reqPOP", "FAME", "fame"],
+  ["reqLevel", t.tip.req.reqLevel, "level"],
+  ["reqSTR", t.tip.req.reqSTR, "str"],
+  ["reqDEX", t.tip.req.reqDEX, "dex"],
+  ["reqINT", t.tip.req.reqINT, "int"],
+  ["reqLUK", t.tip.req.reqLUK, "luk"],
+  ["reqPOP", t.tip.req.reqPOP, "fame"],
 ];
 const STATS = [
-  ["incSTR", "STR"],
-  ["incDEX", "DEX"],
-  ["incINT", "INT"],
-  ["incLUK", "LUK"],
-  ["incMHP", "HP"],
-  ["incMMP", "MP"],
-  ["incPAD", "WEAPON ATTACK"],
-  ["incMAD", "MAGIC ATTACK"],
-  ["incPDD", "WEAPON DEF."],
-  ["incMDD", "MAGIC DEF."],
-  ["incACC", "ACCURACY"],
-  ["incEVA", "AVOIDABILITY"],
-  ["incSpeed", "SPEED"],
-  ["incJump", "JUMP"],
-  ["tuc", "NUMBER OF UPGRADES AVAILABLE"],
+  ["incSTR", t.tip.stats.incSTR],
+  ["incDEX", t.tip.stats.incDEX],
+  ["incINT", t.tip.stats.incINT],
+  ["incLUK", t.tip.stats.incLUK],
+  ["incMHP", t.tip.stats.incMHP],
+  ["incMMP", t.tip.stats.incMMP],
+  ["incPAD", t.tip.stats.incPAD],
+  ["incMAD", t.tip.stats.incMAD],
+  ["incPDD", t.tip.stats.incPDD],
+  ["incMDD", t.tip.stats.incMDD],
+  ["incACC", t.tip.stats.incACC],
+  ["incEVA", t.tip.stats.incEVA],
+  ["incSpeed", t.tip.stats.incSpeed],
+  ["incJump", t.tip.stats.incJump],
+  ["tuc", t.tip.stats.tuc],
 ];
 const COSTS = [
-  ["mpCon", "MP"],
-  ["hpCon", "HP"],
-  ["moneyCon", "Mesos"],
-  ["itemConNo", "Items"],
-  ["bulletConsume", "Ammunition"],
+  ["mpCon", t.tip.costs.mpCon],
+  ["hpCon", t.tip.costs.hpCon],
+  ["moneyCon", t.tip.costs.moneyCon],
+  ["itemConNo", t.tip.costs.itemConNo],
+  ["bulletConsume", t.tip.costs.bulletConsume],
 ];
 
 function line(text, tone = "normal") {
@@ -77,9 +78,9 @@ function appendItemStats(lines, info, upgrade) {
       lines.push(itemStatLine(info, key, label, value));
     }
   }
-  if (info.tradeBlock) lines.push(line("Untradeable", "heading"));
-  if (info.quest) lines.push(line("Quest item", "heading"));
-  if (info.only) lines.push(line("One-of-a-kind item", "heading"));
+  if (info.tradeBlock) lines.push(line(t.tip.untradeable, "heading"));
+  if (info.quest) lines.push(line(t.tip.questItem, "heading"));
+  if (info.only) lines.push(line(t.tip.unique, "heading"));
 }
 
 /** Native stat labels and signed base/bonus arithmetic; slots have no stat modifier. */
@@ -102,20 +103,20 @@ function upgradedTitle(template, id, instance) {
 }
 
 function itemPossessionLine(profile, id, equipped, uid) {
-  if (equipped) return line("Equipped", "muted");
+  if (equipped) return line(t.tip.equipped, "muted");
   const count = !profile
     ? 0
     : uid
       ? profile.inventory.find((entry) => entry.uid === uid && entry.id === id)
           ?.count || 0
       : itemCount(profile, id);
-  return line(`Quantity: ${count}`, "muted");
+  return line(t.tip.quantity(count), "muted");
 }
 
 /** Callers control possession semantically; numeric/stat rows never carry ownership metadata. */
 function appendItemPossession(lines, item, options) {
   if (options.quantity !== undefined && options.quantity !== null) {
-    lines.push(line(`Quantity: ${options.quantity}`, "muted"));
+    lines.push(line(t.tip.quantity(options.quantity), "muted"));
   } else if (options.possession !== false && !item.equipment) {
     lines.push(
       itemPossessionLine(item.profile, item.id, options.equipped, options.uid),
@@ -125,7 +126,7 @@ function appendItemPossession(lines, item, options) {
 
 /** Item.wz:Consume/0204.img info/success is independent of String.wz's bare name. */
 function itemTitle(template, id) {
-  const name = template.name || `Item ${id}`;
+  const name = template.name || t.tip.itemFallback(id);
   if (Math.floor(id / 10000) !== 204 || /\d+\s*%/.test(name)) return name;
   const raw = template.info?.success;
   if (raw === undefined) return name;
@@ -143,8 +144,8 @@ function itemTitle(template, id) {
 export function itemTooltip(owner, template, id, options = {}) {
   if (!template) {
     return {
-      title: `Item ${id}`,
-      lines: [line("Original item details are not packaged.", "error")],
+      title: t.tip.itemFallback(id),
+      lines: [line(t.tip.itemMissing, "error")],
     };
   }
   const profile = owner.store?.profile;
@@ -176,19 +177,19 @@ export function itemTooltip(owner, template, id, options = {}) {
 function rankLines(lines, template, rank, heading) {
   const level = template.levels?.[rank];
   if (!level) return;
-  lines.push(line(`${heading}: ${rank}`, "rankHeading"));
+  lines.push(line(`${heading}：${rank}`, "rankHeading"));
   const description = template.strings?.[`h${rank}`];
   if (description) lines.push(prose(description, "rankDetail"));
   for (const [key, label] of COSTS) {
     if (Number.isFinite(level[key]) && level[key] !== 0) {
-      lines.push(line(`${label} cost: ${level[key]}`));
+      lines.push(line(t.tip.costLabel(label, level[key])));
     }
   }
   if (Number.isInteger(level.itemCon)) {
-    lines.push(line(`Required item: ${level.itemCon}`, "muted"));
+    lines.push(line(t.tip.requiredItem(level.itemCon), "muted"));
   }
   if (Number.isFinite(level.cooltime) && level.cooltime > 0) {
-    lines.push(line(`Cooldown: ${level.cooltime} sec`, "muted"));
+    lines.push(line(t.tip.cooldown(level.cooltime), "muted"));
   }
 }
 
@@ -196,47 +197,41 @@ function appendSkillStatus(lines, template, learned) {
   const cost = template.allocationCost;
   if (cost?.amount) {
     lines.push(
-      line(
-        `Learning cost: ${cost.amount} ${cost.kind === "sp" ? "SP" : "beginner entitlement"}`,
-        "muted",
-      ),
+      line(t.tip.learningCost(cost.amount, cost.kind === "sp"), "muted"),
     );
   }
   if (!template.classification?.supported) {
     lines.push(
-      line(
-        template.classification?.reason || "Local execution unavailable",
-        "error",
-      ),
+      line(template.classification?.reason || t.tip.localUnavailable, "error"),
     );
   }
   const expiresAt = learned?.expiresAt;
   if (expiresAt !== null && expiresAt !== undefined) {
-    lines.push(line(`Expires: ${new Date(expiresAt).toISOString()}`, "muted"));
+    lines.push(line(t.tip.expires(new Date(expiresAt).toISOString()), "muted"));
   }
 }
 
 export function skillTooltip(owner, template) {
   if (!template) {
     return {
-      title: "Skill unavailable",
-      lines: [line("Original skill details are not packaged.", "error")],
+      title: t.tip.skillUnavailableTitle,
+      lines: [line(t.tip.skillMissing, "error")],
     };
   }
   const learned = owner.store?.profile.skills[template.id];
   const rank = learned?.level || 0;
-  const lines = [line(`Level ${rank} / ${template.maxLevel}`, "muted")];
+  const lines = [line(t.tip.levelLine(rank, template.maxLevel), "muted")];
   if (learned?.masterLevel) {
-    lines.push(line(`Master level: ${learned.masterLevel}`, "muted"));
+    lines.push(line(t.tip.masterLevel(learned.masterLevel), "muted"));
   }
   if (template.description) lines.push(prose(template.description));
-  rankLines(lines, template, rank, "Current level");
+  rankLines(lines, template, rank, t.tip.currentLevel);
   if (rank < template.maxLevel) {
-    rankLines(lines, template, rank + 1, "Next level");
+    rankLines(lines, template, rank + 1, t.tip.nextLevel);
   }
   appendSkillStatus(lines, template, learned);
   return {
-    title: template.name || `Skill ${template.id}`,
+    title: template.name || t.tip.skillFallback(template.id),
     lines,
     skill: { iconPath: template.iconPath },
   };
@@ -257,7 +252,7 @@ export function bindingTooltip(owner, binding, label) {
     content = {
       title:
         action?.name ||
-        (binding.type ? "Unavailable action" : "Unassigned key"),
+        (binding.type ? t.tip.unavailableAction : t.tip.unassignedKey),
       lines: [],
     };
   }
@@ -268,12 +263,14 @@ export function bindingTooltip(owner, binding, label) {
 function macroTooltip(owner, id) {
   const macro = owner.store.profile.skillMacros[id];
   return {
-    title: macro?.name || `Skill macro ${id + 1}`,
+    title: macro?.name || t.tip.macroFallback(id + 1),
     lines: macro
       ? macro.skills
           .filter((skillId) => skillId > 0)
           .map((skillId) =>
-            line(owner.index.skills[skillId]?.name || `Skill ${skillId}`),
+            line(
+              owner.index.skills[skillId]?.name || t.tip.skillFallback(skillId),
+            ),
           )
       : [],
   };
@@ -447,7 +444,12 @@ function drawItemRequirements(surface, item, offset) {
       surface.image(path, x, y, digit === "-");
       x += surface.assets[path].width + 1;
     }
-    const accessible = surface.text(`REQ ${label}: ${required}`, 94, y, 130);
+    const accessible = surface.text(
+      t.tip.reqLabel(label, required),
+      94,
+      y,
+      130,
+    );
     accessible.style.cssText +=
       ";height:12px;color:transparent;overflow:hidden;";
   }

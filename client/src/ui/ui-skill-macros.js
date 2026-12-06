@@ -2,6 +2,7 @@ import { PROFILE_DOMAIN_LIMITS } from "../profile/profile-domains.js";
 import { NativeScrollbar } from "./ui-scrollbar.js";
 import { replaceIcons, retireBindingLayer } from "./ui-icons.js";
 import { skillTooltip } from "./ui-tooltip.js";
+import { t } from "../online/i18n.js";
 
 const VISIBLE_ROWS = 3;
 const SLOT_SIZE = 32;
@@ -31,13 +32,13 @@ export function layoutSkillMacros(panel, service) {
   createNameEditor(panel);
   createShoutControl(panel);
   panel.macroSave = panel.button("BtOK2", 154, 265, {
-    label: "Save skill macros",
+    label: t.skillMacro.save,
     action: () => saveMacros(panel),
     disabled: true,
   });
   // Detached browser drafts add an explicit Cancel using original Basic art; no network save on drag.
   panel.macroCancel = panel.button("BtCancel2", 103, 265, {
-    label: "Cancel skill macro changes",
+    label: t.skillMacro.cancel,
     action: () => cancelMacros(panel),
   });
   panel.localRefresh = () => refreshMacros(panel);
@@ -60,7 +61,7 @@ function createNameEditor(panel) {
   input.autocomplete = "off";
   input.spellcheck = false;
   input.maxLength = PROFILE_DOMAIN_LIMITS.macroName;
-  input.setAttribute("aria-label", "Skill macro name");
+  input.setAttribute("aria-label", t.skillMacro.nameLabel);
   input.style.cssText =
     "position:absolute;left:59px;top:215px;width:117px;height:16px;box-sizing:border-box;padding:0;border:0;outline:0;background:transparent;color:#000;font:12px Arial,sans-serif;line-height:16px;pointer-events:auto;user-select:text;";
   panel.element.append(input);
@@ -79,7 +80,7 @@ function createShoutControl(panel) {
     panel.image("CheckBox/1", 166, 241),
   ];
   panel.macroShout = panel.hit(
-    "Shout skill name",
+    t.skillMacro.shout,
     { x: 42, y: 239, width: 136, height: 16 },
     {
       click: () => {
@@ -164,7 +165,7 @@ function drawMacroIcon(panel, layer, entry) {
   const path = `SkillMacro/Macroicon/${entry.index}/icon`;
   layer.image(path, entry.x, entry.y);
   const hit = layer.hit(
-    `Skill macro ${entry.index + 1}`,
+    t.skillMacro.macro(entry.index + 1),
     {
       x: entry.x,
       y: entry.y,
@@ -201,13 +202,12 @@ function macroTooltip(panel, index) {
     if (id) {
       lines.push({
         text:
-          panel.owner.index.skills[id]?.name ||
-          "Original skill data unavailable",
+          panel.owner.index.skills[id]?.name || t.skillMacro.skillUnavailable,
         tone: "normal",
       });
     }
   }
-  return { title: record.name || `Skill macro ${index + 1}`, lines };
+  return { title: record.name || t.skillMacro.macro(index + 1), lines };
 }
 
 function drawMacroSkill(panel, layer, entry) {
@@ -215,7 +215,7 @@ function drawMacroSkill(panel, layer, entry) {
   if (path) layer.image(path, entry.x, entry.y);
   const rect = { x: entry.x, y: entry.y, width: SLOT_SIZE, height: SLOT_SIZE };
   const hit = layer.hit(
-    entry.template?.name || "Empty macro skill slot",
+    entry.template?.name || t.skillMacro.emptySlot,
     rect,
     {
       pointerdown: (event) => carryMacroSkill(panel, layer, entry, event),
@@ -290,7 +290,7 @@ export function placeMacroSkill(panel, drag, point) {
     return {
       ok: false,
       code: "type",
-      reason: "Only skills can be placed in macro slots",
+      reason: t.skillMacro.onlySkills,
     };
   }
   panel.macroSelected = target.index;

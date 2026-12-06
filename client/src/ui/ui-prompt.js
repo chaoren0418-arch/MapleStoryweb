@@ -1,4 +1,5 @@
 import { layoutCompactInput } from "./ui-meso-dialog.js";
+import { t } from "../online/i18n.js";
 
 const PROMPT_KINDS = new Set(["text", "number", "confirm", "notice"]);
 const MAX_PROMPT_TEXT = 8192;
@@ -120,7 +121,7 @@ function inputField(panel, request) {
     input.required = true;
     input.setAttribute(
       "aria-description",
-      `Amount: ${request.min} to ${request.max}`,
+      t.prompt.amountRange(request.min, request.max),
     );
   } else {
     input.maxLength = request.maxLength ?? MAX_PROMPT_TEXT;
@@ -179,7 +180,7 @@ export function layoutPrompt(panel) {
   } else layoutConfirmation(panel, state.request);
   const okX = hasInput ? 158 : state.request.kind === "notice" ? 205 : 155;
   panel.button("BtOK2", okX, panel.height - 30, {
-    label: "OK",
+    label: t.ok,
     action: () => submitPrompt(panel),
   });
   if (state.request.kind !== "notice") {
@@ -188,7 +189,7 @@ export function layoutPrompt(panel) {
       hasInput ? 208 : 205,
       panel.height - 30,
       {
-        label: "Cancel",
+        label: t.cancel,
         action: () =>
           settlePrompt(
             panel.owner,

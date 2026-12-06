@@ -23,9 +23,10 @@ import {
   drawGuildEditor,
 } from "./ui-social-guild.js";
 import { SOCIAL_LIMITS } from "../profile/profile-social.js";
+import { t } from "../online/i18n.js";
 
 // UI/UserList/Tab/{enabled,disabled}/0..4; 0091d99d selects the backgrounds below.
-const TABS = ["Buddy", "Party", "Guild", "Guild Alliance", "Blacklist"];
+const TABS = t.friends.tabs;
 const BACKGROUNDS = [
   "backgrnd3",
   "backgrnd",
@@ -166,10 +167,10 @@ function drawFriendRow(state, layer, row, rect) {
       height: 18,
       label: (entry) => entry.name,
       tooltip: (entry) =>
-        `${memberText(entry)}\n${entry.online ? "Online" : "Offline"}\n${entry.mapName || ""}`,
+        `${memberText(entry)}\n${entry.online ? t.social.online : t.social.offline}\n${entry.mapName || ""}`,
       activate: (entry) => activateFriend(state, entry),
       select: (entry) => {
-        state.friendLocation.textContent = `${entry.name} — ${entry.online ? entry.mapName : "Offline"}`;
+        state.friendLocation.textContent = `${entry.name} — ${entry.online ? entry.mapName : t.social.offline}`;
       },
     });
   }
@@ -195,20 +196,20 @@ function drawFriends(state) {
     {
       scrollStep: 33,
       label: (row) => row.name || "",
-      tooltip: () => "Double-click to expand or collapse this group.",
+      tooltip: () => t.friends.expandCollapseHint,
       activate: (row) => activateFriend(state, row),
       select: () => {
         state.friendLocation.textContent = "";
       },
       render: (layer, row, rect) => drawFriendRow(state, layer, row, rect),
-      empty: "No friends registered.",
+      empty: t.friends.noFriends,
     },
   );
   const selected = selectedMember(state);
   state.friendLocation = socialText(
     state.layer,
     selected
-      ? `${selected.name} — ${selected.online ? selected.mapName : "Offline"}`
+      ? `${selected.name} — ${selected.online ? selected.mapName : t.social.offline}`
       : "",
     {
       x: 10,
@@ -226,23 +227,19 @@ function friendTopButtons(state) {
     path: "UserList/Friend/BtAddFriend",
     x: 5,
     y: 81,
-    label: "Add friend",
+    label: t.friends.addFriend,
     action: () =>
-      requestTarget(
-        state,
-        "friend.invite",
-        "Please enter the name of your friend.",
-      ),
+      requestTarget(state, "friend.invite", t.friends.addFriendPrompt),
     enabled: () => admitted(state, "friend.invite"),
   });
   socialButton(state, {
     path: "UserList/Friend/BtAddGroup",
     x: 72,
     y: 81,
-    label: "Add group",
+    label: t.friends.addGroup,
     action: () =>
       requestText(state, "friend.group", {
-        text: "Enter a group name.",
+        text: t.friends.addGroupPrompt,
         maxLength: 16,
       }),
     enabled: () => admitted(state, "friend.group"),
@@ -251,7 +248,7 @@ function friendTopButtons(state) {
     path: `UserList/Friend/${state.onlineOnly ? "BtShowAll" : "BtShowOnline"}`,
     x: 232,
     y: 81,
-    label: state.onlineOnly ? "Show all friends" : "Show online friends",
+    label: state.onlineOnly ? t.friends.showAll : t.friends.showOnline,
     action: () => {
       state.onlineOnly = !state.onlineOnly;
       state.position = 0;
@@ -264,7 +261,7 @@ function friendGroupButtons(state) {
     path: "UserList/Friend/BtGroupWhisper",
     x: 8,
     y: 341,
-    label: "Group whisper",
+    label: t.friends.groupWhisper,
     action: () =>
       socialHook(state, "socialChat", {
         channel: "buddy",
@@ -276,7 +273,7 @@ function friendGroupButtons(state) {
     path: "UserList/Friend/BtMod",
     x: 8,
     y: 362,
-    label: "Modify friend group",
+    label: t.friends.modifyGroup,
     action: () => modifyGroup(state),
     enabled: () => Boolean(state.selected),
   });
@@ -284,7 +281,7 @@ function friendGroupButtons(state) {
     path: "UserList/Friend/BtDelete",
     x: 49,
     y: 362,
-    label: "Delete friend or group",
+    label: t.friends.deleteFriendOrGroup,
     action: () => deleteFriend(state),
     enabled: () => Boolean(state.selected),
   });
@@ -292,7 +289,7 @@ function friendGroupButtons(state) {
     path: "UserList/Friend/BtChat",
     x: 99,
     y: 341,
-    label: "Buddy chat",
+    label: t.friends.buddyChat,
     action: () => socialHook(state, "socialChat", { channel: "buddy" }),
     enabled: () => state.view.friends.length > 0,
   });
@@ -304,7 +301,7 @@ function friendMemberButtons(state) {
     path: "UserList/Friend/BtWhisper",
     x: 254,
     y: 341,
-    label: "Whisper to friend",
+    label: t.friends.whisperFriend,
     action: () =>
       socialHook(state, "socialChat", {
         channel: "whisper",
@@ -316,7 +313,7 @@ function friendMemberButtons(state) {
     path: "UserList/Friend/BtMessage",
     x: 254,
     y: 362,
-    label: "Invite friend to messenger",
+    label: t.friends.inviteMessenger,
     action: () =>
       state.social.execute("messenger.invite", selectedPayload(state)),
     enabled: hasMember,
@@ -325,7 +322,7 @@ function friendMemberButtons(state) {
     path: "UserList/Friend/BtParty",
     x: 99,
     y: 362,
-    label: "Invite friend to party",
+    label: t.friends.invitePartyFriend,
     action: () => state.social.execute("party.invite", selectedPayload(state)),
     enabled: () => admitted(state, "party.invite") && hasMember(),
   });
@@ -336,7 +333,7 @@ function friendMemberButtons(state) {
     path: `UserList/Friend/${blocked ? "BtUnBlock" : "BtBlock"}`,
     x: 182,
     y: 362,
-    label: blocked ? "Unblock friend" : "Block friend",
+    label: blocked ? t.friends.unblock : t.friends.block,
     action: () =>
       state.social.execute(
         blocked ? "friend.unblock" : "friend.block",
@@ -359,7 +356,7 @@ async function modifyGroup(state) {
   const member = selectedMember(state);
   const name = await socialPrompt(state, {
     kind: "text",
-    text: member ? `Enter the group for ${member.name}.` : "Rename this group.",
+    text: member ? t.friends.groupPrompt(member.name) : t.friends.renameGroupPrompt,
     value: groupId,
     maxLength: 16,
   });
@@ -376,10 +373,10 @@ function deleteFriend(state) {
     ? confirmSocial(
         state,
         "friend.remove",
-        `Delete ${member.name} from your friends?`,
+        t.friends.deleteFriendConfirm(member.name),
         { targetId: member.id },
       )
-    : confirmSocial(state, "friend.group", "Delete this empty group?", {
+    : confirmSocial(state, "friend.group", t.friends.deleteEmptyGroupConfirm, {
         groupId: selectedGroup(state),
         remove: true,
       });
@@ -435,7 +432,7 @@ function drawPartyMembershipButtons(state) {
     path: "UserList/Party/BtCreate",
     x: 13,
     y: 355,
-    label: "Create party",
+    label: t.friends.createParty,
     action: () => state.social.execute("party.create"),
     enabled: () => admitted(state, "party.create"),
   });
@@ -443,25 +440,21 @@ function drawPartyMembershipButtons(state) {
     path: "UserList/Party/BtInvite",
     x: 72,
     y: 365,
-    label: "Invite to party",
+    label: t.friends.inviteParty,
     action: () =>
-      requestTarget(
-        state,
-        "party.invite",
-        "Enter the character name to invite.",
-      ),
+      requestTarget(state, "party.invite", t.friends.invitePrompt),
     enabled: () => admitted(state, "party.invite"),
   });
   socialButton(state, {
     path: "UserList/Party/BtKick",
     x: 190,
     y: 344,
-    label: "Expel party member",
+    label: t.friends.expelMember,
     action: () =>
       confirmSocial(
         state,
         "party.expel",
-        `Expel ${selectedMember(state)?.name}?`,
+        t.friends.expelConfirm(selectedMember(state)?.name),
         selectedPayload(state),
       ),
     enabled: () => admitted(state, "party.expel") && hasOtherPartyMember(state),
@@ -470,8 +463,9 @@ function drawPartyMembershipButtons(state) {
     path: "UserList/Party/BtWithdraw",
     x: 190,
     y: 364,
-    label: "Leave party",
-    action: () => confirmSocial(state, "party.leave", "Leave this party?"),
+    label: t.friends.leaveParty,
+    action: () =>
+      confirmSocial(state, "party.leave", t.friends.leavePartyConfirm),
     enabled: () => admitted(state, "party.leave"),
   });
 }
@@ -481,7 +475,7 @@ function drawPartySocialButtons(state, party) {
     path: "UserList/Party/BtWhisper",
     x: 249,
     y: 345,
-    label: "Whisper to party member",
+    label: t.friends.whisperParty,
     action: () =>
       socialHook(state, "socialChat", {
         channel: "whisper",
@@ -493,7 +487,7 @@ function drawPartySocialButtons(state, party) {
     path: "UserList/Party/BtChat",
     x: 249,
     y: 365,
-    label: "Party chat",
+    label: t.friends.partyChat,
     action: () => socialHook(state, "socialChat", { channel: "party" }),
     enabled: Boolean(party),
   });
@@ -501,12 +495,12 @@ function drawPartySocialButtons(state, party) {
     path: "UserList/Party/BtChangeBoss",
     x: 131,
     y: 365,
-    label: "Change party leader",
+    label: t.friends.changeLeader,
     action: () =>
       confirmSocial(
         state,
         "party.leader",
-        `Do you wish to pass the leader position to ${selectedMember(state)?.name}?`,
+        t.friends.changeLeaderConfirm(selectedMember(state)?.name),
         selectedPayload(state),
       ),
     enabled: () =>
@@ -520,7 +514,7 @@ function drawPartyWindowButtons(state, party) {
     path: "UserList/Party/BtHP",
     x: 131,
     y: 345,
-    label: showHp ? "Hide party HP" : "Show party HP",
+    label: showHp ? t.friends.hidePartyHp : t.friends.showPartyHp,
     action: () => togglePartyHP(state),
     enabled: Boolean(party),
   });
@@ -529,7 +523,7 @@ function drawPartyWindowButtons(state, party) {
     path: "UserList/Party/BtSearch",
     x: 72,
     y: 345,
-    label: "Party search",
+    label: t.friends.partySearch,
     action: () => state.panel.owner.open("PartySearch"),
   });
 }
@@ -540,7 +534,7 @@ async function togglePartyHP(state) {
     return {
       ok: false,
       code: "unavailable",
-      reason: "Party health is not connected.",
+      reason: t.friends.partyHpNotConnected,
     };
   }
   // Native0090e51c consults the actual PartyHP singleton. Never retain an optimistic toggle bit.
@@ -550,7 +544,7 @@ async function togglePartyHP(state) {
     return {
       ok: false,
       code: "unavailable",
-      reason: "Party health did not return an opening outcome.",
+      reason: t.friends.partyHpNoOutcome,
     };
   }
   return outcome;
@@ -589,20 +583,16 @@ function drawBlacklist(state) {
     path: "UserList/BlackList/BtAdd",
     x: 60,
     y: 355,
-    label: "Add to blacklist",
+    label: t.friends.addBlacklist,
     enabled: () => admitted(state, "friend.block"),
     action: () =>
-      requestTarget(
-        state,
-        "friend.block",
-        "Enter the character name to block.",
-      ),
+      requestTarget(state, "friend.block", t.friends.blockPrompt),
   });
   socialButton(state, {
     path: "UserList/BlackList/BtDelete",
     x: 180,
     y: 355,
-    label: "Remove from blacklist",
+    label: t.friends.removeBlacklist,
     enabled: () => admitted(state, "friend.unblock", true),
     action: () =>
       state.social.execute("friend.unblock", selectedPayload(state)),
@@ -628,7 +618,7 @@ function drawBlacklistRow(state, layer, row, rect) {
   if (!row.members.length) {
     socialText(
       layer,
-      "No blocked characters.",
+      t.friends.noBlocked,
       {
         x: rect.x + 5,
         y: rect.y + 2,
