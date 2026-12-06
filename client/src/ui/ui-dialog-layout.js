@@ -1,4 +1,5 @@
 import { NativeScrollbar } from "./ui-scrollbar.js";
+import { t } from "../online/i18n.js";
 
 const MAX_BODY = 240;
 const MIN_BODY = 120;
@@ -10,14 +11,14 @@ const INPUT_INSET = 2;
 const MAX_TILES = 256;
 const MAX_LOGICAL_BODY = 4096; // Browser resource bound for the native unbounded input variants.
 const BUTTONS = [
-  ["back", "BtPrev", "Previous"],
-  ["next", "BtNext", "Next"],
-  ["yes", "BtYes", "Yes"],
-  ["no", "BtNo", "No"],
-  ["accept", "BtQYes", "Accept"],
-  ["decline", "BtQNo", "Decline"],
-  ["ok", "BtOK", "OK"],
-  ["close", "BtClose", "Close dialogue"],
+  ["back", "BtPrev", t.dialog.back],
+  ["next", "BtNext", t.dialog.next],
+  ["yes", "BtYes", t.dialog.yes],
+  ["no", "BtNo", t.dialog.no],
+  ["accept", "BtQYes", t.dialog.accept],
+  ["decline", "BtQNo", t.dialog.decline],
+  ["ok", "BtOK", t.dialog.ok],
+  ["close", "BtClose", t.dialog.close],
 ];
 
 /** CUtilDlgEx 009acc20/009acd54. Font family/size are native; glyph metrics remain browser-rasterized. */

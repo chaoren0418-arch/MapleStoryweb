@@ -1,11 +1,13 @@
+import { t } from "../online/i18n.js";
+
 /**007fe02e/007ffa84: the ordinary equipment link is pet equipment, not BtDetail. */
 export function layoutPetEquipment(panel) {
   panel.petShow = panel.button("Equip/BtPetEquipShow", 102, 280, {
-    label: "Show pet equipment",
+    label: t.equip.showPet,
     action: () => togglePetEquipment(panel),
   });
   panel.petHide = panel.button("Equip/BtPetEquipHide", 102, 280, {
-    label: "Hide pet equipment",
+    label: t.equip.hidePet,
     action: () => togglePetEquipment(panel),
   });
   panel.petHide.setVisible(false);
@@ -25,13 +27,13 @@ function togglePetEquipment(panel) {
     child.position(panel.width - 3, 123);
     child.image("Equip/pet", 0, 0);
     child.hit(
-      "Pet equipment",
+      t.equip.pet,
       { x: 0, y: 0, width: 177, height: 181 },
       {},
       {
         tooltip:
           panel.owner.hooks.petEquipmentUnavailable?.() ??
-          "Pet equipment requires an active owned pet and its original pet-instance lifecycle. No pet is active in this local character.",
+          t.equip.petUnavailable,
       },
     );
     panel.petEquipment = child;

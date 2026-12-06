@@ -1,4 +1,5 @@
 import { Container } from "pixi.js";
+import { t } from "../online/i18n.js";
 
 const MAX_MARKERS = 4096;
 /** Bounded pool for the other users in the field; the native minimap draws every one. */
@@ -135,17 +136,17 @@ function windowControls(panel, layer) {
   const x = panel.width - (minimized ? 44 : 42) - CLOSE_RESERVE,
     y = minimized ? 4 : 6;
   layer.button("MiniMap/BtMap", x, y, {
-    label: "World map",
+    label: t.minimap.worldMap,
     action: () =>
       panel.owner.open("WorldMap").catch((error) => panel.owner.report(error)),
   });
   layer.button("BtMax", x - 14, y, {
-    label: "Expand minimap",
+    label: t.minimap.expand,
     disabled: !panel.mapGeometry || panel.minimapDisplayMode === 0,
     action: () => changeMode(panel, panel.minimapMode - 1),
   });
   layer.button("BtMin", x - 27, y, {
-    label: "Minimize minimap",
+    label: t.minimap.minimize,
     disabled: !panel.mapGeometry || minimized,
     action: () => changeMode(panel, panel.minimapMode + 1),
   });
@@ -287,7 +288,7 @@ export function layoutMinimap(panel) {
     label.style.textOverflow = "ellipsis";
     label.style.lineHeight = "14px";
   }
-  panel.mapStatus = panel.text("Loading map…", 12, 33, 235);
+  panel.mapStatus = panel.text(t.minimap.loading, 12, 33, 235);
   rebuildMinimap(panel);
 }
 

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { itemTooltip } from "../src/ui/ui-tooltip.js";
+import { t } from "../src/online/i18n.js";
 
 const template = { id: 1302000, name: "Sword", info: { incPAD: 17, tuc: 7 } };
 
@@ -24,25 +25,27 @@ test("owned scroll stats show total, original base, signed bonus and remaining s
   });
   expect(tooltip.title).toBe("Sword (+2)");
   expect(tooltip.lines.map((row) => row.text)).toContain(
-    "WEAPON ATTACK : +21 (17 + 4)",
+    `${t.tip.stats.incPAD} : +21 (17 + 4)`,
   );
-  expect(tooltip.lines.map((row) => row.text)).toContain("STR : +2 (0 + 2)");
   expect(tooltip.lines.map((row) => row.text)).toContain(
-    "NUMBER OF UPGRADES AVAILABLE : 5",
+    `${t.tip.stats.incSTR} : +2 (0 + 2)`,
+  );
+  expect(tooltip.lines.map((row) => row.text)).toContain(
+    `${t.tip.stats.tuc} : 5`,
   );
   owner.store.profile.equipment[0].upgrade.stats.incPAD = 15;
   expect(
     itemTooltip(owner, template, template.id, { uid: "sword" }).lines.map(
       (row) => row.text,
     ),
-  ).toContain("WEAPON ATTACK : +15 (17 − 2)");
+  ).toContain(`${t.tip.stats.incPAD} : +15 (17 − 2)`);
 });
 
 test("a template preview cannot inherit a same-template owned item's scroll modifiers", () => {
   const tooltip = itemTooltip({}, template, template.id, { possession: false });
   expect(tooltip.title).toBe("Sword");
   expect(tooltip.lines.map((row) => row.text)).toEqual([
-    "WEAPON ATTACK : +17",
-    "NUMBER OF UPGRADES AVAILABLE : 7",
+    `${t.tip.stats.incPAD} : +17`,
+    `${t.tip.stats.tuc} : 7`,
   ]);
 });

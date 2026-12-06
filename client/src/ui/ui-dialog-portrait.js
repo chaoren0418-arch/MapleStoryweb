@@ -1,6 +1,7 @@
 import { EntityAnimation } from "../rendering/animation.js";
 import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { dialogPortraitGeometry } from "./ui-dialog-layout.js";
+import { t } from "../online/i18n.js";
 
 /** One portrait lease per mounted dialogue; replacement and closure invalidate pending loads. */
 export class DialogPortrait {
@@ -38,8 +39,7 @@ export class DialogPortrait {
     this.request?.abort();
     const entry = this.panel.owner.index.npcPortraits?.[id];
     if (!entry?.available) {
-      this.name.title =
-        entry?.reason ?? "NPC portrait is not in the verified asset catalog";
+      this.name.title = entry?.reason ?? t.dialog.portraitMissing;
       this.panel.owner.report(new Error(this.name.title));
       return;
     }

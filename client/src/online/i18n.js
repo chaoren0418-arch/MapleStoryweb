@@ -12,6 +12,130 @@ export const t = {
   // WZ 燒字精靈（視窗標題列、分頁字、STR/DEX 等）屬另一層，見 docs/ui-text-localization.md。
   // ───────────────────────────────────────────────────────────
 
+  // 道具 / 技能 / 按鍵提示框 (ui-tooltip.js)
+  tip: {
+    stats: {
+      incSTR: "力量",
+      incDEX: "敏捷",
+      incINT: "智力",
+      incLUK: "幸運",
+      incMHP: "HP",
+      incMMP: "MP",
+      incPAD: "物理攻擊",
+      incMAD: "魔法攻擊",
+      incPDD: "物理防禦",
+      incMDD: "魔法防禦",
+      incACC: "命中率",
+      incEVA: "迴避率",
+      incSpeed: "移動速度",
+      incJump: "跳躍力",
+      tuc: "可升級次數",
+    },
+    req: {
+      reqLevel: "等級",
+      reqSTR: "力量",
+      reqDEX: "敏捷",
+      reqINT: "智力",
+      reqLUK: "幸運",
+      reqPOP: "聲望",
+    },
+    costs: {
+      mpCon: "MP",
+      hpCon: "HP",
+      moneyCon: "楓幣",
+      itemConNo: "道具",
+      bulletConsume: "彈藥",
+    },
+    untradeable: "無法交易",
+    questItem: "任務道具",
+    unique: "獨一無二的道具",
+    equipped: "已裝備",
+    quantity: (count) => `數量：${count}`,
+    itemFallback: (id) => `道具 ${id}`,
+    itemMissing: "找不到原始道具資料。",
+    reqLabel: (label, required) => `需求 ${label}：${required}`,
+    costLabel: (label, value) => `${label} 消耗：${value}`,
+    requiredItem: (id) => `需要道具：${id}`,
+    cooldown: (sec) => `冷卻時間：${sec} 秒`,
+    learningCost: (amount, sp) =>
+      `學習消耗：${amount} ${sp ? "SP" : "新手點數"}`,
+    localUnavailable: "本地無法執行",
+    expires: (date) => `到期：${date}`,
+    skillUnavailableTitle: "找不到技能",
+    skillMissing: "找不到原始技能資料。",
+    levelLine: (rank, max) => `等級 ${rank} / ${max}`,
+    masterLevel: (level) => `精通等級：${level}`,
+    currentLevel: "目前等級",
+    nextLevel: "下一等級",
+    skillFallback: (id) => `技能 ${id}`,
+    unavailableAction: "無法使用的動作",
+    unassignedKey: "未指定按鍵",
+    macroFallback: (n) => `技能巨集 ${n}`,
+  },
+
+  // NPC 對話框按鈕 / 頭像 (ui-dialog-layout.js, ui-dialog-portrait.js)
+  dialog: {
+    back: "上一頁",
+    next: "下一頁",
+    yes: "是",
+    no: "否",
+    accept: "接受",
+    decline: "拒絕",
+    ok: "確定",
+    close: "關閉對話",
+    portraitMissing: "NPC 頭像不在已驗證的資源目錄中",
+  },
+
+  // 獲得道具 / 楓幣 / 經驗提示 (ui-gameplay-notices.js)
+  notice: {
+    tabs: ["", "裝備", "消耗", "安裝", "其他", "現金"],
+    inventoryFull: "無法再獲得更多道具。",
+    meso: (amount) => `獲得楓幣（+${amount}）`,
+    exp: (amount) => `獲得經驗值（+${amount}）`,
+    item: (tab, name, amount) => `在${tab}欄獲得道具（${name} [${amount}]）`,
+  },
+
+  // 丟棄楓幣對話框 (ui-meso-dialog.js)
+  mesoDrop: {
+    prompt: "要丟棄多少楓幣？",
+    onlyNumbers: "只能輸入數字。",
+    balanceUnavailable: "無法取得楓幣餘額。",
+    atLeast: (min) => `只能輸入大於或等於 ${min} 的數字。`,
+    atMost: (max) => `只能輸入小於或等於 ${max} 的數字。`,
+    title: "丟棄楓幣",
+    inputLabel: "要丟棄的楓幣",
+    cancel: "取消丟棄楓幣",
+    balanceNA: "餘額無法取得",
+    amount: (min, max) => `數量：${min} – ${max}`,
+    notEnough: "楓幣不足，無法丟棄。",
+    balance: (balance, amount) => `餘額：${balance}\n${amount}`,
+    rejected: (code) => `丟棄楓幣遭拒（${code}）。`,
+    unavailable: "目前無法丟棄楓幣。",
+    failed: (message) => `丟棄楓幣失敗：${message}`,
+  },
+
+  // 共用輸入／確認對話框 (ui-prompt.js)
+  prompt: {
+    amountRange: (min, max) => `數量：${min} 至 ${max}`,
+  },
+
+  // 裝備視窗 / 寵物裝備 (ui-equipment.js)
+  equip: {
+    showPet: "顯示寵物裝備",
+    hidePet: "隱藏寵物裝備",
+    pet: "寵物裝備",
+    petUnavailable:
+      "寵物裝備需要目前擁有並啟用的寵物及其原始寵物實例流程。此本地角色沒有啟用中的寵物。",
+  },
+
+  // 小地圖 (ui-minimap.js)
+  minimap: {
+    worldMap: "世界地圖",
+    expand: "放大小地圖",
+    minimize: "縮小小地圖",
+    loading: "載入地圖中…",
+  },
+
   // 道具欄 / HUD / 技能 / 裝備 / 對話框 (ui-layout.js, ui-carry.js)
   inv: {
     gameLogs: "遊戲記錄",
@@ -276,8 +400,7 @@ export const t = {
   family: {
     close: "關閉家族",
     addJunior: "新增徒弟",
-    addJuniorPrompt:
-      "請輸入你想收為徒弟的角色名稱。你必須與對方在同一張地圖。",
+    addJuniorPrompt: "請輸入你想收為徒弟的角色名稱。你必須與對方在同一張地圖。",
     viewPedigree: "查看族譜",
     precept: "家族家訓",
     preceptPrompt: "請輸入家族家訓。",
