@@ -126,6 +126,132 @@ export function overlayStringNode(root, table) {
   return replaced;
 }
 
+/**
+ * Load a Traditional-Chinese (Taiwan) UI sprite overlay table from an explicit JSON
+ * path. Returns null when no path is given, so the overlay stays disabled by default.
+ * The table is a bounded lookup of `imageName -> spritePath -> { width, height,
+ * format, scale, origin:{x,y}, data(base64) }`, produced by client/tools/tms-ui.js,
+ * which already gated every entry on v83↔v113 dimension equality. This consumer never
+ * touches the original (台版) WZ, its crypto, or the generation logic; the encoded
+ * data is a plain-zlib BGRA (format 2) envelope read under the default keystream.
+ * @param {string|undefined} path
+ * @returns {{images: Record<string, Record<string, object>>}|null}
+ */
+export function loadTmsUi(path) {
+  if (!path) return null;
+  const resolved = resolve(path);
+  const parsed = JSON.parse(readFileSync(resolved, "utf8"));
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !parsed.images ||
+    typeof parsed.images !== "object"
+  ) {
+    throw new Error(
+      `--tms-ui ${resolved}: expected an object with an "images" map`,
+    );
+  }
+  const images = Object.create(null);
+  for (const [imageName, table] of Object.entries(parsed.images)) {
+    const sprites = Object.create(null);
+    for (const [spritePath, sprite] of Object.entries(table)) {
+      sprites[spritePath] = parseUiSprite(
+        sprite,
+        `${resolved}: invalid sprite ${imageName}/${spritePath}`,
+      );
+    }
+    images[imageName] = sprites;
+  }
+  return { images };
+}
+
+/** Validate one overlay sprite record and normalize it for overlayUiNode. */
+function parseUiSprite(sprite, where) {
+  if (
+    !sprite ||
+    typeof sprite !== "object" ||
+    !Number.isInteger(sprite.width) ||
+    !Number.isInteger(sprite.height) ||
+    ![1, 2, 513, 1026].includes(sprite.format) ||
+    !Number.isInteger(sprite.scale) ||
+    typeof sprite.data !== "string"
+  ) {
+    throw new Error(`--tms-ui ${where}`);
+  }
+  const hasOrigin =
+    sprite.origin &&
+    Number.isFinite(sprite.origin.x) &&
+    Number.isFinite(sprite.origin.y);
+  return {
+    width: sprite.width,
+    height: sprite.height,
+    format: sprite.format,
+    scale: sprite.scale,
+    origin: hasOrigin ? { x: sprite.origin.x, y: sprite.origin.y } : null,
+    data: Buffer.from(sprite.data, "base64"),
+  };
+}
+
+/** Navigate a parsed node tree by a sprite path, resolving UOLs, without throwing.
+ * Mirrors image.js `at` but returns null for any missing/unresolvable segment so a
+ * path absent in the original (v83) tree is skipped rather than failing extraction. */
+function findNode(root, path) {
+  let node = root;
+  for (const part of path.split("/").filter(Boolean)) {
+    try {
+      node = resolveNode(node).children[part];
+    } catch {
+      return null;
+    }
+    if (!node) return null;
+  }
+  try {
+    return resolveNode(node);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Overlay localized UI sprite bitmaps onto an already-parsed UI.wz image node tree,
+ * matched by sprite path. Mutates only the in-memory parsed node tree; it never
+ * touches the original bytes, the source record, or its hash. For each path whose
+ * resolved target is a Canvas node, the canvas storage fields (width/height/format/
+ * scale/data) and origin are replaced in place so downstream decodeCanvas()/part()
+ * yield the繁中 bitmap. Paths absent in the original, or not resolving to a Canvas,
+ * are skipped (fallback keeps the original English sprite).
+ * @param {import('../src/assets/image.js').WzNode} root
+ * @param {Record<string, object>} table
+ * @returns {number} number of sprites replaced
+ */
+export function overlayUiNode(root, table) {
+  let replaced = 0;
+  for (const [path, sprite] of Object.entries(table)) {
+    const node = findNode(root, path);
+    if (!node || node.type !== "Canvas") continue;
+    node.width = sprite.width;
+    node.height = sprite.height;
+    node.format = sprite.format;
+    node.scale = sprite.scale;
+    node.data = sprite.data;
+    if (sprite.origin) {
+      const existing = node.children.origin;
+      if (existing) existing.value = { x: sprite.origin.x, y: sprite.origin.y };
+      else {
+        node.children.origin = {
+          type: "Shape2D#Vector2D",
+          name: "origin",
+          parent: node,
+          children: Object.create(null),
+          value: { x: sprite.origin.x, y: sprite.origin.y },
+        };
+      }
+    }
+    replaced++;
+  }
+  return replaced;
+}
+
 if (import.meta.main) {
   progress("Starting extraction: preparing options and output directories");
 }
@@ -144,12 +270,13 @@ const flags = parseFlags(args, {
   maps: { type: "string" },
   "preflight-report": { type: "string" },
   "tms-strings": { type: "string" },
+  "tms-ui": { type: "string" },
   full: { type: "boolean" },
   help: { type: "boolean" },
 });
 if (flags.help) {
   console.log(
-    "bun tools/openms.js extract [--assets DIR] [--gameplay-definitions-root DIR] [--sql-root DIR] [--cache-dir DIR] [--map ID | --maps ID,ID] [--preflight-report FILE] [--tms-strings FILE] [--full]\nDefaults relative to the repository: ../Maplestory-Client, infra/gameplay-definitions, infra/sql, client/.cache/extraction. No environment overrides. --tms-strings overlays Traditional-Chinese String names by id and is off unless provided.",
+    "bun tools/openms.js extract [--assets DIR] [--gameplay-definitions-root DIR] [--sql-root DIR] [--cache-dir DIR] [--map ID | --maps ID,ID] [--preflight-report FILE] [--tms-strings FILE] [--tms-ui FILE] [--full]\nDefaults relative to the repository: ../Maplestory-Client, infra/gameplay-definitions, infra/sql, client/.cache/extraction. No environment overrides. --tms-strings overlays Traditional-Chinese String names by id; --tms-ui overlays Traditional-Chinese UI.wz sprite bitmaps by path; both off unless provided.",
   );
   process.exit(0);
 }
@@ -157,6 +284,9 @@ if (flags.map && flags.maps) throw new Error("Use only --map or --maps");
 // Optional, explicit, off by default: a JSON overlay of Taiwan Traditional-Chinese
 // String names applied by id at the single String-reading convergence point below.
 const tmsStrings = loadTmsStrings(flags["tms-strings"]);
+// Optional, explicit, off by default: a JSON overlay of Taiwan Traditional-Chinese
+// UI.wz sprite bitmaps applied by path at the same single UI-reading convergence point.
+const tmsUi = loadTmsUi(flags["tms-ui"]);
 const sources = sourcePaths({
   assets: flags.assets,
   gameplayDefinitionsRoot: flags["gameplay-definitions-root"],
@@ -260,6 +390,14 @@ function image(name, path) {
     if (tmsStrings && name === "String") {
       const table = tmsStrings.images[path];
       if (table) overlayStringNode(node, table);
+    }
+    // Overlay Traditional-Chinese UI sprite bitmaps in memory only, likewise after
+    // parsing and before caching. Each entry was gated on v83↔v113 dimension equality
+    // by tms-ui.js, so sprite geometry is never changed; only the pixels (now繁中)
+    // and origin differ. Source record and hash stay the English original.
+    if (tmsUi && name === "UI") {
+      const table = tmsUi.images[path];
+      if (table) overlayUiNode(node, table);
     }
     images.set(key, node);
   }
