@@ -1,6 +1,15 @@
 import { t } from "../online/i18n.js";
 
 /**
+ * ⚠️ 已被取代（SUPERSEDED），維持停用。
+ * B 類燒字精靈的繁中化已改走「台版 v113 UI.wz 圖替換」（decode-time 覆蓋，
+ * extract.js 的 `--tms-ui` + client/tools/tms-ui.js），像素級還原、無須實機量測
+ * 座標／底色、不會蓋到動態資料。見 docs/ui-text-localization.md 的
+ * 「B 類 — 已走台版 v113 UI.wz 圖替換」。本檔的文字層疊字機制**保持停用**
+ * （CAPTIONS_ENABLED = false，與現狀 byte-identical），僅作為尚無台版對應圖
+ * （如 STR/DEX/INT/LUK 彩色標籤、現金商城部分燒字）時的後備疊字方案；請勿啟用。
+ *
+ * ── 以下為原始設計說明（保留供後備疊字參考）──────────────────────────────
  * B 類燒字精靈（UIWindow.img 等把文字燒進點陣圖的精靈：視窗標題列、分頁字、
  * STR/DEX 標籤、Bt* 按鈕字）的「文字層遷移」機制。
  *
