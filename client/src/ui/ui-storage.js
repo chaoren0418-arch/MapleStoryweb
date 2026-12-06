@@ -4,6 +4,7 @@ import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
 import { inventoryType } from "../items/inventory-model.js";
 import { t } from "../online/i18n.js";
+import { captionWindowTitle } from "./ui-caption.js";
 
 // Original007c618e/007c77ee/007c7c56: Trunk463x318, left5/right4 rows, step40.
 const COLUMNS = Object.freeze({
@@ -43,6 +44,7 @@ class StorageView {
     this.tabSprites = [];
     this.buttons = [];
     panel.image("Trunk/backgrnd", 0, 0);
+    captionWindowTitle(panel);
     this.header = panel.layer("Storage portraits and balance");
     this.balance = label(this.header, "", { x: 290, y: 296, width: 128 });
     this.saved = label(this.header, "", { x: 66, y: 296, width: 124 });

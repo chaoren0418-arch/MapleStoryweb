@@ -4,6 +4,7 @@ import { NativeScrollbar } from "./ui-scrollbar.js";
 import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
 import { inventoryType } from "../items/inventory-model.js";
+import { captionWindowTitle } from "./ui-caption.js";
 import { t } from "../online/i18n.js";
 
 // Original007532ce/00753723/00753a5f/00753db7; Shop WZ background463x339.
@@ -215,6 +216,7 @@ class ShopView {
     this.positions = { buy: [0, 0], sell: [0, 0, 0, 0, 0] };
     this.highlights = [];
     panel.image("Shop/backgrnd", 0, 0);
+    captionWindowTitle(panel);
     this.header = panel.layer(`Shop portraits and balance: ${shop.npc.name}`);
     this.header.element.setAttribute("role", "group");
     this.portrait = new ShopPortrait(this.header, shop.npc);

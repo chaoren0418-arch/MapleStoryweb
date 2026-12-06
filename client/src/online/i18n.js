@@ -686,6 +686,28 @@ export const t = {
       MonsterBook: "怪物圖鑑",
       TradingRoom: "交易",
     },
+    // GameMenu / ShortCut 彈出選單的項目（鍵為視窗目標名）。
+    menu: {
+      Channel: "頻道",
+      GameOpt: "遊戲設定",
+      SysOpt: "系統設定",
+      Quit: "離開遊戲",
+      Item: "道具",
+      Equip: "裝備",
+      Stat: "能力",
+      Skill: "技能",
+      Friends: "好友",
+      Quest: "任務",
+      MonsterBook: "怪物圖鑑",
+      Messenger: "訊息",
+    },
+    // 底部 HUD 按鈕（鍵為視窗目標名）。
+    hud: {
+      CashShop: "商店",
+      NPT: "轉蛋",
+      GameMenu: "選單",
+      ShortCut: "快捷",
+    },
   },
 
   // 登入畫面

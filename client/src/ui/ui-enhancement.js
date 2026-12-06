@@ -25,11 +25,7 @@ export function layoutEnhancement(panel) {
       click: () => toggleWhiteScroll(panel),
     },
   );
-  panel.hit(
-    t.enhancement.target,
-    { x: 74, y: 94, width: 32, height: 32 },
-    {},
-  );
+  panel.hit(t.enhancement.target, { x: 74, y: 94, width: 32, height: 32 }, {});
   panel.enhancementStatus = panel.text("", 8, 55, 162);
   panel.enhancementStatus.setAttribute("role", "status");
   panel.enhancementStatus.style.cssText +=

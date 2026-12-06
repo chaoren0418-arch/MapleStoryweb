@@ -3,6 +3,7 @@ import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
 import { NativeScrollbar } from "./ui-scrollbar.js";
 import { t } from "../online/i18n.js";
+import { captionWindowTitle } from "./ui-caption.js";
 
 const CHAT = Object.freeze({ x: 295, y: 25, width: 237, height: 192 });
 const ENDED = new Set(["completed", "cancelled", "declined", "failed"]);
@@ -47,6 +48,7 @@ export function layoutTradingRoom(panel, trade) {
   panel.element.style.width = `${panel.width}px`;
   panel.element.style.height = `${panel.height}px`;
   panel.image("TradingRoom/backgrnd", 0, 0);
+  captionWindowTitle(panel);
   panel.tradeValues = [null, null];
   panel.tradeSlots = [];
   panel.tradeLocks = [];

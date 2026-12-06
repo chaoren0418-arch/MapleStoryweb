@@ -6,6 +6,7 @@ import {
   locationPages,
 } from "./ui-monster-book-pages.js";
 import { t } from "../online/i18n.js";
+import { captionWindowTitle } from "./ui-caption.js";
 
 const GRID_COLUMNS = 5;
 const GRID_PAGE = 25;
@@ -495,6 +496,7 @@ export function layoutMonsterBook(panel, service) {
   if (!service) throw new Error("Monster Book service is unavailable");
   panel.nativeClose = true;
   panel.image("MonsterBook/backgrnd", 0, 0);
+  captionWindowTitle(panel);
   panel.monsterBookState = {
     category: 9,
     page: 0,
@@ -540,8 +542,7 @@ export function layoutMonsterBook(panel, service) {
       closeContext(panel);
     }
   });
-  const choices = service.data.categories.map((entry, index) => index);
-  choices.push(9);
+  const choices = [...service.data.categories.map((entry, index) => index), 9];
   const category = panel.owner.restoreTab("MonsterBook.category", choices, 9);
   if (panel.owner.windowTabs.has("MonsterBook.category")) {
     chooseCategory(panel, service, category);
