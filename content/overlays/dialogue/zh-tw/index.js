@@ -75,6 +75,43 @@ import npc9010003 from "./npc-9010003.js";
 import npc9010004 from "./npc-9010004.js";
 import npc1002006 from "./npc-1002006.js";
 import npc2131002 from "./npc-2131002.js";
+import npc9201051 from "./npc-9201051.js";
+import npc9201052 from "./npc-9201052.js";
+import npc9201054 from "./npc-9201054.js";
+import npc9201083 from "./npc-9201083.js";
+import npc9201094 from "./npc-9201094.js";
+import npc9201102 from "./npc-9201102.js";
+import npc9201071 from "./npc-9201071.js";
+import npc9201072 from "./npc-9201072.js";
+import npc9201073 from "./npc-9201073.js";
+import npc9201082 from "./npc-9201082.js";
+import npc9201093 from "./npc-9201093.js";
+import npc9201143 from "./npc-9201143.js";
+import npc9201142 from "./npc-9201142.js";
+import npc9201106 from "./npc-9201106.js";
+import npc9201111 from "./npc-9201111.js";
+import npc2101004 from "./npc-2101004.js";
+import npc2101005 from "./npc-2101005.js";
+import npc2101006 from "./npc-2101006.js";
+import npc2101007 from "./npc-2101007.js";
+import npc2101008 from "./npc-2101008.js";
+import npc2101009 from "./npc-2101009.js";
+import npc2111001 from "./npc-2111001.js";
+import npc2111004 from "./npc-2111004.js";
+import npc2111005 from "./npc-2111005.js";
+import npc2111007 from "./npc-2111007.js";
+import npc2111008 from "./npc-2111008.js";
+import npc2111009 from "./npc-2111009.js";
+import npc9040007 from "./npc-9040007.js";
+import npc9040011 from "./npc-9040011.js";
+import npc9040012 from "./npc-9040012.js";
+import npc9040002 from "./npc-9040002.js";
+import npc2131000 from "./npc-2131000.js";
+import npc2012012 from "./npc-2012012.js";
+import npc2041029 from "./npc-2041029.js";
+import npc9270031 from "./npc-9270031.js";
+import npc9201013 from "./npc-9201013.js";
+import npc9000013 from "./npc-9000013.js";
 
 export const PROJECT_ID = "zh-tw-dialogue";
 
@@ -141,4 +178,45 @@ export const DIALOGUE_OVERLAYS = [
   { id: "npc-9010004", name: "咪亞", definition: npc9010004 },
   { id: "npc-1002006", name: "吉夫", definition: npc1002006 },
   { id: "npc-2131002", name: "優莉絲", definition: npc2131002 },
+  { id: "npc-9201051", name: "強 貝瑞加德", definition: npc9201051 },
+  { id: "npc-9201052", name: "福斯魏德教授", definition: npc9201052 },
+  { id: "npc-9201054", name: "莉塔 羅莉絲", definition: npc9201054 },
+  { id: "npc-9201083", name: "新葉城市民", definition: npc9201083 },
+  { id: "npc-9201094", name: "新葉城市民", definition: npc9201094 },
+  { id: "npc-9201102", name: "新葉城市民", definition: npc9201102 },
+  { id: "npc-9201071", name: "日見石墓穴", definition: npc9201071 },
+  { id: "npc-9201072", name: "月長石墓穴", definition: npc9201072 },
+  { id: "npc-9201073", name: "墓碑", definition: npc9201073 },
+  { id: "npc-9201082", name: "新葉城市民", definition: npc9201082 },
+  { id: "npc-9201093", name: "新葉城市民", definition: npc9201093 },
+  { id: "npc-9201143", name: "新葉城市民", definition: npc9201143 },
+  { id: "npc-9201142", name: "惡夢守衛", definition: npc9201142 },
+  { id: "npc-9201106", name: "遠征隊招募者", definition: npc9201106 },
+  { id: "npc-9201111", name: "禁忌之槍傳說", definition: npc9201111 },
+  { id: "npc-2101004", name: "提肯", definition: npc2101004 },
+  { id: "npc-2101005", name: "巴伊倫", definition: npc2101005 },
+  { id: "npc-2101006", name: "小王子", definition: npc2101006 },
+  { id: "npc-2101007", name: "雅莉達", definition: npc2101007 },
+  { id: "npc-2101008", name: "沙惠拉吉德", definition: npc2101008 },
+  { id: "npc-2101009", name: "阿都拉八世", definition: npc2101009 },
+  { id: "npc-2111001", name: "麥德(卡帕萊特協會長)", definition: npc2111001 },
+  { id: "npc-2111004", name: "菲莉亞", definition: npc2111004 },
+  { id: "npc-2111005", name: "琪妮", definition: npc2111005 },
+  { id: "npc-2111007", name: "仲介商", definition: npc2111007 },
+  { id: "npc-2111008", name: "派登", definition: npc2111008 },
+  { id: "npc-2111009", name: "勒塞倫", definition: npc2111009 },
+  { id: "npc-9040007", name: "威廉公爵的遺書", definition: npc9040007 },
+  { id: "npc-9040011", name: "留言板", definition: npc9040011 },
+  { id: "npc-9040012", name: "騎士盔甲", definition: npc9040012 },
+  { id: "npc-9040002", name: "杉峰(公會任務說明員)", definition: npc9040002 },
+  { id: "npc-2131000", name: "赫麗娜(探險隊長)", definition: npc2131000 },
+  { id: "npc-2012012", name: "麗莎", definition: npc2012012 },
+  { id: "npc-2041029", name: "可玲", definition: npc2041029 },
+  { id: "npc-9270031", name: "大衛&艾瑞絲", definition: npc9270031 },
+  {
+    id: "npc-9201013",
+    name: "瑪格麗特修女(結婚禮堂幫手)",
+    definition: npc9201013,
+  },
+  { id: "npc-9000013", name: "東尼(活動協助員)", definition: npc9000013 },
 ];
