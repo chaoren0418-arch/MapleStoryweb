@@ -112,6 +112,13 @@ function layoutRevival(panel) {
 }
 
 function layoutMenu(panel) {
+  // 熱鍵選項（ShortCut）標題「功能選項」燒在 backgrnd、寬不符無法走 overlayWindowTitle →
+  // 以 swapImageArt 換整張 backgrnd GPU texture（選項鈕稍後 append、在其上不被蓋）。缺則保留英文。
+  // GameMenu 標題走 overlayWindowTitle、未匯出此鍵，故不受影響。
+  const bg = panel.owner.tmsImages?.[`${panel.name}/backgrnd`];
+  if (bg && panel.windowBackground) {
+    panel.swapImageArt(panel.windowBackground, bg);
+  }
   const entries = MENUS[panel.name];
   for (let i = 0; i < entries.length; i++) {
     const [button, target] = entries[i];

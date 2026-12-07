@@ -115,6 +115,16 @@ const MENU_BUTTONS = [
   "UtilDlgEx/BtQNo",
   "UtilDlgEx/BtOK",
   "UtilDlgEx/BtClose",
+  // 熱鍵選項（ShortCut）八個選項鈕：台版繁中（道具/裝備視窗/能力值/技能/社群/任務/怪物圖鑑/
+  // 即時通訊），皆 81x25 幾何相符 → swapButtonArt（與 GameMenu 同 layoutMenu 路徑）。
+  "ShortCut/BtItem",
+  "ShortCut/BtEquip",
+  "ShortCut/BtStat",
+  "ShortCut/BtSkill",
+  "ShortCut/BtComm",
+  "ShortCut/BtQuest",
+  "ShortCut/BtMobbook",
+  "ShortCut/BtMessenger",
 ];
 
 // 設定視窗底部的確定/取消鈕來自 Basic.img（非 UIWindow），SysOpt/GameOpt layoutSettings 用。
@@ -169,6 +179,10 @@ const IMAGE_SPRITES = [
     `KeyConfig/icon/${id}`,
     `KeyConfig/icon/${id}`,
   ]),
+  // 熱鍵選項（ShortCut）整張 backgrnd：台版標題「功能選項」燒在框內、寬 93 vs v83 91（差2），
+  // overlayWindowTitle 寬度閘門不收 → 改走 swapImageArt 換整張 backgrnd GPU texture（八個選項鈕
+  // 稍後 append、在其上不被蓋）。runtime 於 layoutMenu 置換，鍵為 "ShortCut/backgrnd"。
+  ["ShortCut/backgrnd", "ShortCut/backgrnd"],
 ];
 
 function openImage(archivePath, version, iv, imageName) {
