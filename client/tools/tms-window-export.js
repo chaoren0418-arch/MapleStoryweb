@@ -59,6 +59,12 @@ const RASTER_SPRITES = (() => {
   for (const state of ["enabled", "disabled"]) {
     for (let i = 0; i < 5; i++) paths.push(`Item/Tab/${state}/${i}`);
   }
+  // Quest 頁籤（可執行／進行中／完成）：台版繁中文字精靈，幾何與 v83 不符（台版字較大），
+  // 但 Quest 走 ui-quest-window.js 的 tabLabel（逐精靈置中於頁籤槽、吸收尺寸差），且 Quest
+  // 不經 layoutWindow/overlayWindowTitle（compose() 提早 return），故無整張疊圖蓋住頁籤之虞。
+  for (const state of ["enabled", "disabled"]) {
+    for (let i = 0; i < 3; i++) paths.push(`Quest/Tab/${state}/${i}`);
+  }
   for (const bg of ["backgrnd", "backgrnd2", "backgrnd5", "backgrnd7"]) {
     paths.push(`UserInfo/${bg}`);
   }
