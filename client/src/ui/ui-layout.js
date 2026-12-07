@@ -55,13 +55,13 @@ export function layoutHud(panel, index) {
       label:
         target === "GameLogs"
           ? t.inv.gameLogs
-          : index.help[target]?.title || target,
+          : t.caption.hud[target] || index.help[target]?.title || target,
       tooltip:
         target === "GameLogs"
           ? t.inv.gameLogs
           : index.help[target]
             ? {
-                title: index.help[target].title,
+                title: t.caption.hud[target] || index.help[target].title,
                 lines: [{ text: index.help[target].description }],
               }
             : null,

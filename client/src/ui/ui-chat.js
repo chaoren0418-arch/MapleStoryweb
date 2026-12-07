@@ -151,7 +151,9 @@ export class UIChat {
   }
 
   createSelector() {
-    this.selector = new ChatChannels(this.layer, CHAT_CHANNELS, () =>
+    // 顯示繁中頻道名（t.chat.channels，順序對齊 CHAT_CHANNELS）；路由仍以索引處理，
+    // CHAT_CHANNELS 英文識別陣列不變（player-actions / open 等仍靠它比對）。
+    this.selector = new ChatChannels(this.layer, t.chat.channels, () =>
       this.open(),
     );
   }

@@ -688,6 +688,11 @@ export const t = {
     localDelivered: "已傳送給允許的已載入本地角色；未連線任何伺服器。",
     notAccepted: "本地聊天系統未接受這則訊息。",
     tooFrequent: "聊天過於頻繁；請等待 2.8 秒後再發言。",
+    // 聊天頻道下拉的顯示文字（順序對齊 ui-chat.js 的 CHAT_CHANNELS；路由仍用英文識別陣列、不受影響）。
+    channels: ["好友", "組隊", "隊伍", "公會", "聯盟", "配偶", "密語", "全體"],
+    channelCombo: "聊天頻道",
+    channelList: "聊天頻道清單",
+    channelCurrent: "聊天頻道：",
   },
 
   // B 類燒字精靈的引擎繪製覆蓋文字（視窗標題列等）。見 docs/ui-text-localization.md。
@@ -720,12 +725,15 @@ export const t = {
       MonsterBook: "怪物圖鑑",
       Messenger: "訊息",
     },
-    // 底部 HUD 按鈕（鍵為視窗目標名）。
+    // 底部 HUD 按鈕的無障礙標籤（鍵為視窗目標名）。文字對齊實機台版燒字圖的可見字樣
+    // （購物商場/拍賣/目錄/熱鍵選項），KeyConfig 為圖示鈕、無可見台版文字，取台版視窗名。
+    // 供 layoutHud 的 aria-label／tooltip 標題使用（台版 ToolTipHelp 未涵蓋這幾顆時的來源）。
     hud: {
-      CashShop: "商店",
-      NPT: "轉蛋",
-      GameMenu: "選單",
-      ShortCut: "快捷",
+      KeyConfig: "快速鍵設定",
+      CashShop: "購物商場",
+      NPT: "拍賣",
+      GameMenu: "目錄",
+      ShortCut: "熱鍵選項",
     },
   },
 

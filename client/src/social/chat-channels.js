@@ -1,4 +1,5 @@
 import { HUD_CLIENT_Y } from "../ui/ui-hud.js";
+import { t } from "../online/i18n.js";
 
 const MAX_CHANNELS = 8;
 // 004c7068: eight 16px rows, 90px-wide popup at combo (x+1,y-129).
@@ -15,7 +16,7 @@ export class ChatChannels {
     this.layer = layer;
     this.index = 7;
     this.control = layer.button("ComboBox2", 1, HUD_CLIENT_Y + 515, {
-      label: "Chat channel",
+      label: t.chat.channelCombo,
       action: this.toggle.bind(this),
     });
     this.element = this.control.element;
@@ -25,7 +26,7 @@ export class ChatChannels {
       "padding:0 6px;text-align:left;white-space:nowrap;font:11px Arial,sans-serif;line-height:20px;color:#fff;";
     this.menu = document.createElement("div");
     this.menu.setAttribute("role", "listbox");
-    this.menu.setAttribute("aria-label", "Chat channels");
+    this.menu.setAttribute("aria-label", t.chat.channelList);
     this.menu.style.cssText = `position:absolute;left:2px;top:${HUD_CLIENT_Y + 515 - ROW_HEIGHT * labels.length - 1}px;width:90px;height:${ROW_HEIGHT * labels.length + 1}px;box-sizing:border-box;overflow:hidden;background:#315573;border:1px solid #404040;pointer-events:auto;z-index:3;`;
     this.options = [];
     for (let index = 0; index < labels.length; index++) {
@@ -61,7 +62,7 @@ export class ChatChannels {
     this.element.textContent = this.labels[index];
     this.element.setAttribute(
       "aria-label",
-      `Chat channel: ${this.labels[index]}`,
+      `${t.chat.channelCurrent}${this.labels[index]}`,
     );
     for (let entry = 0; entry < this.options.length; entry++) {
       this.options[entry].setAttribute(
