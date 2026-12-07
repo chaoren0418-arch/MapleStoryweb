@@ -15,14 +15,43 @@
 
 const OVERLAY_URL = "/generated/tms-login.json";
 
-/** Fetch the繁中 login-button overlay table, or null to fall back to English. */
+/** Decode an inline PNG data URI into an <img> for GPU texture swap; throws on failure. */
+async function decodeImage(dataUri) {
+  const image = new Image();
+  image.src = dataUri;
+  await image.decode();
+  return image;
+}
+
+/**
+ * 解碼選角資訊卷軸 charInfo 的台版繁中圖（已裁成 v83 尺寸），供 UISurface.swapImageArt
+ * 像素對位換整張。單張缺/解碼失敗 → 回 null，該卷軸退回英文。
+ */
+async function decodeCharInfo(images) {
+  const entry = images?.charInfo;
+  if (!entry) return null;
+  try {
+    return { image: await decodeImage(entry.png), w: entry.w, h: entry.h };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetch the繁中 login overlay, or null to fall back to English. Returns
+ * `{ buttons, charInfo }`: buttons keyed by WZ path (DOM <img> src), charInfo the
+ * decoded選角卷軸 image for GPU swap (null when absent).
+ */
 export async function loadLoginTmsOverlay(signal) {
   try {
     const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
     if (!response.ok) return null;
     const data = await response.json();
-    if (!data || data.schemaVersion !== 1 || !data.buttons) return null;
-    return data.buttons;
+    if (!data || data.schemaVersion !== 2 || !data.buttons) return null;
+    return {
+      buttons: data.buttons,
+      charInfo: await decodeCharInfo(data.images),
+    };
   } catch {
     return null; // 缺檔 / 網路 / 解析失敗：退回英文，絕不破壞登入
   }

@@ -52,6 +52,18 @@ const LOGIN_BUTTONS = {
 // 登入訊息對話框的確定/取消鈕來自 Basic.img（buildDialog() 用 basicResource）。
 const BASIC_BUTTONS = { BtOK2: "skin", BtCancel2: "skin" };
 
+// 選角資訊卷軸 CharSelect/charInfo（JOB/LV./FAME/STR/INT/DEX/LUK/WORLD RANKING 燒字）。
+// 台版 183x152 比 v83 183x115 高 37px：頂部四列屬性格 + 第一條「楓之谷排行」與 v83
+// 逐列逐位對齊（量測確認），差別僅台版底部多一條「伺服器排行」(y>115，v83 無)。
+// 裁頂部 v83 高度 → 與 v83 版面同尺寸、零位移，runtime swapImageArt 像素對位換整張，
+// 一次覆蓋全部八個英文標籤（繁中卷軸：職業/等級/名聲/力量/智力/敏捷/幸運/楓之谷排行）。
+const CHARINFO = {
+  path: "CharSelect/charInfo",
+  key: "charInfo",
+  w: 183,
+  h: 115,
+};
+
 // ── PNG 編碼（RGBA → 8-bit RGBA PNG，無過濾、zlib）。無相依、確定性。 ──
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -187,6 +199,30 @@ function describeCanvas(node) {
   };
 }
 
+/** 裁台版 charInfo 頂部 v83 高度（去掉底部多出的「伺服器排行」），輸出與 v83 同尺寸的整張。 */
+function exportCharInfo(root, images, report) {
+  const node = canvasAt(root, CHARINFO.path);
+  if (!node) {
+    report.missing.push(CHARINFO.path);
+    return;
+  }
+  const decoded = decodeCanvas(node);
+  const w = Math.min(CHARINFO.w, decoded.width);
+  const h = Math.min(CHARINFO.h, decoded.height);
+  const cropped = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const src = y * decoded.width * 4;
+    cropped.set(decoded.rgba.subarray(src, src + w * 4), y * w * 4);
+  }
+  const png = encodePng(w, h, cropped);
+  images[CHARINFO.key] = {
+    w,
+    h,
+    png: `data:image/png;base64,${png.toString("base64")}`,
+  };
+  report.exported.push(`${CHARINFO.path} → images.${CHARINFO.key} (${w}x${h})`);
+}
+
 export function exportTmsLogin({
   source,
   version = DEFAULT_VERSION,
@@ -195,6 +231,7 @@ export function exportTmsLogin({
   const uiWz = resolveUiWz(source);
   if (!existsSync(uiWz)) throw new Error(`TMS UI.wz not found at ${uiWz}`);
   const buttons = Object.create(null);
+  const images = Object.create(null);
   const report = { exported: [], missing: [] };
 
   for (const [imageName, spec] of [
@@ -211,17 +248,19 @@ export function exportTmsLogin({
         const entry = exportButton(root, path, kind, report);
         if (entry) buttons[path] = entry;
       }
+      if (imageName === "Login.img") exportCharInfo(root, images, report);
     });
   }
 
   report.exported.sort();
   report.missing.sort();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     source: `${source} (TMS v${version})`,
     iv,
     version,
     buttons,
+    images,
     report,
   };
 }

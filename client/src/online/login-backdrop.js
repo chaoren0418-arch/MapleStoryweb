@@ -40,6 +40,7 @@ export class LoginBackdrop {
     this.ready = false;
     this.destroyed = false;
     this.tmsOverlay = null;
+    this.tmsCharInfo = null;
     this.tmsNodes = [];
   }
 
@@ -85,13 +86,19 @@ export class LoginBackdrop {
       return;
     }
     this.cursor = new LoginCursor(this.login, cursor);
-    this.tmsOverlay = await loadLoginTmsOverlay(combined).catch(() => null);
+    this.applyTmsOverlay(await loadLoginTmsOverlay(combined).catch(() => null));
     if (this.destroyed) return;
     this.buildScreens();
     this.buildButtons();
     this.buildDialog();
     this.ready = true;
     this.login.host.dataset.artwork = "ready";
+  }
+
+  /** Split the繁中 overlay into the button skin table and the選角卷軸 image. */
+  applyTmsOverlay(overlay) {
+    this.tmsOverlay = overlay?.buttons ?? null;
+    this.tmsCharInfo = overlay?.charInfo ?? null;
   }
 
   surface(host, name, size, resource = this.resource) {
@@ -204,6 +211,11 @@ export class LoginBackdrop {
     this.characterInfoBackground = this.infoBackground(panel);
     panel.root.addChild(this.characterInfoBackground);
     this.characterInfo = panel.image("CharSelect/charInfo", 0, 0);
+    // 選角卷軸燒字繁中：台版 charInfo（裁成 v83 尺寸）像素對位換整張 → 一次覆蓋
+    // 職業/等級/名聲/力量/智力/敏捷/幸運/楓之谷排行 八個英文標籤。缺台版圖時保留英文。
+    if (this.tmsCharInfo) {
+      panel.swapImageArt(this.characterInfo, this.tmsCharInfo);
+    }
   }
 
   buildCreationScreens() {
