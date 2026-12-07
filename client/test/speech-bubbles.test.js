@@ -1,7 +1,51 @@
 import { expect, test } from "bun:test";
-import { speechLineEnd } from "../src/rendering/speech-bubbles.js";
+import { Container } from "pixi.js";
+import {
+  SpeechBubbles,
+  speechLineEnd,
+} from "../src/rendering/speech-bubbles.js";
 
 const advances = new Uint16Array(95).fill(10);
+
+/** Minimal scene adapter mirroring CashAvatarPreview.speechScene (ui-cash-preview.js). */
+function previewScene() {
+  const root = new Container({ label: "preview-root" });
+  return {
+    root,
+    container: root,
+    overlays: root,
+    camera: { x: 0, y: 0 },
+    destroyed: false,
+    addWorldContainer: (container, z) => {
+      container.zIndex = z;
+      root.addChild(container);
+    },
+    removeWorldContainer: (container) => container.removeFromParent(),
+  };
+}
+
+test("setScene mounts the speech root via the preview's scene adapter", () => {
+  // Regression: the detached cash-preview scene must expose addWorldContainer /
+  // removeWorldContainer, or SpeechBubbles.setScene throws a TypeError and the
+  // whole CashShop window fails to mount.
+  const speech = new SpeechBubbles(null, null);
+  const scene = previewScene();
+  expect(() => speech.setScene(scene)).not.toThrow();
+  expect(speech.root.parent).toBe(scene.container);
+  expect(speech.scene).toBe(scene);
+  speech.destroy();
+});
+
+test("re-setScene detaches the speech root from the previous scene adapter", () => {
+  const speech = new SpeechBubbles(null, null);
+  const first = previewScene();
+  const second = previewScene();
+  speech.setScene(first);
+  speech.setScene(second);
+  expect(first.container.children).not.toContain(speech.root);
+  expect(speech.root.parent).toBe(second.container);
+  speech.destroy();
+});
 
 test("ordinary word fitting keeps native punctuation at the overflowing boundary", () => {
   // Canvas.dll 50005430..500054a9 can include one overflowing glyph and its following punctuation.

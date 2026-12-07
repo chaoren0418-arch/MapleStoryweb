@@ -52,11 +52,22 @@ export class CashAvatarPreview {
       window.removeEventListener("blur", this.clearHeld),
     );
     this.speech = new SpeechBubbles(panel.owner.app, panel.owner.services);
+    // Detached preview owns a minimal scene adapter: SpeechBubbles.setScene mounts
+    // its root via addWorldContainer and detaches via removeWorldContainer. Both the
+    // world container and overlays are this preview layer's root; stacking follows
+    // insertion order (background pinned to index 0 in drawBackground, speech re-added
+    // on top in #publishAppearance), so add-on-top matches the live scene's behavior
+    // without sortableChildren, which would override the explicit background ordering.
     this.speechScene = {
       container: this.layer.root,
       overlays: this.layer.root,
       camera: { x: 0, y: 0 },
       destroyed: false,
+      addWorldContainer: (container, z) => {
+        container.zIndex = z;
+        this.layer.root.addChild(container);
+      },
+      removeWorldContainer: (container) => container.removeFromParent(),
     };
     this.speechPose = { x: 128, headY: 199 };
     this.speech.setScene(this.speechScene);
