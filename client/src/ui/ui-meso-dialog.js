@@ -1,4 +1,5 @@
 import { t } from "../online/i18n.js";
+import { captionButton } from "./ui-caption-button.js";
 
 // 0081d996: numeric dialog default/min10, maxmin(balance,50000); original string5280.
 export const MESO_DROP_MIN = 10;
@@ -69,12 +70,19 @@ export function layoutMesoDialog(panel) {
   // authority limits accessible without painting invented text over its chrome.
   panel.mesoBalance = panel.text("", 20, panel.height - 54, 226);
   panel.mesoBalance.hidden = true;
-  panel.mesoConfirm = panel.button("BtOK2", 158, panel.height - 30, {
-    label: t.mesoDrop.title,
+  // 繁中字框鈕（DOM 文字取代 Basic.img/BtOK2、BtCancel2 燒字 caption）；台版原字 確定／取消。
+  panel.mesoConfirm = captionButton(panel, {
+    x: 158,
+    y: panel.height - 30,
+    label: t.button.ok,
+    ariaLabel: t.mesoDrop.title,
     action: () => submitMesoDrop(panel),
   });
-  panel.mesoCancel = panel.button("BtCancel2", 208, panel.height - 30, {
-    label: t.mesoDrop.cancel,
+  panel.mesoCancel = captionButton(panel, {
+    x: 208,
+    y: panel.height - 30,
+    label: t.button.cancel,
+    ariaLabel: t.mesoDrop.cancel,
     action: () => panel.owner.close(panel.name),
   });
   panel.listen(input, "input", () => refreshMesoDialog(panel));

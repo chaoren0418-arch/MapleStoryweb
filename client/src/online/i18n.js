@@ -73,6 +73,12 @@ export const t = {
     macroFallback: (n) => `技能巨集 ${n}`,
   },
 
+  // 通用字框鈕 caption（取代 WZ 燒字 BtOK2/BtCancel2… 的文字層；台版原字）(ui-caption-button.js)
+  button: {
+    ok: "確定",
+    cancel: "取消",
+  },
+
   // NPC 對話框按鈕 / 頭像 (ui-dialog-layout.js, ui-dialog-portrait.js)
   dialog: {
     back: "上一頁",

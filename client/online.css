@@ -681,3 +681,37 @@
   font: inherit;
   padding: 5px 8px;
 }
+
+/* 繁中字框鈕：以 DOM 文字取代 WZ 燒字 caption 鈕（確定／取消／confirm 類）。
+   配色取自 v83 UI.wz Basic.img/BtOK2（amber confirm 鈕）。見 ui-caption-button.js。 */
+.maple-ui-caption-btn {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 1px solid #000;
+  color: #ffeedd;
+  font:
+    bold 11px/1 "Tahoma",
+    sans-serif;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.maple-ui-caption-btn--amber {
+  background: linear-gradient(#ff9955, #ee8833 55%, #dd7711);
+}
+.maple-ui-caption-btn--amber:hover:not(:disabled) {
+  background: linear-gradient(#ffaa55, #ff7711 55%, #ffaa55);
+}
+.maple-ui-caption-btn--amber:active:not(:disabled) {
+  background: linear-gradient(#996633, #bb6622 55%, #995533);
+}
+.maple-ui-caption-btn:disabled {
+  background: linear-gradient(#ccccbb, #bbaaaa 55%, #aa9999);
+  color: #f2ece2;
+  cursor: default;
+}
