@@ -20,7 +20,9 @@ export function layoutMarket(panel, service) {
   panel.marketInventoryPage = 0;
   panel.marketTransferPage = 0;
   panel.marketSelected = null;
-  panel.image("Base/backgrnd", 0, 0).container.zIndex = -10;
+  panel.marketButtons = [];
+  panel.marketBase = panel.image("Base/backgrnd", 0, 0);
+  panel.marketBase.container.zIndex = -10;
   panel.image("Base/Preview/0", 17, 33);
   const portrait = panel.owner.hooks.tradePortrait(panel, { x: 126, y: 131 });
   portrait.useSurfaceClock();
@@ -46,6 +48,14 @@ export function layoutMarket(panel, service) {
   panel.localRefresh = () => refreshMarket(panel);
   refreshMarket(panel);
   void service.read();
+  // 燒字繁中覆蓋惰性載入：首次開拍賣場才 fetch+decode（~0.35 MiB）。載入完成後換 chrome／鈕貼圖，
+  // 並迫使重建 chrome 以套用台版分頁／分類列（覆蓋首開時 chrome 多半已以英文建好）。缺檔退回英文。
+  panel.owner.ensureMarketOverlay().then(() => {
+    if (panel.disposed || !panel.owner.tmsMarket) return;
+    applyMarketTms(panel);
+    panel.marketValue = null;
+    refreshMarket(panel);
+  });
 }
 
 function text(panel, value, [x, y, width], color = "#fff") {
@@ -59,6 +69,30 @@ function hit(panel, label, rect, action) {
   button.setAttribute("aria-label", label);
   button.style.cssText += `;width:${rect.width}px;height:${rect.height}px;border:0;padding:0;background:transparent;color:transparent;box-shadow:none;`;
   return button;
+}
+
+/** Create a baked ITC button and record it so the lazy繁中 overlay can swapButtonArt it later. */
+function marketButton(panel, path, [x, y], options) {
+  const control = panel.button(path, x, y, options);
+  panel.marketButtons.push([path, control]);
+  return control;
+}
+
+/**
+ * 覆蓋載入後把拍賣場 chrome 整張與操作鈕換成台版繁中：Base/backgrnd（swapImageArt，800x600 同幾何、
+ * 零位移）＋ 6 顆操作鈕（swapButtonArt，逐狀態幾何相符）。分頁/分類列（Tab/Sell-Tab）另於
+ * refreshMarket 每次重建 chrome 時套用。只換一次（marketTmsApplied 旗標）。缺台版圖時保留英文。
+ */
+function applyMarketTms(panel) {
+  const tms = panel.owner.tmsMarket;
+  if (!tms || panel.marketTmsApplied) return;
+  panel.marketTmsApplied = true;
+  const base = tms.images?.["Base/backgrnd"];
+  if (base && panel.marketBase) panel.swapImageArt(panel.marketBase, base);
+  for (const [path, control] of panel.marketButtons) {
+    const art = tms.buttons?.[path];
+    if (art) panel.swapButtonArt(control, art);
+  }
 }
 
 function composeControls(panel) {
@@ -77,7 +111,7 @@ function composeControls(panel) {
     );
   }
   composeSearch(panel);
-  panel.button("BtExit", 639, 543, {
+  marketButton(panel, "BtExit", [639, 543], {
     label: t.market.returnToGame,
     action: () => panel.owner.close("ITC"),
   });
@@ -96,19 +130,19 @@ function composeControls(panel) {
   panel.localButton(t.market.transfer, 409, 472, () =>
     selectTab(panel, "transfer"),
   );
-  panel.button("Sell/BtBuy", 637, 474, {
+  marketButton(panel, "Sell/BtBuy", [637, 474], {
     label: t.market.buySelected,
     action: () => actSelected(panel, "buy"),
   });
-  panel.button("Auction/BtBid", 676, 474, {
+  marketButton(panel, "Auction/BtBid", [676, 474], {
     label: t.market.bidSelected,
     action: () => actSelected(panel, "bid"),
   });
-  panel.button("Sell/BtShoppingBasket", 727, 474, {
+  marketButton(panel, "Sell/BtShoppingBasket", [727, 474], {
     label: t.market.changeCartItem,
     action: () => actSelected(panel, "cart"),
   });
-  panel.button("Sell/BtRegistration", 486, 548, {
+  marketButton(panel, "Sell/BtRegistration", [486, 548], {
     label: t.market.createWanted,
     action: () => openMarketForm(panel, null, true),
   });
@@ -127,7 +161,7 @@ function composeSearch(panel) {
   input.style.cssText =
     "position:absolute;left:487px;top:86px;width:240px;height:18px;font:12px Arial";
   panel.element.append(input);
-  panel.button("BtSearch", 734, 86, {
+  marketButton(panel, "BtSearch", [734, 86], {
     label: t.market.search,
     action: () => panel.market.read({ query: input.value, page: 0 }),
   });
@@ -229,6 +263,28 @@ function selectTab(panel, tab) {
   else void panel.market.read({ tab, page: 0 });
 }
 
+/**
+ * 重建拍賣場頁面 chrome（分頁列 Tab/<active>、分類＋欄位標頭 Sell/Tab/<category>、列背景
+ * Sell/backgrnd），並套用台版繁中貼圖（整張 swapImageArt、同幾何零位移；缺則退回英文）。
+ */
+function buildMarketChrome(panel, service) {
+  panel.marketChrome?.destroy();
+  const chrome = (panel.marketChrome = panel.layer("MTS page artwork"));
+  chrome.root.zIndex = -5;
+  panel.root.sortableChildren = true;
+  const index = panel.marketGuide
+    ? 5
+    : Math.max(1, TABS.findIndex(([tab]) => tab === service.query.tab) + 1);
+  const tabKey = `Tab/${["cart", "transfer"].includes(service.query.tab) ? 4 : index}`;
+  const tab = chrome.image(tabKey, 273, 33);
+  const sellTabKey = `Sell/Tab/${service.query.category}`;
+  const sellTab = chrome.image(sellTabKey, 273, 104);
+  chrome.image("Sell/backgrnd", 273, 151);
+  const images = panel.owner.tmsMarket?.images;
+  if (images?.[tabKey]) chrome.swapImageArt(tab, images[tabKey]);
+  if (images?.[sellTabKey]) chrome.swapImageArt(sellTab, images[sellTabKey]);
+}
+
 function refreshMarket(panel) {
   if (panel.disposed || !marketPresentationChanged(panel)) return;
   const service = panel.market;
@@ -243,20 +299,7 @@ function refreshMarket(panel) {
   panel.marketStatus.textContent = service.pending
     ? t.market.updating
     : service.error || t.market.selectPrompt;
-  panel.marketChrome?.destroy();
-  const chrome = (panel.marketChrome = panel.layer("MTS page artwork"));
-  chrome.root.zIndex = -5;
-  panel.root.sortableChildren = true;
-  const index = panel.marketGuide
-    ? 5
-    : Math.max(1, TABS.findIndex(([tab]) => tab === service.query.tab) + 1);
-  chrome.image(
-    `Tab/${["cart", "transfer"].includes(service.query.tab) ? 4 : index}`,
-    273,
-    33,
-  );
-  chrome.image(`Sell/Tab/${service.query.category}`, 273, 104);
-  chrome.image("Sell/backgrnd", 273, 151);
+  buildMarketChrome(panel, service);
   panel.marketBody.replaceChildren();
   if (panel.marketGuide) renderGuide(panel);
   else renderRows(panel);

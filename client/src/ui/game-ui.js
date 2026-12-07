@@ -3,6 +3,7 @@ import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { UISurface } from "./ui-surface.js";
 import { loadTmsOverlays } from "./ui-window-title-overlay.js";
 import { loadWorldMapOverlay } from "./ui-worldmap-overlay.js";
+import { loadMarketOverlay } from "./ui-market-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -214,6 +215,9 @@ export class GameUI {
     // 世界地圖燒字繁中覆蓋：惰性載入（首次開地圖才 fetch+decode ~6 MiB），不進啟動路徑。
     this.tmsWorldMap = null;
     this.tmsWorldMapPromise = null;
+    // 拍賣場 MTS 燒字繁中覆蓋：惰性載入（首次開拍賣場才 fetch+decode ~0.35 MiB），不進啟動路徑。
+    this.tmsMarket = null;
+    this.tmsMarketPromise = null;
     this.disposed = false;
     this.visible = true;
     this.drag = null;
@@ -388,6 +392,23 @@ export class GameUI {
       });
     }
     return this.tmsWorldMapPromise;
+  }
+
+  /**
+   * 惰性載入拍賣場 MTS 燒字繁中覆蓋：首次呼叫才 fetch+decode（~0.35 MiB，不進啟動路徑），之後
+   * 回快取。loadMarketOverlay 自身吞所有錯誤、恆回覆蓋或 null（缺檔退回英文 ITC 燒字）。回傳解析
+   * 後的 promise，供 ui-market.js 於拍賣場開啟與載入完成時置換 chrome/分頁/鈕貼圖。
+   */
+  ensureMarketOverlay() {
+    if (!this.tmsMarketPromise) {
+      this.tmsMarketPromise = loadMarketOverlay(this.controller.signal).then(
+        (overlay) => {
+          this.tmsMarket = overlay;
+          return overlay;
+        },
+      );
+    }
+    return this.tmsMarketPromise;
   }
 
   /** The HUD owns common controls and tooltip art borrowed by child surfaces. */
