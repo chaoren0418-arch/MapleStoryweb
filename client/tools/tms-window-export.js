@@ -90,6 +90,16 @@ const HUD_BUTTONS = ["BtShop", "BtNPT", "BtMenu", "BtShort"];
 const HUD_STATES = ["normal", "mouseOver", "pressed", "disabled"];
 const STATUS_IMAGE = "StatusBar.img";
 
+// GameMenu（目錄）彈出選單的四個文字鈕，燒 CHANGE CHANNEL/GAME OPTION/SYSTEM OPTION/
+// QUIT GAME。台版 v113 繁中圖（變更頻道/遊戲選項/系統選項/結束遊戲）與 v83 皆 81x25、
+// 幾何完全相符 → runtime 以 swapButtonArt 逐狀態換 GPU 貼圖。來源 UIWindow.img。
+const MENU_BUTTONS = [
+  "GameMenu/BtChannel",
+  "GameMenu/BtGameOpt",
+  "GameMenu/BtSysOpt",
+  "GameMenu/BtQuit",
+];
+
 // 台版 String.wz 的 UI 按鈕提示（help/tooltip）：ToolTipHelp.img/Game/Button/<name>/{Title,Desc}。
 // 這是「文字資料」而非 UI.wz 顯示圖，但同在台版 v113 來源目錄、同 IV，故一併在此匯出到
 // tms-windows.json 的 help 段；runtime 以此覆蓋 catalog 的 index.help（game-ui prepare）使按鈕
@@ -215,6 +225,25 @@ function exportTabs(roots, tabs, report) {
   }
 }
 
+// GameMenu 文字鈕（UIWindow.img）：各狀態原尺寸匯出；runtime 幾何相符才換 GPU 貼圖
+// （與 hud 同結構，供 ui-surface.js swapButtonArt）。
+function exportMenu(roots, menu, report) {
+  for (const path of MENU_BUTTONS) {
+    const states = Object.create(null);
+    for (const state of HUD_STATES) {
+      const node = findCanvas(roots, `${path}/${state}/0`);
+      if (node) states[state] = encodeCanvas(node);
+    }
+    const names = Object.keys(states);
+    if (!names.length) {
+      report.menuMissing.push(path);
+      continue;
+    }
+    menu[path] = states;
+    report.menu.push(`${path} (${names.join("/")})`);
+  }
+}
+
 // HUD 文字按鈕（StatusBar.img）：各狀態原尺寸匯出；runtime 幾何相符才換 GPU 貼圖。
 function exportHud(statusRoot, hud, report) {
   if (!statusRoot) {
@@ -273,6 +302,8 @@ function emptyReport() {
     tabsMissing: [],
     hud: [],
     hudMissing: [],
+    menu: [],
+    menuMissing: [],
     help: [],
     helpMissing: [],
     images: [],
@@ -293,6 +324,7 @@ export function exportTmsWindows({
   const windows = Object.create(null);
   const tabs = Object.create(null);
   const hud = Object.create(null);
+  const menu = Object.create(null);
   const help = Object.create(null);
   const images = Object.create(null);
   const report = emptyReport();
@@ -305,6 +337,7 @@ export function exportTmsWindows({
     exportTabs(roots, tabs, report);
     exportImages(roots, images, report);
     exportWindows(roots, windows, stripHeight, report);
+    exportMenu(roots, menu, report);
     exportHud(openImage(uiWz, version, iv, STATUS_IMAGE), hud, report);
     exportHelp(
       existsSync(stringWz)
@@ -317,7 +350,7 @@ export function exportTmsWindows({
 
   for (const list of Object.values(report)) list.sort();
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     source: `${source} (TMS v${version})`,
     iv,
     version,
@@ -325,6 +358,7 @@ export function exportTmsWindows({
     windows,
     tabs,
     hud,
+    menu,
     help,
     images,
     report,
@@ -391,6 +425,7 @@ function printReport(result, outPath) {
   printSection("windows", r.exported, r.missing);
   printSection("tab labels", r.tabs, r.tabsMissing);
   printSection("HUD buttons", r.hud, r.hudMissing);
+  printSection("menu buttons", r.menu, r.menuMissing);
   printSection("help (ToolTipHelp Game/Button)", r.help, r.helpMissing);
   printSection("images", r.images, r.imagesMissing);
 }

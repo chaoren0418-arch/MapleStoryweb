@@ -82,6 +82,30 @@ async function decodeTmsHud(hud) {
 }
 
 /**
+ * 解碼 GameMenu（目錄）彈出選單文字鈕（BtChannel/BtGameOpt/BtSysOpt/BtQuit）各狀態的台版繁中圖，
+ * 供 GPU 貼圖替換（swapButtonArt，幾何相符才換）。結構同 hud：`{路徑: {狀態: {image,w,h}}}`。
+ */
+async function decodeTmsMenu(menu) {
+  const out = Object.create(null);
+  for (const [path, states] of Object.entries(menu)) {
+    const decoded = Object.create(null);
+    for (const [state, entry] of Object.entries(states)) {
+      try {
+        decoded[state] = {
+          image: await decodeImage(entry.png),
+          w: entry.w,
+          h: entry.h,
+        };
+      } catch {
+        // 單張狀態解碼失敗：該狀態保留英文，其餘照常。
+      }
+    }
+    if (Object.keys(decoded).length) out[path] = decoded;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
  * 解碼一般 GPU 精靈標籤（WorldMap/MiniMap 標題）的台版繁中圖，供 UISurface.swapImageArt 置中換
  * 貼圖。回傳 `{ runtime鍵: {image,w,h} }`；單張失敗略過該精靈，整段缺則回 null（該標籤退回英文）。
  */
@@ -111,6 +135,7 @@ export async function loadTmsOverlays(signal) {
     windows: null,
     tabs: null,
     hud: null,
+    menu: null,
     help: null,
     images: null,
   };
@@ -121,10 +146,11 @@ export async function loadTmsOverlays(signal) {
     if (!data || !data.windows) return empty;
     const tabs = data.tabs ? await decodeTmsTabs(data.tabs) : null;
     const hud = data.hud ? await decodeTmsHud(data.hud) : null;
+    const menu = data.menu ? await decodeTmsMenu(data.menu) : null;
     const images = data.images ? await decodeTmsImages(data.images) : null;
     // help 是純文字資料（ToolTipHelp Game/Button → {title,description}），無需解碼。
     const help = data.help && Object.keys(data.help).length ? data.help : null;
-    return { windows: data.windows, tabs, hud, help, images };
+    return { windows: data.windows, tabs, hud, menu, help, images };
   } catch {
     return empty; // 缺檔 / 網路 / 解析失敗：退回英文
   }

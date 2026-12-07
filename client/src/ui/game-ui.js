@@ -318,6 +318,7 @@ export class GameUI {
       this.tmsWindows = overlays.windows;
       this.tmsTabs = overlays.tabs;
       this.tmsHud = overlays.hud;
+      this.tmsMenu = overlays.menu;
       this.tmsHelp = overlays.help;
       this.tmsImages = overlays.images;
     }

@@ -113,12 +113,17 @@ function layoutMenu(panel) {
   const entries = MENUS[panel.name];
   for (let i = 0; i < entries.length; i++) {
     const [button, target] = entries[i];
-    const control = panel.button(`${panel.name}/${button}`, 6, 24 + i * 26, {
+    const path = `${panel.name}/${button}`;
+    const control = panel.button(path, 6, 24 + i * 26, {
       label: t.caption.menu[target] ?? target,
       action: () => {
         if (panel.owner.close(panel.name)) panel.owner.activate(target);
       },
     });
+    // 選單鈕燒字繁中：台版繁中鈕圖各狀態幾何相符 → swapButtonArt 換 GPU 貼圖；
+    // 缺台版圖（如 ShortCut 此 build 未開）時不換、保留英文。
+    const art = panel.owner.tmsMenu?.[path];
+    if (art) panel.swapButtonArt(control, art);
     captionMenuButton(control, target);
   }
 }
