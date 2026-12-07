@@ -1,4 +1,5 @@
 import { MARKET_LIMITS } from "../../../shared/market-protocol.js";
+import { t } from "../online/i18n.js";
 
 function field(form, label, value, [min, max]) {
   const row = document.createElement("label");
@@ -27,29 +28,30 @@ export function openMarketForm(panel, item = null, wanted = false) {
   region.setAttribute("role", "dialog");
   region.setAttribute(
     "aria-label",
-    wanted ? "Create wanted order" : "List an item",
+    wanted ? t.market.form.createWanted : t.market.form.listItem,
   );
   panel.marketForm = region;
   const form = document.createElement("form");
   const title = document.createElement("h3");
   title.textContent = wanted
-    ? "Wanted order"
+    ? t.market.form.wantedOrder
     : panel.owner.index.items[item.id].name;
   form.append(title);
   const values = formFields(form, item, wanted, panel);
   const note = document.createElement("p");
-  note.textContent =
-    "Price is for the entire lot. The seller receives 95% of the price, rounded down. Wanted orders reserve NX immediately.";
+  note.textContent = t.market.form.note;
   form.append(note);
   const error = document.createElement("p");
   error.setAttribute("role", "status");
   form.append(error);
   const submit = document.createElement("button");
   submit.type = "submit";
-  submit.textContent = wanted ? "Place wanted order" : "Register listing";
+  submit.textContent = wanted
+    ? t.market.form.placeWanted
+    : t.market.form.register;
   const cancel = document.createElement("button");
   cancel.type = "button";
-  cancel.textContent = "Cancel";
+  cancel.textContent = t.market.form.cancel;
   cancel.style.marginLeft = "12px";
   cancel.addEventListener("click", () => closeMarketForm(panel));
   form.append(submit, cancel);
@@ -67,16 +69,22 @@ export function openMarketForm(panel, item = null, wanted = false) {
 function formFields(form, item, wanted, panel) {
   const values = {};
   if (wanted) values.item = wantedItem(form, panel.owner.index.items);
-  values.quantity = field(form, "Quantity", 1, [1, item?.count ?? 32767]);
-  values.price = field(form, "Lot price (NX)", 100, [1, MARKET_LIMITS.price]);
+  values.quantity = field(form, t.market.form.quantity, 1, [
+    1,
+    item?.count ?? 32767,
+  ]);
+  values.price = field(form, t.market.form.lotPrice, 100, [
+    1,
+    MARKET_LIMITS.price,
+  ]);
   if (wanted) return values;
   const label = document.createElement("label");
-  label.textContent = "Listing type ";
+  label.textContent = `${t.market.form.listingType} `;
   values.mode = document.createElement("select");
-  values.mode.setAttribute("aria-label", "Listing type");
+  values.mode.setAttribute("aria-label", t.market.form.listingType);
   for (const [value, text] of [
-    ["sale", "Fixed price"],
-    ["auction", "Auction"],
+    ["sale", t.market.form.fixedPrice],
+    ["auction", t.market.form.auction],
   ]) {
     const option = document.createElement("option");
     option.value = value;
@@ -85,8 +93,8 @@ function formFields(form, item, wanted, panel) {
   }
   label.append(values.mode);
   form.append(label);
-  values.hours = field(form, "Duration (hours)", 168, [24, 168]);
-  values.buyNow = field(form, "Auction buy now (0 = none)", 0, [
+  values.hours = field(form, t.market.form.duration, 168, [24, 168]);
+  values.buyNow = field(form, t.market.form.buyNowField, 0, [
     0,
     MARKET_LIMITS.price,
   ]);
@@ -97,11 +105,11 @@ function wantedItem(form, items) {
   const search = document.createElement("input");
   search.type = "search";
   search.maxLength = 64;
-  search.placeholder = "Find an item by name";
-  search.setAttribute("aria-label", "Find wanted item");
+  search.placeholder = t.market.form.findItem;
+  search.setAttribute("aria-label", t.market.form.findWanted);
   const select = document.createElement("select");
   select.required = true;
-  select.setAttribute("aria-label", "Wanted item");
+  select.setAttribute("aria-label", t.market.form.wantedItem);
   select.style.cssText = "display:block;width:100%;margin:8px 0";
   const templates = Object.values(items);
   if (templates.length > 20000) {

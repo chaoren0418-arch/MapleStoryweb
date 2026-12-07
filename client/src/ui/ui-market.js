@@ -1,13 +1,14 @@
 import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { openMarketForm, closeMarketForm } from "./ui-market-form.js";
 import { itemTooltip } from "./ui-tooltip.js";
+import { t } from "../online/i18n.js";
 
 const TABS = [
-  ["sale", "For sale"],
-  ["wanted", "Wanted"],
-  ["auction", "Auction"],
-  ["mine", "My page"],
-  ["guide", "Guide"],
+  ["sale", t.market.tabs.sale],
+  ["wanted", t.market.tabs.wanted],
+  ["auction", t.market.tabs.auction],
+  ["mine", t.market.tabs.mine],
+  ["guide", t.market.tabs.guide],
 ];
 
 /** Original ITC800×600 chrome and 20px listing rows; browser forms are documented adaptations. */
@@ -77,7 +78,7 @@ function composeControls(panel) {
   }
   composeSearch(panel);
   panel.button("BtExit", 639, 543, {
-    label: "Return to game",
+    label: t.market.returnToGame,
     action: () => panel.owner.close("ITC"),
   });
   panel.localButton("‹", 282, 471, () =>
@@ -88,44 +89,46 @@ function composeControls(panel) {
       void panel.market.read({ page: panel.market.query.page + 1 });
     }
   });
-  const cart = panel.localButton("Cart", 360, 472, () =>
+  const cart = panel.localButton(t.market.cart, 360, 472, () =>
     selectTab(panel, "cart"),
   );
-  cart.setAttribute("aria-label", "Shopping cart");
-  panel.localButton("Transfer", 409, 472, () => selectTab(panel, "transfer"));
+  cart.setAttribute("aria-label", t.market.shoppingCart);
+  panel.localButton(t.market.transfer, 409, 472, () =>
+    selectTab(panel, "transfer"),
+  );
   panel.button("Sell/BtBuy", 637, 474, {
-    label: "Buy selected listing",
+    label: t.market.buySelected,
     action: () => actSelected(panel, "buy"),
   });
   panel.button("Auction/BtBid", 676, 474, {
-    label: "Bid on selected listing",
+    label: t.market.bidSelected,
     action: () => actSelected(panel, "bid"),
   });
   panel.button("Sell/BtShoppingBasket", 727, 474, {
-    label: "Change selected cart item",
+    label: t.market.changeCartItem,
     action: () => actSelected(panel, "cart"),
   });
   panel.button("Sell/BtRegistration", 486, 548, {
-    label: "Create wanted order",
+    label: t.market.createWanted,
     action: () => openMarketForm(panel, null, true),
   });
-  panel.localButton("Refresh", 571, 548, () => panel.market.read());
+  panel.localButton(t.market.refresh, 571, 548, () => panel.market.read());
   composeInventoryControls(panel);
 }
 
 function composeSearch(panel) {
-  const details = panel.localButton("Item details", 390, 86, () => {
+  const details = panel.localButton(t.market.itemDetails, 390, 86, () => {
     void marketItemDetails(panel).catch((error) => panel.owner.report(error));
   });
-  details.setAttribute("aria-label", "Selected item details");
+  details.setAttribute("aria-label", t.market.selectedItemDetails);
   const input = document.createElement("input");
-  input.setAttribute("aria-label", "Search MTS items");
+  input.setAttribute("aria-label", t.market.searchItems);
   input.maxLength = 64;
   input.style.cssText =
     "position:absolute;left:487px;top:86px;width:240px;height:18px;font:12px Arial";
   panel.element.append(input);
   panel.button("BtSearch", 734, 86, {
-    label: "Search MTS",
+    label: t.market.search,
     action: () => panel.market.read({ query: input.value, page: 0 }),
   });
 }
@@ -146,7 +149,7 @@ async function marketItemDetails(panel) {
   });
   const lines = [content.title, ...content.lines.map((line) => line.text)];
   appendInstanceDetails(lines, instance);
-  if (listing.buyNow) lines.push(`Buy now: ${listing.buyNow} NX`);
+  if (listing.buyNow) lines.push(t.market.buyNow(listing.buyNow));
   await panel.owner.prompt({
     kind: "notice",
     text: lines.join("\n").replaceAll("\\n", "\n"),
@@ -155,47 +158,41 @@ async function marketItemDetails(panel) {
 }
 
 function appendInstanceDetails(lines, instance) {
-  if (instance?.owner) lines.push(`Owner inscription: ${instance.owner}`);
+  if (instance?.owner) lines.push(t.market.ownerInscription(instance.owner));
   if (
     instance &&
     instance.flags & (Math.floor(instance.id / 1000000) === 1 ? 16 : 2)
   ) {
-    lines.push("This item becomes untradeable after purchase.");
+    lines.push(t.market.untradeableAfter);
   }
   if (instance?.expiresAt) {
     lines.push(
-      `Item expires: ${new Date(instance.expiresAt).toLocaleString()}`,
+      t.market.itemExpires(new Date(instance.expiresAt).toLocaleString()),
     );
   }
 }
 
 function composeCategories(panel) {
-  for (const [category, label] of [
-    "All",
-    "Equip",
-    "Use",
-    "Setup",
-    "Etc",
-  ].entries()) {
+  for (const [category, label] of t.market.categories.entries()) {
     hit(
       panel,
-      `MTS category: ${label}`,
+      t.market.categoryAria(label),
       { x: 276 + category * 64, y: 107, width: 64, height: 18 },
       () => {
         if (!panel.marketForm) void panel.market.read({ category, page: 0 });
       },
     );
   }
-  panel.marketClearCart = panel.localButton("Clear cart", 279, 86, () => {
+  panel.marketClearCart = panel.localButton(t.market.clearCart, 279, 86, () => {
     if (!panel.marketForm) void runMarket(panel, { kind: "mts.cart.clear" });
   });
-  panel.marketClearCart.setAttribute("aria-label", "Clear shopping cart");
+  panel.marketClearCart.setAttribute("aria-label", t.market.clearCart);
 }
 
 function composeInventoryControls(panel) {
   for (let type = 1; type <= 4; type++) {
     const button = panel.localButton(
-      ["Equip", "Use", "Setup", "Etc"][type - 1],
+      t.market.inventoryTabs[type - 1],
       19 + (type - 1) * 55,
       450,
       () => {
@@ -244,9 +241,8 @@ function refreshMarket(panel) {
   );
   panel.marketClearCart.hidden = service.query.tab !== "cart";
   panel.marketStatus.textContent = service.pending
-    ? "Updating trading system…"
-    : service.error ||
-      "Select a listing to trade. Select an inventory item to register it.";
+    ? t.market.updating
+    : service.error || t.market.selectPrompt;
   panel.marketChrome?.destroy();
   const chrome = (panel.marketChrome = panel.layer("MTS page artwork"));
   chrome.root.zIndex = -5;
@@ -311,8 +307,7 @@ function renderGuide(panel) {
   const prose = document.createElement("p");
   prose.style.cssText =
     "color:white;font:12px/20px Arial;padding:10px;white-space:pre-line";
-  prose.textContent =
-    "Maple Trading System\n\nSelect an item in your inventory to list a fixed-price sale or auction. Prices apply to the whole lot. Listings last 24–168 hours.\n\nWanted orders reserve NX for seven days. Auctions reserve the leading bid and return the previous bid automatically. Bids increase by at least 5%; the seller pays a 5% fee, rounded up.\n\nPurchased and returned items appear in Transfer Inventory. Select an item there to move it to your bag. Cancel a listing from My Page before it has a bid.\n\nMTS uses your existing prepaid NX. Payments are not enabled.";
+  prose.textContent = t.market.guide;
   panel.marketBody.append(prose);
 }
 
@@ -328,7 +323,7 @@ function renderRows(panel) {
         {
           itemId: item.id,
           quantity: item.count,
-          ownerName: "Transfer inventory",
+          ownerName: t.market.transferInventory,
           price: 0,
         },
         () => runMarket(panel, { kind: "mts.claim", uid: item.uid }),
@@ -339,7 +334,9 @@ function renderRows(panel) {
   for (const listing of service.value.listings) {
     listingRow(panel, listing, () => {
       panel.marketSelected = listing;
-      panel.marketStatus.textContent = `${panel.owner.index.items[listing.itemId].name}: select Buy, Bid or Cart below.`;
+      panel.marketStatus.textContent = t.market.selectActions(
+        panel.owner.index.items[listing.itemId].name,
+      );
     });
   }
 }
@@ -353,7 +350,7 @@ function listingRow(panel, listing, action) {
     panel.owner.index.items[listing.itemId]?.name ?? String(listing.itemId);
   button.setAttribute(
     "aria-label",
-    `${name} × ${listing.quantity} from ${listing.ownerName}`,
+    t.market.listingFrom(name, listing.quantity, listing.ownerName),
   );
   button.dataset.mtsListing = listing.id ?? "";
   for (const value of [
@@ -361,8 +358,10 @@ function listingRow(panel, listing, action) {
     listing.ownerName,
     String(listing.bid || listing.price),
     listing.expiresAt
-      ? `${Math.max(0, Math.ceil((listing.expiresAt - Date.now()) / 3600000))}h`
-      : "Claim",
+      ? t.market.hours(
+          Math.max(0, Math.ceil((listing.expiresAt - Date.now()) / 3600000)),
+        )
+      : t.market.claim,
   ]) {
     const label = document.createElement("span");
     label.textContent = value;
@@ -380,12 +379,7 @@ function listingRow(panel, listing, action) {
 async function chooseListing(panel, listing) {
   if (panel.market.pending) return;
   if (listing.mine) {
-    if (
-      await confirm(
-        panel,
-        "Cancel this listing? Unsold items return to Transfer Inventory.",
-      )
-    ) {
+    if (await confirm(panel, t.market.cancelListing)) {
       await runMarket(panel, { kind: "mts.cancel", listingId: listing.id });
     }
   } else if (listing.kind === "wanted") {
@@ -395,14 +389,14 @@ async function chooseListing(panel, listing) {
     if (!item) {
       return panel.owner.prompt({
         kind: "notice",
-        text: "You do not have the requested quantity in one stack.",
+        text: t.market.notEnoughQuantity,
         owner: panel,
       });
     }
     if (
       await confirm(
         panel,
-        `Sell ${listing.quantity} items for ${listing.price} NX before the seller fee?`,
+        t.market.sellConfirm(listing.quantity, listing.price),
       )
     ) {
       await runMarket(panel, {
@@ -435,11 +429,11 @@ async function purchaseListing(panel, listing) {
   if (!price) {
     return panel.owner.prompt({
       kind: "notice",
-      text: "This auction has no buy-now price. Place a bid instead.",
+      text: t.market.noBuyNow,
       owner: panel,
     });
   }
-  if (await confirm(panel, `Buy this entire lot for ${price} NX?`)) {
+  if (await confirm(panel, t.market.buyLot(price))) {
     return runMarket(panel, { kind: "mts.buy", listingId: listing.id, price });
   }
 }
@@ -451,7 +445,7 @@ async function placeBid(panel, listing) {
     : listing.price;
   const price = await panel.owner.prompt({
     kind: "number",
-    text: "Your bid in NX",
+    text: t.market.bidPrompt,
     value: minimum,
     min: minimum,
     max: 100000000,
