@@ -57,7 +57,7 @@ The authored-dialogue overlay replaces one original NPC's conversation:
 - The server ranks the overlay **above** the compiled numeric script in
   [`resolveNpcRoute`](../server/src/interaction-npc-content.js) (precedence
   `duey → gachapon → maple-tv-name → authored-dialogue → numeric-script →
-  standard-shop-fallback`). The untrusted overlay is re-validated whole by
+standard-shop-fallback`). The untrusted overlay is re-validated whole by
   [`admitAuthoredDialogue`](../server/src/interaction-npc-authored.js) before it
   is served.
 
@@ -67,12 +67,12 @@ release snapshot stored in PostgreSQL (see
 
 ### Schema (extended for genuine dialogue)
 
-| Bound           | Value | Note                                  |
-| --------------- | ----- | ------------------------------------- |
-| nodes           | ≤ 64  | dense, ordered ids `0..n-1`           |
-| options/node    | ≤ 24  | a `sendSimple` menu can be large      |
-| text/node       | ≤ 512 | characters                            |
-| label/option    | ≤ 64  | characters                            |
+| Bound        | Value | Note                             |
+| ------------ | ----- | -------------------------------- |
+| nodes        | ≤ 64  | dense, ordered ids `0..n-1`      |
+| options/node | ≤ 24  | a `sendSimple` menu can be large |
+| text/node    | ≤ 512 | characters                       |
+| label/option | ≤ 64  | characters                       |
 
 **Markup.** Node text and option labels may carry only the renderer's
 dependency-free colour/weight codes: `#b` `#g` `#r` `#d` `#k` `#e` `#n`. Every
@@ -159,8 +159,8 @@ method would surface rather than pass silently).
    The tool saves, publishes and activates the overlays as the shared-world
    release. Run it while the world is idle (no character online). The
    schema-extended server must be deployed — an older build rejects
-   >16-node or markup overlays as `CONTENT_MISMATCH`. Use `--deactivate` to
-   clear the overlay release.
+   > 16-node or markup overlays as `CONTENT_MISMATCH`. Use `--deactivate` to
+   > clear the overlay release.
 6. **Restart** `server:dev` (it loads the active release at startup) and
    `client:dev`, then open the NPC in game.
 
@@ -179,19 +179,19 @@ Taiwan v113 `String.wz` display names (the names the data-text 繁中化 work
 brings on-screen — classic town/NPC content IDs are shared, so the v113 labels
 are authoritative). The locked set used across every overlay:
 
-| Concept        | Classic id | 繁中 (active)  | Older romanized (avoid) |
-| -------------- | ---------- | -------------- | ----------------------- |
-| Southperry     | map 60000  | 楓之港          | 南港                     |
-| Lith Harbor    | 104000000  | 維多利亞港       | —                        |
-| Henesys        | 100000000  | 弓箭手村         | 奇幻村                   |
-| Ellinia        | 101000000  | 魔法森林         | —                        |
-| Perion         | 102000000  | 勇士之村         | 佩里恩                   |
-| Kerning City   | 103000000  | 墮落城市         | —                        |
-| Athena Pierce  | npc 10200  | 赫麗娜           | 雅典娜‧派兒              |
-| Grendel        | npc 10201  | 漢斯             | 格蘭帝斯                 |
-| Dances w/Balrog| npc 10202  | 武術教練         | 向達奇                   |
-| Dark Lord      | npc 10203  | 達克魯           | 黑暗之王                 |
-| Black Magician | —          | 黑魔法師         | —                        |
+| Concept         | Classic id | 繁中 (active) | Older romanized (avoid) |
+| --------------- | ---------- | ------------- | ----------------------- |
+| Southperry      | map 60000  | 楓之港        | 南港                    |
+| Lith Harbor     | 104000000  | 維多利亞港    | —                       |
+| Henesys         | 100000000  | 弓箭手村      | 奇幻村                  |
+| Ellinia         | 101000000  | 魔法森林      | —                       |
+| Perion          | 102000000  | 勇士之村      | 佩里恩                  |
+| Kerning City    | 103000000  | 墮落城市      | —                       |
+| Athena Pierce   | npc 10200  | 赫麗娜        | 雅典娜‧派兒             |
+| Grendel         | npc 10201  | 漢斯          | 格蘭帝斯                |
+| Dances w/Balrog | npc 10202  | 武術教練      | 向達奇                  |
+| Dark Lord       | npc 10203  | 達克魯        | 黑暗之王                |
+| Black Magician  | —          | 黑魔法師      | —                       |
 
 **Pilot alignment.** The pilot (2003) originally used the older romanized set
 (佩里恩 / 奇幻村 / 南港 / 雅典娜‧派兒 / 格蘭帝斯 / 黑暗之王). This batch rewrote
@@ -213,66 +213,66 @@ below was screened by reading its upstream script for non-dialogue effects.
 
 ### Localized this batch
 
-| NPC id  | 繁中 name       | Location          | Notes                                   |
-| ------- | --------------- | ----------------- | --------------------------------------- |
-| 2003    | 羅賓            | Maple Road        | pilot; proper nouns realigned           |
-| 12101   | 瑞恩            | Maple Road:Amherst| 3-page talk about the island            |
-| 9000000 | 珀爾            | Maple Road:楓之港 | event menu + 6-game submenu (13 nodes)  |
-| 1012116 | 弓箭手村草叢    | 弓箭手村          | hidden-street hint (1 node)             |
-| 9010002 | 羅亞            | 弓箭手村          | self-intro; inlined name (dropped `#p`) |
-| 9010021 | 狼魂‧萊克       | 弓箭手村          | event line                              |
-| 2041017 | 飯輪‧鐵男       | 弓箭手村          | patissier; inlined item (dropped `#t`)  |
-| 9000040 | 達利額          | 弓箭手村          | disabled-feature line                   |
-| 9000041 | 繳納箱          | 弓箭手村          | disabled-feature line                   |
+| NPC id  | 繁中 name    | Location           | Notes                                   |
+| ------- | ------------ | ------------------ | --------------------------------------- |
+| 2003    | 羅賓         | Maple Road         | pilot; proper nouns realigned           |
+| 12101   | 瑞恩         | Maple Road:Amherst | 3-page talk about the island            |
+| 9000000 | 珀爾         | Maple Road:楓之港  | event menu + 6-game submenu (13 nodes)  |
+| 1012116 | 弓箭手村草叢 | 弓箭手村           | hidden-street hint (1 node)             |
+| 9010002 | 羅亞         | 弓箭手村           | self-intro; inlined name (dropped `#p`) |
+| 9010021 | 狼魂‧萊克    | 弓箭手村           | event line                              |
+| 2041017 | 飯輪‧鐵男    | 弓箭手村           | patissier; inlined item (dropped `#t`)  |
+| 9000040 | 達利額       | 弓箭手村           | disabled-feature line                   |
+| 9000041 | 繳納箱       | 弓箭手村           | disabled-feature line                   |
 
 ### Ineligible (keep numeric script) — effect the overlay cannot carry
 
-| NPC id  | 繁中 name          | Effect                        |
-| ------- | ------------------ | ----------------------------- |
-| 2007    | 楓之谷管理者       | warp (維多利亞港)             |
-| 2100    | 莎麗               | warp                          |
-| 2101    | 希娜               | warp                          |
-| 10200   | 赫麗娜             | warp (job instructor)         |
-| 10201   | 漢斯               | warp (job instructor)         |
-| 10202   | 武術教練           | warp (job instructor)         |
-| 10203   | 達克魯             | warp (job instructor)         |
-| 10204   | 卡伊琳             | warp (job instructor)         |
-| 11000   | 賽德               | shop                          |
-| 22000   | 桑克斯             | warp + item/meso grant        |
-| 9101001 | 彼特               | warp + gainExp                |
-| 1012000 | 弓手村計程車       | warp (transport)              |
-| 1012002 | 比休斯             | item maker (gainItem/meso)    |
-| 1012005 | 科洛伊             | gainItem (pet master)         |
-| 1012006 | 寵物訓練師巴特斯   | gainItem (pet)                |
-| 1012007 | 寵物訓練師巴羅德   | gainItem / gainTameness       |
-| 1012008 | 凱茜               | gainItem (minigame)           |
-| 1012009 | 倉庫李老闆         | storage                       |
-| 1012100 | 赫麗娜             | job change + startQuest       |
-| 1012103 | 美髮師娜塔麗       | setHair                       |
-| 1012104 | 伯麗特             | setHair                       |
-| 1012105 | 沃美妮             | setSkin                       |
-| 1012112 | 達爾利             | warp + gainItem (party quest) |
-| 1012115 | 弓箭手村草叢       | forceCompleteQuest            |
-| 1012117 | 大頭沃爾德         | setHair                       |
-| 1012119 | 王年海             | warp (training entrance)      |
-| 1022101 | 露妮               | warp                          |
-| 1032114 | 王年海             | warp (Ellinia entrance)       |
-| 1052004 | 黛瑪院長           | setFace                       |
-| 1052005 | 差不多醫生         | setFace                       |
-| 1061009 | 次元之門           | starts party-quest instance   |
-| 9000017 | 可可               | shop (sendDefault)            |
-| 9000020 | 史匹奈爾           | warp + gainMeso (world tour)  |
-| 9000021 | 加加               | warp                          |
-| 9000036 | 幹員 E             | shop (sendDefault)            |
-| 9010022 | 次元之鏡           | warp (dimensional mirror)     |
-| 9102100 | —                  | gainItem (quest)              |
-| 9102101 | —                  | gainItem (quest)              |
-| 9200100 | Dr. Lenu           | setFace (lens)                |
-| 9201001 | Nana               | quest start/complete + grants |
-| 9201022 | 湯瑪斯             | warp (wedding)                |
-| 9201132 | —                  | warp                          |
-| 9209000 | 亞都蘭             | dynamic skill-book listing    |
-| 9209001 | 美美               | warp (Free Market entrance)   |
+| NPC id  | 繁中 name        | Effect                        |
+| ------- | ---------------- | ----------------------------- |
+| 2007    | 楓之谷管理者     | warp (維多利亞港)             |
+| 2100    | 莎麗             | warp                          |
+| 2101    | 希娜             | warp                          |
+| 10200   | 赫麗娜           | warp (job instructor)         |
+| 10201   | 漢斯             | warp (job instructor)         |
+| 10202   | 武術教練         | warp (job instructor)         |
+| 10203   | 達克魯           | warp (job instructor)         |
+| 10204   | 卡伊琳           | warp (job instructor)         |
+| 11000   | 賽德             | shop                          |
+| 22000   | 桑克斯           | warp + item/meso grant        |
+| 9101001 | 彼特             | warp + gainExp                |
+| 1012000 | 弓手村計程車     | warp (transport)              |
+| 1012002 | 比休斯           | item maker (gainItem/meso)    |
+| 1012005 | 科洛伊           | gainItem (pet master)         |
+| 1012006 | 寵物訓練師巴特斯 | gainItem (pet)                |
+| 1012007 | 寵物訓練師巴羅德 | gainItem / gainTameness       |
+| 1012008 | 凱茜             | gainItem (minigame)           |
+| 1012009 | 倉庫李老闆       | storage                       |
+| 1012100 | 赫麗娜           | job change + startQuest       |
+| 1012103 | 美髮師娜塔麗     | setHair                       |
+| 1012104 | 伯麗特           | setHair                       |
+| 1012105 | 沃美妮           | setSkin                       |
+| 1012112 | 達爾利           | warp + gainItem (party quest) |
+| 1012115 | 弓箭手村草叢     | forceCompleteQuest            |
+| 1012117 | 大頭沃爾德       | setHair                       |
+| 1012119 | 王年海           | warp (training entrance)      |
+| 1022101 | 露妮             | warp                          |
+| 1032114 | 王年海           | warp (Ellinia entrance)       |
+| 1052004 | 黛瑪院長         | setFace                       |
+| 1052005 | 差不多醫生       | setFace                       |
+| 1061009 | 次元之門         | starts party-quest instance   |
+| 9000017 | 可可             | shop (sendDefault)            |
+| 9000020 | 史匹奈爾         | warp + gainMeso (world tour)  |
+| 9000021 | 加加             | warp                          |
+| 9000036 | 幹員 E           | shop (sendDefault)            |
+| 9010022 | 次元之鏡         | warp (dimensional mirror)     |
+| 9102100 | —                | gainItem (quest)              |
+| 9102101 | —                | gainItem (quest)              |
+| 9200100 | Dr. Lenu         | setFace (lens)                |
+| 9201001 | Nana             | quest start/complete + grants |
+| 9201022 | 湯瑪斯           | warp (wedding)                |
+| 9201132 | —                | warp                          |
+| 9209000 | 亞都蘭           | dynamic skill-book listing    |
+| 9209001 | 美美             | warp (Free Market entrance)   |
 
 Henesys-proper resident NPCs are almost all service NPCs (job / shop / storage /
 hair / skin / cab / party-quest), so this seam localizes little there; the
@@ -306,10 +306,10 @@ content/server dialogue tests (max node text 391/512, max label 15/64).
 
 ### Deferred `eligible-clean` (2) — dependency-heavy reward boards
 
-| NPC id  | 繁中 name  | Why deferred                                                  |
-| ------- | ---------- | ------------------------------------------------------------- |
-| 1052015 | 比利       | Cafe-PQ reward board: lists ~180 item ids per tier via `#t`   |
-| 9000038 | 幹員 昂    | Ariant-PQ reward board: same pattern                          |
+| NPC id  | 繁中 name | Why deferred                                                |
+| ------- | --------- | ----------------------------------------------------------- |
+| 1052015 | 比利      | Cafe-PQ reward board: lists ~180 item ids per tier via `#t` |
+| 9000038 | 幹員 昂   | Ariant-PQ reward board: same pattern                        |
 
 Both are pure display (no grant), but faithful reproduction would inline
 hundreds of item names across 6 tiers, risking the 512-char node bound for
@@ -320,4 +320,70 @@ little value. Revisit if the schema gains a server-resolved item-name token.
 2040052 · 2111014 · 9201100 · 9201103 · 9201104 · 9201105 · 9209000 · 9209100.
 These read quest/level/map/skill-book state to choose what to say; a static
 overlay graph cannot reproduce the branch faithfully, so they keep their numeric
-script until the overlay schema can express a state guard.
+script until the overlay schema can express a state guard. Each was re-read for
+batch 5: all eight genuinely gate their text on `isQuestCompleted` /
+`getLevel` / `getMapId` / player position / `getAvailableSkillBooks`, so they
+remain deferred.
+
+With batches 3–4 the **scripted** eligible pool is effectively exhausted: 100 of
+102 `eligible-clean` NPCs are overlaid and the remaining 2 (reward boards) plus
+all 8 `eligible-statebranch` are deferred for the reasons above. Further scripted
+growth needs either an effects schema or a state-guard schema. The next
+increment therefore came from a different source — see batch 5.
+
+## Coverage — batch 5 (scriptless beginner "default-talk" NPCs)
+
+Batch 5 opens a second overlay source: **scriptless NPCs' String.wz default-talk
+lines**. Some NPCs a brand-new character meets have **no** server script under
+`infra/gameplay-definitions/npc/`; their only conversation is the original
+`String.wz` `Npc.img/<id>/d0,d1,…` default-talk lines. The original Nexon client
+cycles these as sequential pages (Cosmic/`LifeFactory298-300` reduces this to the
+single `d0` consumed by `sendDefault`, and openms currently makes a scriptless
+no-shop NPC a **click no-op** — `server/src/interaction-npc.js` returns early when
+there is no route and no quest offer). Earlier batches noted this as "a different
+seam"; batch 5 shows the authored-dialogue overlay **can** serve it, because
+`resolveNpcRoute` keys an overlay on `templateId` + a valid name string and needs
+no numeric script. Registering an overlay restores the original client's page
+talk in 繁中 with **no gameplay effect to drop** (these NPCs have no script and
+no shop/duey/gachapon route — verified against `infra/sql/data/101-shops-data.sql`
+and the compiled route policy).
+
+### Translation source and scope
+
+- **Source:** the GMS v83 `String.wz` `Npc.img/<id>/d0,d1` lines (read with the
+  default GMS IV `4d23c72b`), translated faithfully. Where the Taiwan v113
+  `String.wz` ships matching `d0/d1`, the v113 wording is reconciled in; where
+  v113 diverges (e.g. Roger's v113 `d1` is a different inventory tip) the v83
+  source is translated directly, never the divergent v113 line.
+- **Scope bound:** the Maple Island / beginner-town flavour cohort — every
+  scriptless NPC with a `d0` line whose id is below `100000` (480 scriptless
+  NPCs carry a `d0` globally; the 14 below are the entire sub-`100000` set, i.e.
+  the NPCs a new player meets before leaving Maple Island). Dependency tokens
+  (`#p` NPC, `#m` map) are inlined to the canonical 繁中 name; only `#b/#r/#k`
+  highlights are kept. A 2-line NPC is modelled as node 0 (`d0`) → "繼續" →
+  node 1 (`d1`, terminal). NPC 2006 (identical `d0`=`d1`) collapses to one node.
+
+### Localized this batch (14 NPCs)
+
+| NPC id | 繁中 name | Role / source note                                             |
+| ------ | --------- | -------------------------------------------------------------- |
+| 2000   | 羅傑      | **Roger** — the first helper a new character meets (map 20000) |
+| 2001   | 桑        | Sen — hungry boy                                               |
+| 2004   | 扥德      | Todd — points newcomers around; mentions 羅賓                  |
+| 2005   | 桑姆      | Sam — mentions 麥加 (GMS "Mia" = NPC 12100)                    |
+| 2006   | 迪昂克    | Tienk — salesman (identical d0/d1 → single node)               |
+| 2102   | 妮娜      | Nina — inlines #p2001# → 桑                                    |
+| 2103   | 瑪麗亞    | Maria — inlines #m1010000# → 亞美斯                            |
+| 10000  | 皮奧      | Pio — Amherst collector; job-advance guidance                  |
+| 12000  | 路卡斯    | Lucas — inlines #p2103# → 瑪麗亞                               |
+| 12100  | 麥加      | Mai — trainer                                                  |
+| 20000  | 約翰      | John — flower errand                                           |
+| 20001  | 白瑞德    | Bari — Pio's nephew (v113 ships no d0/d1; v83 translated)      |
+| 20002  | 比格斯    | Biggs — saving for a business                                  |
+| 20100  | 尤娜      | Yoona — Red Snail→嫩寶, Orange Mushroom→菇菇寶貝, Maya→瑪亞    |
+
+This raises the total authored overlay count to **114**. Each overlay is
+validated by `validateDialogueDefinition` and re-admitted by
+`admitAuthoredDialogue` (max node text 391/512, max label 15/64). The remaining
+466 scriptless-`d0` NPCs (ids ≥ 100000, mostly Victoria-Island and later town
+flavour) are out of scope for the beginner cohort and left for a future batch.
