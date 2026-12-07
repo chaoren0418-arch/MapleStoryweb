@@ -31,17 +31,32 @@ export async function loadWindowTmsOverlay(signal) {
   }
 }
 
-/** layoutWindow 畫完 `${name}/backgrnd` 後呼叫：若該視窗有同寬的台版標題列，疊繁中標題圖。 */
+/**
+ * layoutWindow 畫完 `${name}/backgrnd` 後呼叫。依台版 backgrnd 與 v83 視窗的實際尺寸決定：
+ *  - 寬＋高都相符 → 整張換台版繁中 backgrnd（全繁中視窗，所有燒字標籤一次中文化）。
+ *    對經實測尺寸一致的視窗成立（Equip/Skill/Shop/Trunk/MonsterBook/TradingRoom）。
+ *  - 只有寬相符（內文佈局不同，如 Stat/Item/UserInfo）→ 僅顯示頂部標題列（titleStrip 高），
+ *    其餘裁掉，至少把標題換成繁中而不動內文。
+ *  - 寬不符 → 靜默退回英文。
+ * 疊圖蓋住 v83 光柵（backgrnd/backgrnd2/燒字），但按鈕與動態數值是稍後 append 的 DOM，仍在其上。
+ */
 export function overlayWindowTitle(panel) {
   const entry = panel.owner.tmsWindows?.[panel.name];
   if (!entry || entry.w !== panel.width) return;
+  const fullSwap = entry.h === panel.height;
   const image = document.createElement("img");
   image.src = entry.png;
   image.alt = "";
   image.draggable = false;
-  image.className = "maple-ui-title-strip";
-  image.style.cssText =
+  image.className = fullSwap ? "maple-ui-tms-backgrnd" : "maple-ui-title-strip";
+  let css =
     `position:absolute;left:0;top:0;width:${entry.w}px;height:${entry.h}px;` +
     `image-rendering:pixelated;pointer-events:none;`;
+  if (!fullSwap) {
+    // 只換標題列：裁掉標題列以下，避免台版內文佈局覆蓋 v83 視窗內容。
+    const keep = Math.min(entry.titleStrip || 18, entry.h);
+    css += `clip-path:inset(0 0 ${entry.h - keep}px 0);`;
+  }
+  image.style.cssText = css;
   panel.element.append(image);
 }

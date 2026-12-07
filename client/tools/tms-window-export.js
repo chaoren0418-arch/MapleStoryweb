@@ -5,7 +5,7 @@ import { parseImage, at, resolveNode } from "../src/assets/image.js";
 import { decodeCanvas } from "../src/assets/canvas.js";
 import { WzArchive } from "../src/assets/wz.js";
 import { parseFlags } from "./source-options.js";
-import { encodePng, cropTopRows } from "./png-encode.js";
+import { encodePng } from "./png-encode.js";
 
 // ──────────────────────────────────────────────────────────────────────────
 // 階段 1（DOM UI 層 + i18n，方案 B 延伸到遊戲內視窗標題列）。
@@ -106,15 +106,18 @@ export function exportTmsWindows({
         report.missing.push(name);
         continue;
       }
+      // 匯出「整張」台版 backgrnd（含所有繁中標籤），不再只裁標題列：
+      // runtime 若視窗寬+高都相符即整張換（全繁中視窗）；只有寬相符時再裁成
+      // 頂部標題列（titleStrip）。stripHeight 只決定後者的裁切高度。
       const decoded = decodeCanvas(node);
-      const strip = cropTopRows(decoded, stripHeight);
-      const png = encodePng(strip.width, strip.height, strip.rgba);
+      const png = encodePng(decoded.width, decoded.height, decoded.rgba);
       windows[name] = {
-        w: strip.width,
-        h: strip.height,
+        w: decoded.width,
+        h: decoded.height,
+        titleStrip: stripHeight,
         png: `data:image/png;base64,${png.toString("base64")}`,
       };
-      report.exported.push(`${name} (${strip.width}x${strip.height})`);
+      report.exported.push(`${name} (${decoded.width}x${decoded.height})`);
     }
   });
 

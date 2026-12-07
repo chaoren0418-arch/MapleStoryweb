@@ -161,3 +161,48 @@ provision，且不可搶佔其他 session 正用的共享 server）：重跑萃�
 繁中能否正確顯示，取決於 CJK 複合 `@font-face` 是否也掛在 canvas 解析的 `Arial` 家族上
 （見 [`client/src/rendering/cjk-font.js`](../client/src/rendering/cjk-font.js)）。提示為短暫、字型於啟動時載入，一般情況應已就緒，
 但建議進遊戲實測一次「獲得道具／楓幣」提示是否為繁中而非 tofu。
+
+## v83↔v113 視窗幾何比對：哪些視窗可整張換、哪些不行
+
+工具 [`docs/tools/ui-dim-compare.js`](tools/ui-dim-compare.js) 比對 GMS v83（openms 來源，IV `4d23c72b`）
+與台版 v113（IV `b97d63e9`）`UIWindow.img` 各視窗 `backgrnd` 的繪製尺寸。重現：
+
+```
+bun docs/tools/ui-dim-compare.js --v83 <GMS dir> --v113 <TMS dir>
+```
+
+量測結果（`backgrnd` 寬×高）：
+
+| 視窗 | v83 | v113 | 相符？ |
+|---|---|---|---|
+| Stat | 175×347 | 175×337 | ✗ |
+| Equip | 175×304 | 175×304 | ✓ |
+| Skill | 175×289 | 175×289 | ✓ |
+| Item | 175×289 | 175×307 | ✗ |
+| Shop | 463×339 | 463×339 | ✓ |
+| Trunk | 463×318 | 463×318 | ✓ |
+| Quest | 245×396 | 245×396 | ✓ |
+| UserInfo | 275×199 | 275×249 | ✗ |
+| MonsterBook | 475×349 | 475×349 | ✓ |
+| TradingRoom | 565×474 | 565×474 | ✓ |
+
+**結論（回答「為什麼有些視窗 UI 無法替換」）：** 10 個視窗中 **7 個 `backgrnd` 與 v83 像素尺寸完全相同**
+（Equip/Skill/Shop/Trunk/Quest/MonsterBook/TradingRoom）→ 可直接以台版繁中整張 `backgrnd` 替換，
+佈局不變、所有燒字標籤一次中文化。只有 Stat/Item/UserInfo 的 `backgrnd` 高度不同（台版把內文佈局重排），
+整張換會錯位；這三個退回「只換頂部標題列」。這正是 [`client/tools/tms-ui.js`](../client/tools/tms-ui.js)
+幾何閘門（寬高須相等才替換）的判準。
+
+### runtime 整張 backgrnd 覆蓋（兩段式）
+
+[`client/tools/tms-window-export.js`](../client/tools/tms-window-export.js) 匯出**整張**台版 `backgrnd`，
+[`client/src/ui/ui-window-title-overlay.js`](../client/src/ui/ui-window-title-overlay.js) 依視窗實際尺寸自動選擇：
+
+- **寬＋高都相符 → 整張換**（全繁中視窗）。實機驗證 Equip（標題「角色狀態」+ 帽盔/臉飾/眼飾/…全繁中）、
+  Skill 皆為 `FULL-SWAP`。
+- **只有寬相符 → 只顯示頂部標題列**（`clip-path` 裁掉以下），至少把標題換成繁中而不動內文。
+  實機驗證 Stat（標題「角色資料」繁中、內文仍英文）為 `TITLE-STRIP`。
+- **寬不符 → 靜默退回英文。**
+
+與萃取時的 `--tms-ui`（`overlayUiNode`，asset 層替換、會動 buildId）相比，此 runtime `<img>` 覆蓋
+**不動 `assetBuildId`**（assets 全程 `783a96ee`），產物 `client/public/generated/tms-windows.json` 已 gitignore、
+dev 直接服務。兩者判準相同（幾何閘門），差別只在替換時機（runtime vs 萃取）。
