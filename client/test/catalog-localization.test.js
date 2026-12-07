@@ -1,77 +1,95 @@
 import { expect, test } from "bun:test";
-import { applyQuestStrings } from "../src/online/catalog-localization.js";
+import { localizeMedals } from "../src/online/catalog-localization.js";
 
-function catalog() {
-  return {
-    quests: {
-      records: {
-        10328: {
-          id: 10328,
-          name: "8 Mystical Treasures",
-          info: { 0: "Find the treasures.", medalCategory: 3, viewMedalItem: 1142125 },
-        },
-        19000: {
-          id: 19000,
-          name: "Honorable Mesoranger",
-          info: { 0: "", medalCategory: 3, viewMedalItem: 1142076 },
-        },
-      },
+// Shape mirrors a server-published presentation medal entry (quest-system.medalEntries):
+// { id, questId, itemId, name, category, state, description, criteria, ... }.
+function medals() {
+  return [
+    {
+      id: 10328,
+      questId: 10328,
+      itemId: 1142125,
+      name: "8 Mystical Treasures",
+      category: 3,
+      state: 0,
+      description: "Find the 8 Mystical Treasures.",
+      criteria: [{ text: "A Petrified Mouse: 0/1", complete: false }],
     },
-  };
+    {
+      id: 19000,
+      questId: 19000,
+      itemId: 1142076,
+      name: "Honorable Mesoranger",
+      category: 3,
+      state: 1,
+      description: "",
+      criteria: [],
+    },
+  ];
 }
 
-test("applies localized name and description in place", () => {
-  const cat = catalog();
-  const applied = applyQuestStrings(cat, {
-    quests: {
-      10328: { name: "8個神秘寶物", info: { 0: "去找8個神秘寶物吧。" } },
+const OVERLAY = {
+  quests: {
+    10328: {
+      name: "8個神秘寶物",
+      info: { 0: "去找8個神秘寶物吧。", 1: "交給修安。", summary: "尋找8個神秘寶物！" },
     },
-  });
-  expect(applied).toBe(1);
-  expect(cat.quests.records[10328].name).toBe("8個神秘寶物");
-  expect(cat.quests.records[10328].info[0]).toBe("去找8個神秘寶物吧。");
+    // name-only (item-name fallback) entry: no description available
+    19000: { name: "名譽基督山的勳章" },
+  },
+};
+
+test("localizes server-published medal name and state-specific description", () => {
+  const list = medals();
+  const applied = localizeMedals(list, OVERLAY);
+  expect(applied).toBe(2);
+  expect(list[0].name).toBe("8個神秘寶物");
+  expect(list[0].description).toBe("去找8個神秘寶物吧。"); // info[state=0]
 });
 
-test("never touches ids, requirements or authority fields", () => {
-  const cat = catalog();
-  applyQuestStrings(cat, {
-    quests: { 10328: { name: "8個神秘寶物", info: { 0: "x" } } },
-  });
-  const info = cat.quests.records[10328].info;
-  expect(info.medalCategory).toBe(3);
-  expect(info.viewMedalItem).toBe(1142125);
-  expect(cat.quests.records[10328].id).toBe(10328);
+test("description follows the medal's current state", () => {
+  const list = medals();
+  list[0].state = 1;
+  localizeMedals(list, OVERLAY);
+  expect(list[0].description).toBe("交給修安。"); // info[state=1]
 });
 
-test("item-name fallback entry (name only) leaves English description untouched", () => {
-  const cat = catalog();
-  applyQuestStrings(cat, { quests: { 19000: { name: "名譽基督山的勳章" } } });
-  expect(cat.quests.records[19000].name).toBe("名譽基督山的勳章");
-  expect(cat.quests.records[19000].info[0]).toBe("");
+test("falls back to summary when the staged paragraph is absent", () => {
+  const list = medals();
+  list[0].state = 2; // overlay has no info[2]
+  localizeMedals(list, OVERLAY);
+  expect(list[0].description).toBe("尋找8個神秘寶物！");
 });
 
-test("ignores ids absent from the catalog", () => {
-  const cat = catalog();
-  const applied = applyQuestStrings(cat, {
-    quests: { 999999: { name: "ghost" }, 10328: { name: "A" } },
-  });
-  expect(applied).toBe(1);
-  expect(cat.quests.records["999999"]).toBeUndefined();
+test("name-only overlay entry leaves the original description untouched", () => {
+  const list = medals();
+  localizeMedals(list, OVERLAY);
+  expect(list[1].name).toBe("名譽基督山的勳章");
+  expect(list[1].description).toBe(""); // no localized description → original kept
 });
 
-test("empty and malformed overlays are a no-op", () => {
-  expect(applyQuestStrings(catalog(), null)).toBe(0);
-  expect(applyQuestStrings(catalog(), {})).toBe(0);
-  expect(applyQuestStrings(catalog(), { quests: {} })).toBe(0);
-  expect(applyQuestStrings({}, { quests: { 10328: { name: "x" } } })).toBe(0);
+test("never touches criteria, state, ids or category", () => {
+  const list = medals();
+  localizeMedals(list, OVERLAY);
+  expect(list[0].criteria[0].text).toBe("A Petrified Mouse: 0/1");
+  expect(list[0].state).toBe(0);
+  expect(list[0].questId).toBe(10328);
+  expect(list[0].itemId).toBe(1142125);
+  expect(list[0].category).toBe(3);
 });
 
-test("blank localized strings do not overwrite originals", () => {
-  const cat = catalog();
-  const applied = applyQuestStrings(cat, {
-    quests: { 10328: { name: "", info: { 0: "" } } },
-  });
-  expect(applied).toBe(0);
-  expect(cat.quests.records[10328].name).toBe("8 Mystical Treasures");
-  expect(cat.quests.records[10328].info[0]).toBe("Find the treasures.");
+test("ids absent from the overlay keep their original English text", () => {
+  const list = [
+    { id: 99999, questId: 99999, name: "Ghost Medal", state: 0, description: "x" },
+  ];
+  expect(localizeMedals(list, OVERLAY)).toBe(0);
+  expect(list[0].name).toBe("Ghost Medal");
+});
+
+test("missing or malformed inputs are a no-op", () => {
+  expect(localizeMedals(medals(), null)).toBe(0);
+  expect(localizeMedals(medals(), {})).toBe(0);
+  expect(localizeMedals(medals(), { quests: {} })).toBe(0);
+  expect(localizeMedals(null, OVERLAY)).toBe(0);
+  expect(localizeMedals(undefined, OVERLAY)).toBe(0);
 });

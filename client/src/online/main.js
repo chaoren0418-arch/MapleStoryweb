@@ -34,7 +34,7 @@ import { setProjectPing } from "../browser/project-ping.js";
 import { NativeOperationRefusal } from "./native-source.js";
 import { portalEntryContains } from "../world/portal-presentation.js";
 import { applyWorldContent } from "../../../shared/world-content.js";
-import { localizeQuestStrings } from "./catalog-localization.js";
+import { loadQuestStringOverlay } from "./catalog-localization.js";
 import { CommunityMaps } from "./community-maps.js";
 import { RegionDownloads } from "./region-downloads.js";
 
@@ -583,8 +583,9 @@ async function loadCatalog() {
         ),
       )
     : value;
-  // Display-only 繁中 quest text (medal names/descriptions); missing overlay is a no-op.
-  await localizeQuestStrings(base, network, controller.signal);
+  // Display-only 繁中 overlay for server-published medal text; applied per presentation
+  // update in the native model. A missing overlay file leaves names/descriptions English.
+  base.questStrings = await loadQuestStringOverlay(network, controller.signal);
   return base;
 }
 

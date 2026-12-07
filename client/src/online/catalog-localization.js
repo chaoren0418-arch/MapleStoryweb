@@ -1,16 +1,17 @@
 /**
- * Display-only 繁中 overlay for quest text (medal names and descriptions).
+ * Display-only 繁中 overlay for the Title medal panel (medal names and descriptions).
  *
- * The compiled catalog already carries 繁中 item and mob names, localized at
- * extraction time by the committed String.wz overlay. Quest name/description text,
- * however, originates in Quest.wz and is never localized by extraction, so the Title
- * medal detail still shows English. This overlay closes that gap at runtime: it is
- * loaded lazily from a generated JSON and patches only display fields in place.
+ * The online Title panel reads medal entries from the server-published presentation
+ * (`state.presentation.medals`), whose name/description are baked server-side from
+ * Quest.wz QuestInfo text that extraction never localizes — so they arrive in English.
+ * This module patches those display fields in place on the client after each
+ * presentation update, keyed by quest id, from a lazily-loaded overlay. It never
+ * touches ids, state, requirements, rewards, criteria or any gameplay value, and it
+ * leaves the server authority untouched. A missing overlay file, or an id absent from
+ * it, simply keeps the original (English) string. Reversible; no assetBuildId change.
  *
- * It never touches ids, requirements, rewards, authority or any gameplay value — only
- * record.name and record.info display paragraphs. A missing or malformed overlay file
- * leaves the original (English) strings untouched, and an id absent from the overlay
- * simply keeps its original value. Reversible: delete the file and rebuild nothing.
+ * Item and mob display names are already 繁中 in the compiled catalog (localized at
+ * extraction time by the String.wz overlay), so only quest-sourced text needs this.
  */
 
 const OVERLAY_URL = "/generated/tms-quest-strings.json";
@@ -24,38 +25,40 @@ export async function loadQuestStringOverlay(network, signal) {
   }
 }
 
-/** Patch quest record display strings in place. Returns the count of records touched. */
-export function applyQuestStrings(catalog, overlay) {
+/** Localized description for a medal's current state, mirroring the server's
+ * `info[state] ?? summary` precedence; null when the overlay carries neither. */
+function localizedDescription(localized, state) {
+  const info = localized.info;
+  if (!info) return null;
+  const staged = info[String(state)];
+  if (typeof staged === "string" && staged) return staged;
+  if (typeof info.summary === "string" && info.summary) return info.summary;
+  return null;
+}
+
+/** Patch server-published medal entries' display name/description in place.
+ * @returns {number} entries touched */
+export function localizeMedals(medals, overlay) {
   const quests = overlay?.quests;
-  const records = catalog?.quests?.records;
-  if (!quests || !records) return 0;
+  if (!Array.isArray(medals) || !quests) return 0;
   let applied = 0;
-  for (const [id, localized] of Object.entries(quests)) {
-    const record = records[id];
-    if (record && localizeRecord(record, localized)) applied++;
+  for (const entry of medals) {
+    const localized = quests[entry?.questId ?? entry?.id];
+    if (localized && localizeMedalEntry(entry, localized)) applied++;
   }
   return applied;
 }
 
-function localizeRecord(record, localized) {
+function localizeMedalEntry(entry, localized) {
   let touched = false;
   if (typeof localized.name === "string" && localized.name) {
-    record.name = localized.name;
+    entry.name = localized.name;
     touched = true;
   }
-  if (localized.info && record.info) {
-    for (const [field, text] of Object.entries(localized.info)) {
-      if (typeof text === "string" && text) {
-        record.info[field] = text;
-        touched = true;
-      }
-    }
+  const description = localizedDescription(localized, entry.state);
+  if (description) {
+    entry.description = description;
+    touched = true;
   }
   return touched;
-}
-
-/** Load and apply the quest-string overlay onto a validated catalog, in place. */
-export async function localizeQuestStrings(catalog, network, signal) {
-  const overlay = await loadQuestStringOverlay(network, signal);
-  return applyQuestStrings(catalog, overlay);
 }
