@@ -27,6 +27,10 @@ const OVERLAY_URL = "/generated/tms-windows.json";
 // 才不會蓋到頁籤，故此處僅納入無此問題的 Stat；Item/UserInfo 待該機制再納入。
 const PORTED_FULL = new Set(["Stat"]);
 
+// 這些視窗的台版 backgrnd 與 v83 同尺寸（會觸發整張換），但標題列下方有「畫進光柵的」
+// 內容（如 KeyConfig 的按鍵格），整張疊圖會蓋住它們 → 強制僅標題列，只換頂部標題。
+const TITLE_STRIP_ONLY = new Set(["KeyConfig"]);
+
 /** 把 data-URI PNG 解碼成可供 Canvas2D 光柵 drawImage 的 HTMLImageElement。 */
 async function decodeImage(dataUri) {
   const image = new Image();
@@ -134,7 +138,9 @@ export function overlayWindowTitle(
   // 尺寸相符（assets 多已繁中，疊圖為後備），或已 port 版面座標的視窗 → 整張換台版 backgrnd。
   // titleOnly 時一律只換標題列（避免整張疊圖蓋住標題列下方的光柵頁籤/內容）。
   const fullSwap =
-    !titleOnly && (entry.h === panel.height || PORTED_FULL.has(name));
+    !titleOnly &&
+    !TITLE_STRIP_ONLY.has(name) &&
+    (entry.h === panel.height || PORTED_FULL.has(name));
   const image = document.createElement("img");
   image.src = entry.png;
   image.alt = "";

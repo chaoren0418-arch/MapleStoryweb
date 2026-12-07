@@ -42,6 +42,15 @@ const WINDOWS = [
   "UserInfo",
   "MonsterBook",
   "TradingRoom",
+  // 其餘走 layoutWindow→overlayWindowTitle 的標準視窗（標題燒在 backgrnd）。台版實測：
+  //   GameMenu(遊戲選單) 93x140→台版 93x192、SysOpt(系統選項) 299x366→台版 299x336：
+  //     寬相符、高不符 → overlayWindowTitle 自動僅標題列（安全，不蓋內文）。
+  //   KeyConfig(鍵盤按鍵設定) 629x373 與台版同尺寸：會觸發整張換，但內文是按鍵格，
+  //     故由 overlay 端 TITLE_STRIP_ONLY 強制僅標題列。
+  //   GameOpt/ShortCut 台版寬不符 → overlayWindowTitle 寬度閘門靜默退回英文，故不匯出。
+  "GameMenu",
+  "SysOpt",
+  "KeyConfig",
 ];
 
 // 「畫進光柵」的繁中圖清單（runtime 以 UISurface.rasterImage 建光柵 Sprite 取代英文，
