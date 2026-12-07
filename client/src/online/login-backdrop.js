@@ -4,6 +4,7 @@ import { UISurface } from "../ui/ui-surface.js";
 import { LoginScene } from "./login-scene.js";
 import { loginPageOffset } from "./login-motion.js";
 import { LoginCursor } from "./login-cursor.js";
+import { loadLoginTmsOverlay, applyLoginTmsSkin } from "./login-tms-overlay.js";
 
 const BUTTON_STATES = ["normal", "mouseOver", "pressed", "disabled"];
 const MAX_SURFACES = 48;
@@ -38,6 +39,8 @@ export class LoginBackdrop {
     this.controller = new AbortController();
     this.ready = false;
     this.destroyed = false;
+    this.tmsOverlay = null;
+    this.tmsNodes = [];
   }
 
   async prepare(signal) {
@@ -82,6 +85,8 @@ export class LoginBackdrop {
       return;
     }
     this.cursor = new LoginCursor(this.login, cursor);
+    this.tmsOverlay = await loadLoginTmsOverlay(combined).catch(() => null);
+    if (this.destroyed) return;
     this.buildScreens();
     this.buildButtons();
     this.buildDialog();
@@ -366,6 +371,8 @@ export class LoginBackdrop {
   }
 
   skin(button, path, resource = this.resource) {
+    const tms = this.tmsOverlay?.[path];
+    if (tms?.states?.normal) return this.skinTms(button, tms);
     const normal = resource.manifest.metadata.assets[`${path}/normal/0`];
     if (!normal) throw new Error(`Missing login control ${path}`);
     const panel = this.surface(
@@ -403,6 +410,8 @@ export class LoginBackdrop {
 
   /** Page arrows are two authored image states, not NewChar's small row arrows. */
   skinPage(button, path) {
+    const tms = this.tmsOverlay?.[path];
+    if (tms?.states?.normal) return this.skinTms(button, tms);
     const normal = this.resource.manifest.metadata.assets[`${path}/0/0`];
     const panel = this.surface(button, path, [normal.width, normal.height]);
     const entry = { button, panel, states: {}, hover: false, pressed: false };
@@ -421,6 +430,24 @@ export class LoginBackdrop {
     );
     this.bindButtonInput(entry);
     this.buttons.push(entry);
+  }
+
+  /** 方案 B：以繁中 DOM <img> 皮膚取代英文 WZ 光柵；按鈕自適應繁中圖尺寸（免幾何閘門）。 */
+  skinTms(button, tms) {
+    const { wrap, images } = applyLoginTmsSkin(button, tms);
+    this.tmsNodes.push(wrap);
+    const entry = {
+      button,
+      panel: null,
+      states: {},
+      tmsImages: images,
+      hover: false,
+      pressed: false,
+    };
+    this.bindButtonInput(entry);
+    this.buttons.push(entry);
+    this.paintButton(entry);
+    return entry;
   }
 
   bindButtonInput(entry) {
@@ -494,6 +521,13 @@ export class LoginBackdrop {
         : entry.hover
           ? "mouseOver"
           : "normal";
+    if (entry.tmsImages) {
+      const shown = entry.tmsImages[state] ?? entry.tmsImages.normal;
+      for (const name in entry.tmsImages) {
+        entry.tmsImages[name].hidden = entry.tmsImages[name] !== shown;
+      }
+      return;
+    }
     const visible = entry.states[state] ?? entry.states.normal;
     for (const name of BUTTON_STATES) {
       const sprite = entry.states[name];
@@ -640,6 +674,8 @@ export class LoginBackdrop {
     this.resource?.destroy();
     this.basicResource?.destroy();
     this.root.destroy({ children: true });
+    for (const node of this.tmsNodes) node.remove();
+    this.tmsNodes.length = 0;
     this.surfaces.length = 0;
     this.buttons.length = 0;
     this.stages.clear();

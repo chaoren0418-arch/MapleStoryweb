@@ -67,6 +67,18 @@
 .online-login-skinned > .online-login-artwork {
   text-align: left;
 }
+.online-login-tms {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.online-login-tms-state {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
 .online-login button:disabled {
   cursor: default;
 }
