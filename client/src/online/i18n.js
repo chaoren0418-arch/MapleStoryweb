@@ -522,6 +522,8 @@ export const t = {
       allowAllianceInvite: "聯盟邀請",
       allowFamily: "家族邀請",
     },
+    gameOptTitle: "遊戲選項",
+    gameOptAllow: "接收",
     allow: (label) => `允許${label}`,
     musicVolume: "音樂音量",
     soundVolume: "音效音量",

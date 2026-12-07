@@ -17,29 +17,29 @@
 
 ## A. 已繁中（已實作，多數已實機複驗）
 
-| 視窗                | 開啟方式                | 狀態 | 備註／機制                                                                |
-| ------------------- | ----------------------- | ---- | ------------------------------------------------------------------------- |
-| 登入框 Login        | 啟動                    | ✅   | DOM i18n + tms-login overlay（階段0）                                     |
-| 系統設定 SysOpt     | ESC→系統設定 / GameMenu | ✅   | 標題+左欄+右值+確定/取消（GPU backgrnd 方案 a）                           |
-| 鍵盤設定 KeyConfig  | GameMenu / 熱鍵         | ✅   | 標題+動作磚+底四鈕。CHANGE QUICK SLOTS、固定鍵功能名（燒在 backgrnd）仍英 |
-| 目錄選單 GameMenu   | ESC                     | ✅   | 標題+變更頻道/遊戲選項/系統選項/結束遊戲                                  |
+| 視窗                | 開啟方式                | 狀態       | 備註／機制                                                                                                                                   |
+| ------------------- | ----------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 登入框 Login        | 啟動                    | ✅         | DOM i18n + tms-login overlay（階段0）                                                                                                        |
+| 系統設定 SysOpt     | ESC→系統設定 / GameMenu | ✅         | 標題+左欄+右值+確定/取消（GPU backgrnd 方案 a）                                                                                              |
+| 鍵盤設定 KeyConfig  | GameMenu / 熱鍵         | ✅         | 標題+動作磚+底四鈕。CHANGE QUICK SLOTS、固定鍵功能名（燒在 backgrnd）仍英                                                                    |
+| 目錄選單 GameMenu   | ESC                     | ✅         | 標題+變更頻道/遊戲選項/系統選項/結束遊戲                                                                                                     |
 | 世界地圖 WorldMap   | HUD / 快捷              | ✅做(待驗) | 地名(BaseImg)✅+hover 標頭/區標(spot/link 文字)✅+MapLink 高亮貼圖(linkImg，以 v83↔台版 origin 差換圖，不動命中 mask)做待驗。台版缺 5 鍵英文 |
-| 小地圖 MiniMap      | HUD                     | ✅   | 標題+地圖(WORLD)鈕                                                        |
-| 能力值 Stat         | 快捷/HUD                | ✅   | 標題 overlay + `t.stat`。內文燒字 ❓                                      |
-| 角色狀態/裝備 Equip | 快捷/HUD                | ✅   | 標題 overlay + `t.equip`（parent 已複驗）                                 |
-| 技能 Skill          | 快捷/HUD                | ✅   | 標題 overlay + `t.skillMacro`/skill                                       |
-| 道具 Item           | 快捷/HUD                | ✅   | 標題 overlay + 5 頁籤 raster + `t.inv`                                    |
-| 任務 Quest          | 快捷/HUD                | ✅   | 3 頁籤 raster + `t.quest`（不經 overlayWindowTitle）                      |
-| 聊天頻道下拉        | 聊天列                  | ✅   | DOM i18n `t.chat.channels`                                                |
+| 小地圖 MiniMap      | HUD                     | ✅         | 標題+地圖(WORLD)鈕                                                                                                                           |
+| 能力值 Stat         | 快捷/HUD                | ✅         | 標題 overlay + `t.stat`。內文燒字 ❓                                                                                                         |
+| 角色狀態/裝備 Equip | 快捷/HUD                | ✅         | 標題 overlay + `t.equip`（parent 已複驗）                                                                                                    |
+| 技能 Skill          | 快捷/HUD                | ✅         | 標題 overlay + `t.skillMacro`/skill                                                                                                          |
+| 道具 Item           | 快捷/HUD                | ✅         | 標題 overlay + 5 頁籤 raster + `t.inv`                                                                                                       |
+| 任務 Quest          | 快捷/HUD                | ✅         | 3 頁籤 raster + `t.quest`（不經 overlayWindowTitle）                                                                                         |
+| 聊天頻道下拉        | 聊天列                  | ✅         | DOM i18n `t.chat.channels`                                                                                                                   |
 
 ## B. 缺口（本階段待燒字 — parent 回報的 1~4）
 
-| #   | 視窗                                                       | 開啟方式       | 狀態       | 缺什麼 / 來源                                                                                                                                                                                                                                              |
-| --- | ---------------------------------------------------------- | -------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | NPC 對話 chrome 鈕 UtilDlgEx                               | 跟 NPC 對話    | ✅做(待驗) | 對話文字✅；底部 8 鈕 swapButtonArt 台版繁中：停止對話/下頁/上頁/是/否/接受/拒絕/確認（commit f634c9d）                                                                                                                                                    |
-| 2   | 拍賣場 MTS [`ui-market.js`](../client/src/ui/ui-market.js) | HUD「拍賣」    | ❌         | **整張全英（最大一塊）**：FOR SALE/WANTED/AUCTION/MY PAGE/GUIDE 分頁、ALL/EQUIP/USE/SETUP/ETC、Item Name/Seller/Price/Sold Until、NX/MAPLE POINT/MESOS、BUY NOW/PLACE BID/ADD TO CART/EXIT 等＋碼內硬字串（無 `t.market` 區）                              |
-| 3   | 遊戲設定 GameOpt                                           | ESC→遊戲設定   | ◐          | 標題 GAME OPTION + 12 條(WHISPER/FRIENDS/CHAT INVITE/TRADE REQUEST/PARTY INVITE/PARTY SEARCH/GAME INVITE/GUILD CHAT/GUILD INVITE/ALLIANCE TOURNAMENT/ALLIANCE INVITE/FAMILY INVITE)+ALLOW 欄全英；僅確定/取消✅。**無 `t.gameOpt` 區、標題寬閘門退回英文** |
-| 4   | 熱鍵選項 ShortCut                                          | HUD 下排第四鈕 | ✅做(待驗) | 八鈕 swapButtonArt 繁中（道具/裝備視窗/能力值/技能/社群/任務/怪物圖鑑/即時通訊）+ 標題「功能選項」整張 backgrnd swapImageArt（commit 7ebc35c）                                                                                                             |
+| #   | 視窗                                                       | 開啟方式       | 狀態       | 缺什麼 / 來源                                                                                                                                                                                                                                                    |
+| --- | ---------------------------------------------------------- | -------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | NPC 對話 chrome 鈕 UtilDlgEx                               | 跟 NPC 對話    | ✅做(待驗) | 對話文字✅；底部 8 鈕 swapButtonArt 台版繁中：停止對話/下頁/上頁/是/否/接受/拒絕/確認（commit f634c9d）                                                                                                                                                          |
+| 2   | 拍賣場 MTS [`ui-market.js`](../client/src/ui/ui-market.js) | HUD「拍賣」    | ❌         | **整張全英（最大一塊）**：FOR SALE/WANTED/AUCTION/MY PAGE/GUIDE 分頁、ALL/EQUIP/USE/SETUP/ETC、Item Name/Seller/Price/Sold Until、NX/MAPLE POINT/MESOS、BUY NOW/PLACE BID/ADD TO CART/EXIT 等＋碼內硬字串（無 `t.market` 區）                                    |
+| 3   | 遊戲設定 GameOpt                                           | ESC→遊戲設定   | ✅做(待驗) | 標題遊戲選項+12 條(密語/好友邀請/聊天邀請/交易邀請/組隊邀請/組隊搜尋/遊戲邀請/公會聊天/公會邀請/聯盟聊天/聯盟邀請/家族邀請)+接收欄 全繁中(逐標籤 DOM 疊字,台版寬 125≠v83 158 無法整張換,但 12 列 y 一致);確定/取消✅。接收置於核取方塊左側不相覆(commit f6da6da) |
+| 4   | 熱鍵選項 ShortCut                                          | HUD 下排第四鈕 | ✅做(待驗) | 八鈕 swapButtonArt 繁中（道具/裝備視窗/能力值/技能/社群/任務/怪物圖鑑/即時通訊）+ 標題「功能選項」整張 backgrnd swapImageArt（commit 7ebc35c）                                                                                                                   |
 
 ## C. 待實機確認（碼面有 `t.` 區→DOM 文字應繁中；內文燒字標籤需實機看）
 

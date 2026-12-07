@@ -269,6 +269,49 @@ function fullscreenOptions(panel) {
   refresh();
 }
 
+/** 一個 GameOpt 內文繁中 DOM 疊字 span（絕對定位、不擋互動）。css 給位置/配色。 */
+function gameOptLabel(panel, text, css) {
+  const span = document.createElement("span");
+  span.textContent = text;
+  span.setAttribute("aria-hidden", "true");
+  span.style.cssText =
+    "position:absolute;display:flex;align-items:center;" +
+    'font:12px/1 "Microsoft JhengHei","微軟正黑體",Arial,sans-serif;' +
+    "pointer-events:none;white-space:nowrap;overflow:hidden;" +
+    css;
+  panel.element.append(span);
+}
+
+/**
+ * GameOpt 內文繁中：台版 GameOpt backgrnd 125x272 與 v83 158x284 **寬不符**，無法整張
+ * swapImageArt（會錯位，異於 SysOpt 方案 a）；但 12 列 y 座標兩版完全一致，故逐標籤 DOM 疊字。
+ * 蓋三處：標題列「GAME OPTION」→遊戲選項(白底黑字)、12 粉紅標籤→台版繁中(白字)、
+ * 12「ALLOW」→接收(深藍字於米白格)。接收置於核取方塊(x=128)左側不相覆；全部 pointer-events:none。
+ * 無台版圖相依（純 DOM）→ 一律套用，不破壞互動。
+ */
+function localizeGameOpt(panel) {
+  gameOptLabel(
+    panel,
+    t.settings.gameOptTitle,
+    "left:8px;top:4px;width:108px;height:16px;justify-content:flex-start;" +
+      "background:#fff;color:#111;font-weight:bold;",
+  );
+  for (const [key, y] of GAME_OPTIONS) {
+    gameOptLabel(
+      panel,
+      t.settings.gameOptions[key],
+      `left:6px;top:${y - 1}px;width:100px;height:16px;justify-content:center;` +
+        "background:#cc4d7e;color:#fff;border-radius:6px;",
+    );
+    gameOptLabel(
+      panel,
+      t.settings.gameOptAllow,
+      `left:93px;top:${y - 1}px;width:33px;height:16px;justify-content:center;` +
+        "background:#ddddcc;color:#114466;",
+    );
+  }
+}
+
 function gameOptions(panel) {
   const options = panel.settingsDraft.gameOptions;
   for (const [key, y] of GAME_OPTIONS) {
@@ -344,6 +387,7 @@ export function layoutSettings(panel) {
   panel.canClose = () => !panel.settingsPending;
   if (panel.name === "GameOpt") {
     gameOptions(panel);
+    localizeGameOpt(panel);
   } else {
     systemOptions(panel);
     localizeSysOpt(panel);
