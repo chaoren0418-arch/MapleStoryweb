@@ -79,6 +79,9 @@ export function layoutCashShop(panel, service) {
   if (panel.cashOffers.length > MAX_OFFERS) {
     throw new Error("Cash offer display bound");
   }
+  // 燒字繁中覆蓋（台版 CashShop.img）記錄表 + 一次性套用旗標（見 applyCashShopTms）。
+  panel.cashTmsButtons = [];
+  panel.cashTmsApplied = false;
   composeCashSurfaces(panel);
   composeCashControls(panel);
   panel.localRefresh = () => refreshCashShop(panel);
@@ -99,6 +102,55 @@ export function layoutCashShop(panel, service) {
   });
   refreshCashShop(panel);
   panel.cashNextGift();
+  // 燒字繁中覆蓋惰性載入：首次開現金商城才 fetch+decode（不進啟動路徑）。載入完成後換 chrome／
+  // 固定鈕貼圖，並重整以套用台版分頁／商品列框／列鈕（覆蓋首開時多半已以英文建好）。缺檔退回英文。
+  panel.owner.ensureCashShopOverlay().then(() => {
+    if (panel.disposed || !panel.owner.tmsCashShop) return;
+    applyCashShopTms(panel);
+    refreshCashShop(panel);
+  });
+}
+
+/** 台版 CashShop.img 覆蓋存取（惰性載入後掛在 game-ui）。 */
+function cashImages(panel) {
+  return panel.owner.tmsCashShop?.images;
+}
+function cashButtons(panel) {
+  return panel.owner.tmsCashShop?.buttons;
+}
+
+/** 以台版繁中整張貼圖置換單張精靈（同幾何零位移；尺寸差由 swapImageArt 置中吸收）。 */
+function swapCashImage(panel, surface, sprite, path) {
+  const art = cashImages(panel)?.[path];
+  if (art && sprite) surface.swapImageArt(sprite, art);
+}
+
+/** 以台版繁中逐狀態鈕圖置換（swapButtonArt 嚴格幾何閘門；幾何不符者自動略過、保留英文）。 */
+function swapCashButton(panel, surface, control, path) {
+  const art = cashButtons(panel)?.[path];
+  if (art && control) surface.swapButtonArt(control, art);
+}
+
+/** 記錄一顆固定燒字鈕 [path, control]，供覆蓋載入後 swapButtonArt（回傳 control 供鏈式使用）。 */
+function recordCashButton(panel, path, control) {
+  panel.cashTmsButtons.push([path, control]);
+  return control;
+}
+
+/**
+ * 覆蓋載入後把現金商城視窗 chrome 與固定操作鈕換成台版繁中：Base/backgrnd*（swapImageArt，
+ * 800x600 同幾何）＋ 固定鈕（CSChar/CSStatus/CSItemSearch/CSInventory，swapButtonArt，逐狀態幾何
+ * 相符才換，台版造型不同的 BtDefaultAvatar/BtTakeoffAvatar 由閘門自動略過）。分類分頁（CSTab）、
+ * 商品列框與列鈕（CSList）另於 refreshCashShop 每次重建時套用。只換一次（cashTmsApplied 旗標）。
+ * 固定鈕存活整個視窗，swapButtonArt 只用 this.cleanups，故一律以 panel 呼叫、panel 銷毀時釋放。
+ */
+function applyCashShopTms(panel) {
+  if (!panel.owner.tmsCashShop || panel.cashTmsApplied) return;
+  panel.cashTmsApplied = true;
+  swapCashImage(panel, panel, panel.cashBackground, panel.cashBackgroundPath);
+  for (const [path, control] of panel.cashTmsButtons) {
+    swapCashButton(panel, panel, control, path);
+  }
 }
 
 function composeCashSurfaces(panel) {
@@ -109,7 +161,8 @@ function composeCashSurfaces(panel) {
       : job === 2000 || Math.floor(job / 100) === 21
         ? "backgrnd2"
         : "backgrnd";
-  panel.image(`Base/${background}`, 0, 0);
+  panel.cashBackgroundPath = `Base/${background}`;
+  panel.cashBackground = panel.image(panel.cashBackgroundPath, 0, 0);
   panel.cashPreview = new CashAvatarPreview(panel);
   panel.cashList = surface(panel, "Cash commodity list", {
     x: 275,
@@ -154,10 +207,14 @@ function help(panel, name, prerequisite = "") {
 function composeCashControls(panel) {
   composeAvatarControls(panel);
   composeCashStatusControls(panel);
-  panel.button("CSItemSearch/BtSearch", 690, 97, {
-    label: t.cashShop.search,
-    action: () => cashSearchDialog(panel),
-  });
+  recordCashButton(
+    panel,
+    "CSItemSearch/BtSearch",
+    panel.button("CSItemSearch/BtSearch", 690, 97, {
+      label: t.cashShop.search,
+      action: () => cashSearchDialog(panel),
+    }),
+  );
   panel.hit(
     t.cashShop.bestRanking,
     { x: 691, y: 122, width: 90, height: 382 },
@@ -186,48 +243,76 @@ function composeCashControls(panel) {
 }
 
 function composeAvatarControls(panel) {
-  panel.cashBuyAvatar = panel.button("CSChar/BtBuyAvatar", 16, 237, {
-    label: t.cashShop.buyAvatar,
-    disabled: true,
-    tooltip: help(panel, "BuyAvatar"),
-    action: () => {
-      const sns = [...panel.cashPreview.sns];
-      if (sns.length) cashPurchaseDialog(panel, sns);
-    },
-  });
-  panel.button("CSChar/BtDefaultAvatar", 101, 237, {
-    label: t.cashShop.defaultAvatar,
-    tooltip: help(panel, "DefaultAvatar"),
-    action: () => panel.cashPreview.reset(),
-  });
-  panel.button("CSChar/BtTakeoffAvatar", 187, 237, {
-    label: t.cashShop.takeoffAvatar,
-    tooltip: help(panel, "TakeoffAvatar"),
-    action: () => panel.cashPreview.reset(true),
-  });
+  panel.cashBuyAvatar = recordCashButton(
+    panel,
+    "CSChar/BtBuyAvatar",
+    panel.button("CSChar/BtBuyAvatar", 16, 237, {
+      label: t.cashShop.buyAvatar,
+      disabled: true,
+      tooltip: help(panel, "BuyAvatar"),
+      action: () => {
+        const sns = [...panel.cashPreview.sns];
+        if (sns.length) cashPurchaseDialog(panel, sns);
+      },
+    }),
+  );
+  recordCashButton(
+    panel,
+    "CSChar/BtDefaultAvatar",
+    panel.button("CSChar/BtDefaultAvatar", 101, 237, {
+      label: t.cashShop.defaultAvatar,
+      tooltip: help(panel, "DefaultAvatar"),
+      action: () => panel.cashPreview.reset(),
+    }),
+  );
+  recordCashButton(
+    panel,
+    "CSChar/BtTakeoffAvatar",
+    panel.button("CSChar/BtTakeoffAvatar", 187, 237, {
+      label: t.cashShop.takeoffAvatar,
+      tooltip: help(panel, "TakeoffAvatar"),
+      action: () => panel.cashPreview.reset(true),
+    }),
+  );
 }
 
 function composeCashStatusControls(panel) {
   // 004bc3e4 status-local x248/289/330/378,y13/15; status origin254,530.
-  panel.button("CSStatus/BtCharge", 502, 543, {
-    label: t.cashShop.charge,
-    disabled: true,
-    tooltip: help(panel, "Charge", t.cashShop.chargeTooltip),
-  });
-  panel.button("CSStatus/BtCheck", 543, 543, {
-    label: t.cashShop.check,
-    tooltip: help(panel, "Check"),
-    action: () => refreshCashShop(panel),
-  });
-  panel.button("CSStatus/BtCoupon", 584, 543, {
-    label: t.cashShop.coupon,
-    disabled: true,
-    tooltip: help(panel, "Coupon", t.cashShop.couponTooltip),
-  });
-  panel.button("CSStatus/BtExit", 632, 545, {
-    label: t.cashShop.exit,
-    action: () => exitCashShop(panel),
-  });
+  recordCashButton(
+    panel,
+    "CSStatus/BtCharge",
+    panel.button("CSStatus/BtCharge", 502, 543, {
+      label: t.cashShop.charge,
+      disabled: true,
+      tooltip: help(panel, "Charge", t.cashShop.chargeTooltip),
+    }),
+  );
+  recordCashButton(
+    panel,
+    "CSStatus/BtCheck",
+    panel.button("CSStatus/BtCheck", 543, 543, {
+      label: t.cashShop.check,
+      tooltip: help(panel, "Check"),
+      action: () => refreshCashShop(panel),
+    }),
+  );
+  recordCashButton(
+    panel,
+    "CSStatus/BtCoupon",
+    panel.button("CSStatus/BtCoupon", 584, 543, {
+      label: t.cashShop.coupon,
+      disabled: true,
+      tooltip: help(panel, "Coupon", t.cashShop.couponTooltip),
+    }),
+  );
+  recordCashButton(
+    panel,
+    "CSStatus/BtExit",
+    panel.button("CSStatus/BtExit", 632, 545, {
+      label: t.cashShop.exit,
+      action: () => exitCashShop(panel),
+    }),
+  );
 }
 
 function previewControls(panel) {
@@ -353,18 +438,27 @@ function composeBagControls(panel) {
     const branch = ["BtExEquip", "BtExConsume", "BtExInstall", "BtExEtc"][
       type - 1
     ];
-    bag.button(`CSInventory/${branch}`, 176, 28 + (type - 1) * 26, {
-      label: t.cashShop.expandInventory(BAG_LABELS[type - 1]),
-      tooltip: help(panel, branch.slice(2)),
-      action: () => expandInventory(panel, type),
-      disabled: panel.cashService.store.profile.inventorySlots[type - 1] >= 96,
-    });
+    recordCashButton(
+      panel,
+      `CSInventory/${branch}`,
+      bag.button(`CSInventory/${branch}`, 176, 28 + (type - 1) * 26, {
+        label: t.cashShop.expandInventory(BAG_LABELS[type - 1]),
+        tooltip: help(panel, branch.slice(2)),
+        action: () => expandInventory(panel, type),
+        disabled:
+          panel.cashService.store.profile.inventorySlots[type - 1] >= 96,
+      }),
+    );
   }
-  bag.button("CSInventory/BtExTrunk", 176, 132, {
-    label: t.cashShop.expandStorage,
-    disabled: true,
-    tooltip: t.cashShop.expandStorageTooltip,
-  });
+  recordCashButton(
+    panel,
+    "CSInventory/BtExTrunk",
+    bag.button("CSInventory/BtExTrunk", 176, 132, {
+      label: t.cashShop.expandStorage,
+      disabled: true,
+      tooltip: t.cashShop.expandStorageTooltip,
+    }),
+  );
 }
 
 async function expandInventory(panel, type) {
@@ -535,7 +629,9 @@ function refreshCashTabs(panel) {
   panel.cashTabs?.destroy();
   const layer = panel.layer("Cash categories");
   panel.cashTabs = layer;
-  layer.image(`CSTab/Tab/${panel.cashTab + 1}`, 272, 17);
+  const tabPath = `CSTab/Tab/${panel.cashTab + 1}`;
+  const tab = layer.image(tabPath, 272, 17);
+  swapCashImage(panel, layer, tab, tabPath);
   for (let index = 0; index < TABS.length; index++) {
     if (index === panel.cashTab) continue;
     const category = TAB_CATEGORIES[index];
@@ -604,7 +700,7 @@ function drawCommodity(panel, layer, record, index) {
   const { template, offer } = record;
   const x = (index % 2) * 206,
     y = 2 + Math.floor(index / 2) * 81;
-  layer.image("CSList/Base", x, y);
+  swapCashImage(panel, layer, layer.image("CSList/Base", x, y), "CSList/Base");
   const selection = layer.image("CSList/ItemIcon", x, y);
   selection.container.visible = panel.cashSelected === offer.sn;
   const row = { sn: offer.sn, selection, controls: [] };
@@ -644,7 +740,13 @@ function drawEmptyCommodities(panel, layer) {
     panel.cashTab === 0 && !panel.cashSearch
       ? `PicturePlate/${panel.cashSubcategory === 1 ? "HowToGift" : "HowTo"}`
       : "PicturePlate/NoItem";
-  layer.image(path, 3, path.endsWith("HowTo") ? 2 : 60);
+  // 僅 NoItem 幾何與台版一致並已輸出；HowTo/HowToGift 不在覆蓋表內，swapCashImage 自動退回英文。
+  swapCashImage(
+    panel,
+    layer,
+    layer.image(path, 3, path.endsWith("HowTo") ? 2 : 60),
+    path,
+  );
 }
 
 function drawCommodityPresentation(layer, record, position) {
@@ -679,20 +781,20 @@ function drawCommodityPresentation(layer, record, position) {
 function drawCommodityPurchaseControls(panel, layer, record, position) {
   const { template, offer } = record;
   const { x, y, wrongGender, controls } = position;
-  controls.push(
-    layer.button("CSList/BtBuy", x + 80, y + 53, {
-      label: t.cashShop.buyItem(template?.name ?? t.cashShop.thisItem),
-      disabled: panel.cashService.pending || wrongGender,
-      action: () => cashPurchaseDialog(panel, [offer.sn]),
-    }),
-  );
-  controls.push(
-    layer.button("CSList/BtGift", x + 119, y + 53, {
-      label: t.cashShop.giftItem(template?.name ?? t.cashShop.thisItem),
-      disabled: panel.cashService.pending || !cashGiftable(offer),
-      action: () => cashGiftDialog(panel, offer.sn),
-    }),
-  );
+  const buy = layer.button("CSList/BtBuy", x + 80, y + 53, {
+    label: t.cashShop.buyItem(template?.name ?? t.cashShop.thisItem),
+    disabled: panel.cashService.pending || wrongGender,
+    action: () => cashPurchaseDialog(panel, [offer.sn]),
+  });
+  swapCashButton(panel, layer, buy, "CSList/BtBuy");
+  controls.push(buy);
+  const gift = layer.button("CSList/BtGift", x + 119, y + 53, {
+    label: t.cashShop.giftItem(template?.name ?? t.cashShop.thisItem),
+    disabled: panel.cashService.pending || !cashGiftable(offer),
+    action: () => cashGiftDialog(panel, offer.sn),
+  });
+  swapCashButton(panel, layer, gift, "CSList/BtGift");
+  controls.push(gift);
 }
 
 function drawCommodityWishlist(panel, layer, offer, position) {
@@ -700,24 +802,20 @@ function drawCommodityWishlist(panel, layer, offer, position) {
   const wished = panel.cashService.store.profile.cash.wishlist.includes(
     offer.sn,
   );
-  controls.push(
-    layer.button(
-      `CSList/${panel.cashTab === 8 ? "BtRemove" : "BtReserve"}`,
-      x + 158,
-      y + 53,
-      {
-        label: panel.cashTab === 8 ? t.cashShop.removeWish : t.cashShop.addWish,
-        disabled: panel.cashTab !== 8 && (offer.category === 8 || wrongGender),
-        action: () => {
-          const wishlist = panel.cashService.store.profile.cash.wishlist;
-          const sns = wished
-            ? wishlist.filter((sn) => sn !== offer.sn)
-            : [...wishlist, offer.sn];
-          cashOutcome(panel, panel.cashService.setWishlist(sns));
-        },
-      },
-    ),
-  );
+  const path = `CSList/${panel.cashTab === 8 ? "BtRemove" : "BtReserve"}`;
+  const wish = layer.button(path, x + 158, y + 53, {
+    label: panel.cashTab === 8 ? t.cashShop.removeWish : t.cashShop.addWish,
+    disabled: panel.cashTab !== 8 && (offer.category === 8 || wrongGender),
+    action: () => {
+      const wishlist = panel.cashService.store.profile.cash.wishlist;
+      const sns = wished
+        ? wishlist.filter((sn) => sn !== offer.sn)
+        : [...wishlist, offer.sn];
+      cashOutcome(panel, panel.cashService.setWishlist(sns));
+    },
+  });
+  swapCashButton(panel, layer, wish, path);
+  controls.push(wish);
 }
 
 function refreshPagination(panel, stage) {

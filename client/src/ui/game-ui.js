@@ -4,6 +4,7 @@ import { UISurface } from "./ui-surface.js";
 import { loadTmsOverlays } from "./ui-window-title-overlay.js";
 import { loadWorldMapOverlay } from "./ui-worldmap-overlay.js";
 import { loadMarketOverlay } from "./ui-market-overlay.js";
+import { loadCashShopOverlay } from "./ui-cashshop-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -218,6 +219,8 @@ export class GameUI {
     // 拍賣場 MTS 燒字繁中覆蓋：惰性載入（首次開拍賣場才 fetch+decode ~0.35 MiB），不進啟動路徑。
     this.tmsMarket = null;
     this.tmsMarketPromise = null;
+    // tmsCashShop / tmsCashShopPromise 惰性建立於 ensureCashShopOverlay（首次開現金商城），
+    // 讀取端一律以真值判斷，未建立時為 undefined 即退回英文；不佔建構子行數。
     this.disposed = false;
     this.visible = true;
     this.drag = null;
@@ -409,6 +412,23 @@ export class GameUI {
       );
     }
     return this.tmsMarketPromise;
+  }
+
+  /**
+   * 惰性載入現金商城 CashShop 燒字繁中覆蓋：首次呼叫才 fetch+decode（不進啟動路徑），之後回
+   * 快取。loadCashShopOverlay 自身吞所有錯誤、恆回覆蓋或 null（缺檔退回英文 CashShop 燒字）。
+   * 回傳解析後的 promise，供 ui-cash-shop.js 於現金商城開啟與載入完成時置換 chrome/分頁/鈕貼圖。
+   */
+  ensureCashShopOverlay() {
+    if (!this.tmsCashShopPromise) {
+      this.tmsCashShopPromise = loadCashShopOverlay(
+        this.controller.signal,
+      ).then((overlay) => {
+        this.tmsCashShop = overlay;
+        return overlay;
+      });
+    }
+    return this.tmsCashShopPromise;
   }
 
   /** The HUD owns common controls and tooltip art borrowed by child surfaces. */
