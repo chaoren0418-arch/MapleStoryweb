@@ -75,11 +75,13 @@ function drawPartySearch(state) {
   state.registration = registered;
   const branch = state.tab === 0 ? "Party" : "PartyMember";
   state.layer.image(`PartySearch/${branch}/party0`, 12, 45);
-  // 區段標頭：平藍#4488bb 補丁 + 白 DOM 字蓋燒字（左側圖示 x12..44 保留不蓋）。
+  // 區段標頭：平藍#4488bb 補丁 + 白 DOM 字蓋整串燒字。量測 v83：圖示 ink 止 x35、
+  // FIND 起 x42（abs）、FIND PARTY MEMBER 迄 x157；補丁左緣 x41（圖示與 F 之間）吃掉
+  // 起首 F，右緣 x289 蓋到底。
   drawRegionCaption(state.layer, {
-    x: 50,
+    x: 41,
     y: 51,
-    width: 238,
+    width: 248,
     height: 16,
     text: state.tab === 0 ? t.partySearch.findParty : t.partySearch.findPartyMember,
     bg: "#4488bb",
@@ -110,14 +112,16 @@ function localizeLevelStrip(layer) {
     bold: true,
   });
   tag.style.borderRadius = "3px";
-  for (const [x, text] of [
-    [92, t.partySearch.levelAbove],
-    [155, t.partySearch.levelUnder],
+  // 量測 v83 party2：box1=56..81、box2=116..141（abs）；ABOVE=85..109、UNDER=145..168。
+  // 白底蓋塊吃掉整個燒字 bbox（避開框與數字）：以上 84..114（框間）、以下 143..169（框右到條尾）。
+  for (const [x, width, text] of [
+    [84, 30, t.partySearch.levelAbove],
+    [143, 26, t.partySearch.levelUnder],
   ]) {
     drawRegionCaption(layer, {
       x,
       y: 85,
-      width: 28,
+      width,
       height: 16,
       text,
       bg: "#ffffff",
