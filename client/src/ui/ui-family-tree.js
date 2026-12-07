@@ -4,14 +4,61 @@ import {
   socialView,
   replaceSocialLayer,
   socialText,
-  socialButton,
   requestTarget,
   confirmSocial,
   admitted,
   socialPrompt,
   runSocialAction,
 } from "./ui-social-controls.js";
+import { captionButton } from "./ui-caption-button.js";
+import { drawRegionCaption } from "./ui-caption.js";
 import { t } from "../online/i18n.js";
+
+// 繁中文字層：量 v83 FamilyTree backgrnd(578×386)燒字 bbox 一次蓋滿再疊 DOM 文字。
+// 盒標頭「Total Family Members」深棕底/淡褐字；Leader/Senior/Junior 橘金圓角標籤（白字），
+// 色/座標取自像素採樣。backgrnd 繪於 layer 原點，座標即像素。
+const FTREE_ORANGE = "linear-gradient(#ffc040,#e59100)";
+const FTREE_LABELS = [
+  { x: 8, y: 16, w: 118, h: 13, key: "totalMembers", bg: "#2b2113", color: "#d8b488", align: "center" },
+  { x: 181, y: 44, w: 41, h: 14, key: "leader", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
+  { x: 183, y: 150, w: 40, h: 14, key: "senior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
+  { x: 44, y: 253, w: 37, h: 14, key: "junior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
+  { x: 329, y: 253, w: 37, h: 14, key: "junior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
+];
+
+function localizeFamilyTreeChrome(layer) {
+  for (const spec of FTREE_LABELS) {
+    const element = drawRegionCaption(layer, {
+      x: spec.x,
+      y: spec.y,
+      width: spec.w,
+      height: spec.h,
+      text: t.familyTree[spec.key],
+      bg: spec.bg,
+      color: spec.color,
+      align: spec.align,
+      size: 11,
+      bold: true,
+    });
+    if (spec.radius) element.style.borderRadius = `${spec.radius}px`;
+  }
+}
+
+// 繁中字框鈕（FamilyTree 文字鈕 → captionButton tan variant）；全窗每次 refresh 重畫。
+function ftButton(state, cfg) {
+  const on =
+    typeof cfg.enabled === "function" ? cfg.enabled() : cfg.enabled !== false;
+  captionButton(state.layer, {
+    x: cfg.x,
+    y: cfg.y,
+    width: cfg.width,
+    variant: "tan",
+    label: cfg.label,
+    ariaLabel: cfg.aria,
+    disabled: state.pending || state.view.busy || !on,
+    action: () => runSocialAction(state, cfg.action),
+  });
+}
 
 // Maplestory_UNPACKED.exe00809ab9: type0x1c, (111,107),578×386, depth10.
 // 00be2778..00be27cc /0080acd3: eleven133×34 plate hit rectangles.
@@ -92,6 +139,7 @@ function treeSlots(tree) {
 
 function drawFamilyTree(state) {
   replaceSocialLayer(state, "FamilyTree/backgrnd");
+  localizeFamilyTreeChrome(state.layer);
   state.tree = familyTreeView(state.social, state.rootId);
   if (!state.tree.ok) {
     socialText(
@@ -273,19 +321,21 @@ function inviteJunior(state) {
 
 function drawTreeControls(state) {
   // 00809ccc constructs only these two controls; arrows/connectors belong to backgrnd.
-  socialButton(state, {
-    path: "FamilyTree/BtJuniorEntry",
+  ftButton(state, {
     x: 21,
     y: 57,
-    label: t.familyTree.addJunior,
+    width: 48,
+    label: t.familyTree.addBtn,
+    aria: t.familyTree.addJunior,
     enabled: () => canInvite(state),
     action: () => inviteJunior(state),
   });
-  socialButton(state, {
-    path: "FamilyTree/BtBye",
+  ftButton(state, {
     x: 71,
     y: 57,
-    label: t.familyTree.sever,
+    width: 48,
+    label: t.familyTree.severBtn,
+    aria: t.familyTree.sever,
     enabled: () => ownsRoot(state) && admitted(state, "family.sever"),
     action: () => severRelationship(state, state.selected),
   });

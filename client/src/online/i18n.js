@@ -473,6 +473,14 @@ export const t = {
     chooseSever: "請選擇你自己的師父或直屬徒弟。",
     severConfirm: (name) =>
       `要解除與 ${name} 的家族關係嗎？本地家族系統會套用其楓幣與聲望花費。`,
+    // 文字層（DOM 文字取代 v83 UIWindow.img/FamilyTree backgrnd 燒字盒標頭/橘色角色標籤）；
+    // addBtn/severBtn 為字框鈕可見短字（addJunior/sever 沿用作 aria）。
+    totalMembers: "總家族成員",
+    leader: "族長",
+    senior: "師父",
+    junior: "徒弟",
+    addBtn: "新增",
+    severBtn: "解除",
   },
 
   // 能力值視窗 (ui-stat.js)

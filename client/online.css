@@ -779,3 +779,19 @@
   color: #6a5a30;
   background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
 }
+/* tan：v83 FamilyTree BtJuniorEntry/BtBye（褐色木質面、深字；像素採樣 #aa8866/#ddbb88）。 */
+.maple-ui-caption-btn--tan {
+  color: #3f2e1c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(#ccad82, #aa8866 50%, #e0c090);
+}
+.maple-ui-caption-btn--tan:hover:not(:disabled) {
+  background: linear-gradient(#dcc094, #bb9977 50%, #eed0a0);
+}
+.maple-ui-caption-btn--tan:active:not(:disabled) {
+  background: linear-gradient(#8a6e4e, #776650 50%, #a08860);
+}
+.maple-ui-caption-btn--tan:disabled {
+  color: #6a5a4a;
+  background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
+}
