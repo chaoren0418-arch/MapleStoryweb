@@ -309,9 +309,11 @@ export class GameUI {
       const overlays = await loadTmsOverlays(signal).catch(() => ({
         windows: null,
         tabs: null,
+        hud: null,
       }));
       this.tmsWindows = overlays.windows;
       this.tmsTabs = overlays.tabs;
+      this.tmsHud = overlays.hud;
     }
     const combined = this.beginHudPreparation(signal);
     const controller = this.prepareController;

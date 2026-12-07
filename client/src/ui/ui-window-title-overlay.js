@@ -53,6 +53,31 @@ async function decodeTmsTabs(tabs) {
 }
 
 /**
+ * 解碼右下 HUD 文字按鈕（BtShop/BtNPT/BtMenu/BtShort）各狀態的台版繁中圖，供 GPU 貼圖替換
+ * （ui-surface.js swapButtonArt）。StatusBar 是 GPU 繪製、無 Canvas2D 光柵，故不走 rasterImage。
+ * 回傳 `{ 按鈕: { 狀態: {image,w,h} } }`；單張失敗略過該狀態，整段缺則回 null（退回英文）。
+ */
+async function decodeTmsHud(hud) {
+  const out = Object.create(null);
+  for (const [btn, states] of Object.entries(hud)) {
+    const decoded = Object.create(null);
+    for (const [state, entry] of Object.entries(states)) {
+      try {
+        decoded[state] = {
+          image: await decodeImage(entry.png),
+          w: entry.w,
+          h: entry.h,
+        };
+      } catch {
+        // 單張狀態解碼失敗：該狀態保留英文，其餘照常。
+      }
+    }
+    if (Object.keys(decoded).length) out[btn] = decoded;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
  * 載入台版繁中覆蓋：視窗整張／標題列 backgrnd 表（windows，供 overlayWindowTitle 的 DOM
  * 疊圖）＋ 內文獨立精靈的解碼圖（tabs，供 tabLabel 的光柵逐精靈替換）。缺檔／解析失敗
  * 皆靜默退回英文，絕不破壞視窗。
@@ -60,13 +85,14 @@ async function decodeTmsTabs(tabs) {
 export async function loadTmsOverlays(signal) {
   try {
     const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
-    if (!response.ok) return { windows: null, tabs: null };
+    if (!response.ok) return { windows: null, tabs: null, hud: null };
     const data = await response.json();
-    if (!data || !data.windows) return { windows: null, tabs: null };
+    if (!data || !data.windows) return { windows: null, tabs: null, hud: null };
     const tabs = data.tabs ? await decodeTmsTabs(data.tabs) : null;
-    return { windows: data.windows, tabs };
+    const hud = data.hud ? await decodeTmsHud(data.hud) : null;
+    return { windows: data.windows, tabs, hud };
   } catch {
-    return { windows: null, tabs: null }; // 缺檔 / 網路 / 解析失敗：退回英文
+    return { windows: null, tabs: null, hud: null }; // 缺檔 / 網路 / 解析失敗：退回英文
   }
 }
 

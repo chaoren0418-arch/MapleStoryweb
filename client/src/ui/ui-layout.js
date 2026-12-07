@@ -51,7 +51,7 @@ export function layoutHud(panel, index) {
   panel.image("base/backgrnd", 0, 529);
   layoutGauges(panel);
   for (const [path, x, y, target] of HUD_BUTTONS) {
-    panel.button(path, x, y, {
+    const control = panel.button(path, x, y, {
       label:
         target === "GameLogs"
           ? t.inv.gameLogs
@@ -67,6 +67,10 @@ export function layoutHud(panel, index) {
             : null,
       action: () => panel.owner.activate(target),
     });
+    // 右下 HUD 文字按鈕（SHOP/TRADE/MENU/SHORT-CUT）換台版繁中 GPU 貼圖；缺台版圖或幾何
+    // 不符時 swapButtonArt 自動退回英文。小圖示鍵無文字、v83 與台版像素相同，不在表內。
+    const art = panel.owner.tmsHud?.[path];
+    if (art) panel.swapButtonArt(control, art);
   }
   panel.quickControl = panel.button("QuickSlot", 768, HUD_TOP, {
     label: t.inv.quickSlots,

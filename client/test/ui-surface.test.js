@@ -69,3 +69,36 @@ test("focus art and hit plane encompass later state frames after repositioning",
     globalThis.document = previous;
   }
 });
+
+// swapButtonArt 的幾何閘門：寬不符或高差 >1px、或 images 無該狀態 → 不換該狀態、不丟錯、
+// 原貼圖不動（原物件不建 Pixi 貼圖，故此測不觸碰 Pixi）。相符狀態的實際換圖以進遊戲驗證。
+function swapControl(states) {
+  const control = { states: {} };
+  for (const [name, [w, h]] of Object.entries(states)) {
+    control.states[name] = { sprites: [{ texture: { width: w, height: h } }] };
+  }
+  return control;
+}
+
+test("swapButtonArt rejects mismatched geometry and keeps English art", () => {
+  const panel = { cleanups: [] };
+  const control = swapControl({
+    normal: [54, 34],
+    mouseOver: [54, 34],
+    disabled: [54, 34],
+  });
+  const original = {
+    normal: control.states.normal.sprites[0].texture,
+    mouseOver: control.states.mouseOver.sprites[0].texture,
+  };
+  const image = { tms: true };
+  const swapped = UISurface.prototype.swapButtonArt.call(panel, control, {
+    normal: { image, w: 60, h: 34 }, // 寬不符 → 拒
+    mouseOver: { image, w: 54, h: 37 }, // 高差 3px (>1) → 拒
+    // disabled 無台版圖 → 跳過
+  });
+  expect(swapped).toBe(0);
+  expect(control.states.normal.sprites[0].texture).toBe(original.normal);
+  expect(control.states.mouseOver.sprites[0].texture).toBe(original.mouseOver);
+  expect(panel.cleanups.length).toBe(0);
+});

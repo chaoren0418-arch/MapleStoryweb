@@ -91,6 +91,36 @@ export class UISurface {
     return sprite;
   }
 
+  /**
+   * 把 GPU 繪製 HUD（StatusBar，無 Canvas2D 光柵）英文文字按鈕的各狀態貼圖，換成外部解碼
+   * 的台版繁中點陣（購物商場／拍賣／目錄／熱鍵選項）。每狀態一組自有 ImageSource/Texture
+   * （nearest、1:1），只在台版圖幾何與原始狀態相符（寬相等、高差 ≤1px）時替換該狀態，否則
+   * 保留英文——與 --tms-ui 的幾何閘門同精神，但於 runtime 完成、不動 assetBuildId。按鈕的
+   * 命中區、座標、狀態切換邏輯皆不變；只換精靈貼圖。回傳成功替換的狀態數。
+   * @param {UIControl} control panel.button(...) 回傳的控制。
+   * @param {Record<string, {image: CanvasImageSource, w: number, h: number}>} images state→解碼圖。
+   */
+  swapButtonArt(control, images) {
+    let swapped = 0;
+    for (const state in control.states) {
+      const art = images[state];
+      const sprite = control.states[state]?.sprites?.[0];
+      if (!art || !sprite?.texture) continue;
+      const width = Math.round(sprite.texture.width);
+      const height = Math.round(sprite.texture.height);
+      if (art.w !== width || Math.abs(art.h - height) > 1) continue;
+      const source = new ImageSource({
+        resource: art.image,
+        scaleMode: "nearest",
+      });
+      const texture = new Texture({ source });
+      sprite.texture = texture;
+      this.cleanups.push(() => texture.destroy(true));
+      swapped++;
+    }
+    return swapped;
+  }
+
   /** Extract a single authored canvas once at load time; the caller owns the bounded mask. */
   alphaMask(path) {
     const asset = this.assets[path];

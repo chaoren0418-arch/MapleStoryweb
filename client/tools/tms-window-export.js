@@ -65,6 +65,16 @@ const RASTER_SPRITES = (() => {
   return paths;
 })();
 
+// 右下 HUD 狀態列（StatusBar.img，GPU 繪製、無 Canvas2D 光柵，故不能用 rasterImage/DOM 疊圖）
+// 的繁中文字按鈕。只有這 4 顆把英文字燒進精靈（SHOP/TRADE/MENU/SHORT-CUT）；台版 v113
+// 同名精靈為繁中（購物商場／拍賣／目錄／熱鍵選項），且幾何與 v83 相同（54x34，部分狀態
+// 差 1px），可於 runtime 直接替換 GPU 貼圖（ui-surface.js swapButtonArt，幾何相符才換）。
+// 其餘小圖示鍵（EquipKey/InvenKey/StatKey/SkillKey/KeySet/BtClaim/QuickSlot）v83 與台版像素
+// 完全相同、無文字，不匯出。來源為 StatusBar.img（非 UIWindow）。
+const HUD_BUTTONS = ["BtShop", "BtNPT", "BtMenu", "BtShort"];
+const HUD_STATES = ["normal", "mouseOver", "pressed", "disabled"];
+const STATUS_IMAGE = "StatusBar.img";
+
 function openImage(archivePath, version, iv, imageName) {
   const read = () => {
     const archive = new WzArchive(archivePath, version);
@@ -132,6 +142,28 @@ function exportTabs(roots, tabs, report) {
   }
 }
 
+// HUD 文字按鈕（StatusBar.img）：各狀態原尺寸匯出；runtime 幾何相符才換 GPU 貼圖。
+function exportHud(statusRoot, hud, report) {
+  if (!statusRoot) {
+    report.hudMissing.push(STATUS_IMAGE);
+    return;
+  }
+  for (const btn of HUD_BUTTONS) {
+    const states = Object.create(null);
+    for (const state of HUD_STATES) {
+      const node = canvasAt(statusRoot, `${btn}/${state}/0`);
+      if (node) states[state] = encodeCanvas(node);
+    }
+    const names = Object.keys(states);
+    if (!names.length) {
+      report.hudMissing.push(btn);
+      continue;
+    }
+    hud[btn] = states;
+    report.hud.push(`${btn} (${names.join("/")})`);
+  }
+}
+
 // 視窗 backgrnd：整張匯出；runtime 寬+高都符→整張換，只有寬符→裁成頂部標題列。
 function exportWindows(roots, windows, stripHeight, report) {
   for (const name of WINDOWS) {
@@ -157,7 +189,15 @@ export function exportTmsWindows({
 
   const windows = Object.create(null);
   const tabs = Object.create(null);
-  const report = { exported: [], missing: [], tabs: [], tabsMissing: [] };
+  const hud = Object.create(null);
+  const report = {
+    exported: [],
+    missing: [],
+    tabs: [],
+    tabsMissing: [],
+    hud: [],
+    hudMissing: [],
+  };
 
   withWzIV(iv, () => {
     const roots = Object.create(null);
@@ -166,12 +206,15 @@ export function exportTmsWindows({
     }
     exportTabs(roots, tabs, report);
     exportWindows(roots, windows, stripHeight, report);
+    exportHud(openImage(uiWz, version, iv, STATUS_IMAGE), hud, report);
   });
 
   report.exported.sort();
   report.missing.sort();
   report.tabs.sort();
   report.tabsMissing.sort();
+  report.hud.sort();
+  report.hudMissing.sort();
   return {
     schemaVersion: 2,
     source: `${source} (TMS v${version})`,
@@ -180,6 +223,7 @@ export function exportTmsWindows({
     stripHeight,
     windows,
     tabs,
+    hud,
     report,
   };
 }
@@ -240,6 +284,13 @@ async function main() {
   if (result.report.tabsMissing.length) {
     console.log(
       `  tab labels missing ${result.report.tabsMissing.length}: ${result.report.tabsMissing.join(", ")}`,
+    );
+  }
+  console.log(`  HUD buttons ${result.report.hud.length}:`);
+  for (const line of result.report.hud) console.log(`    ${line}`);
+  if (result.report.hudMissing.length) {
+    console.log(
+      `  HUD buttons missing ${result.report.hudMissing.length}: ${result.report.hudMissing.join(", ")}`,
     );
   }
 }
