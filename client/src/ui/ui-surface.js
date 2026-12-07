@@ -121,6 +121,34 @@ export class UISurface {
     return swapped;
   }
 
+  /**
+   * 把一般 GPU 精靈（panel.image / stateImage 回傳的 EntityAnimation，以單張貼圖繪製的標籤）
+   * 換成外部解碼的台版繁中點陣，並置中吸收尺寸差（台版繁中字通常比 v83 英文高）。供「無獨立
+   * backgrnd 標題帶、以單張精靈繪製標題」的 local window 使用（WorldMap 世界地圖 / MiniMap 小地圖）。
+   * 換的是同一精靈的 texture → 英文被直接取代、無殘留，不需不透明底。自有 ImageSource/Texture、
+   * panel 銷毀時釋放。幾何不設閘門（台版繁中字較大、必然尺寸不符）。
+   * @param {import("../rendering/animation.js").EntityAnimation} animation panel.image(...) 回傳。
+   * @param {{image: CanvasImageSource, w: number, h: number}} art 台版解碼圖。
+   * @returns {boolean} 是否成功替換。
+   */
+  swapImageArt(animation, art) {
+    const sprite = animation?.sprites?.[0];
+    if (!art || !sprite?.texture) return false;
+    const oldW = Math.round(sprite.texture.width);
+    const oldH = Math.round(sprite.texture.height);
+    const source = new ImageSource({
+      resource: art.image,
+      scaleMode: "nearest",
+    });
+    const texture = new Texture({ source });
+    sprite.texture = texture;
+    // 置中吸收尺寸差：台版較大時向左上移半個差，讓繁中字疊在原英文標籤中心。
+    animation.container.position.x -= Math.round((art.w - oldW) / 2);
+    animation.container.position.y -= Math.round((art.h - oldH) / 2);
+    this.cleanups.push(() => texture.destroy(true));
+    return true;
+  }
+
   /** Extract a single authored canvas once at load time; the caller owns the bounded mask. */
   alphaMask(path) {
     const asset = this.assets[path];

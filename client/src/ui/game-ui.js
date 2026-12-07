@@ -319,6 +319,7 @@ export class GameUI {
       this.tmsTabs = overlays.tabs;
       this.tmsHud = overlays.hud;
       this.tmsHelp = overlays.help;
+      this.tmsImages = overlays.images;
     }
     this.applyTmsHelp(index);
     const combined = this.beginHudPreparation(signal);

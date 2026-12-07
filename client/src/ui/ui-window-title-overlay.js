@@ -82,12 +82,38 @@ async function decodeTmsHud(hud) {
 }
 
 /**
+ * 解碼一般 GPU 精靈標籤（WorldMap/MiniMap 標題）的台版繁中圖，供 UISurface.swapImageArt 置中換
+ * 貼圖。回傳 `{ runtime鍵: {image,w,h} }`；單張失敗略過該精靈，整段缺則回 null（該標籤退回英文）。
+ */
+async function decodeTmsImages(images) {
+  const out = Object.create(null);
+  for (const [key, entry] of Object.entries(images)) {
+    try {
+      out[key] = {
+        image: await decodeImage(entry.png),
+        w: entry.w,
+        h: entry.h,
+      };
+    } catch {
+      // 單張解碼失敗：該標籤保留英文，其餘照常。
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
  * 載入台版繁中覆蓋：視窗整張／標題列 backgrnd 表（windows，供 overlayWindowTitle 的 DOM
- * 疊圖）＋ 內文獨立精靈的解碼圖（tabs，供 tabLabel 的光柵逐精靈替換）。缺檔／解析失敗
- * 皆靜默退回英文，絕不破壞視窗。
+ * 疊圖）＋ 內文獨立精靈的解碼圖（tabs，供 tabLabel 的光柵逐精靈替換）＋ HUD 文字鈕（hud）
+ * ＋ 一般精靈標籤（images，供 swapImageArt）＋ 提示文字（help）。缺檔／解析失敗皆靜默退回英文。
  */
 export async function loadTmsOverlays(signal) {
-  const empty = { windows: null, tabs: null, hud: null, help: null };
+  const empty = {
+    windows: null,
+    tabs: null,
+    hud: null,
+    help: null,
+    images: null,
+  };
   try {
     const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
     if (!response.ok) return empty;
@@ -95,9 +121,10 @@ export async function loadTmsOverlays(signal) {
     if (!data || !data.windows) return empty;
     const tabs = data.tabs ? await decodeTmsTabs(data.tabs) : null;
     const hud = data.hud ? await decodeTmsHud(data.hud) : null;
+    const images = data.images ? await decodeTmsImages(data.images) : null;
     // help 是純文字資料（ToolTipHelp Game/Button → {title,description}），無需解碼。
     const help = data.help && Object.keys(data.help).length ? data.help : null;
-    return { windows: data.windows, tabs, hud, help };
+    return { windows: data.windows, tabs, hud, help, images };
   } catch {
     return empty; // 缺檔 / 網路 / 解析失敗：退回英文
   }

@@ -128,7 +128,11 @@ function border(panel) {
     height: 18,
   });
   panel.image(`${prefix}7`, right, bottom);
-  panel.image("WorldMapUI/title", 15, 10);
+  // 標題「WORLD MAP」燒在 WorldMapUI/title 單張精靈（非 backgrnd 標題帶）→ 以台版繁中圖
+  // 置中換貼圖（世界地圖）。缺台版圖時 swapImageArt 不執行、保留英文。
+  const title = panel.image("WorldMapUI/title", 15, 10);
+  const titleArt = panel.owner.tmsImages?.["WorldMapUI/title"];
+  if (titleArt) panel.swapImageArt(title, titleArt);
 }
 
 function spotLabel(panel, spot) {

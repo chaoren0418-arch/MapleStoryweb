@@ -96,6 +96,16 @@ const STATUS_IMAGE = "StatusBar.img";
 // 提示框繁中，不動 assetBuildId、不經萃取。鍵與 ui-data.js buttonHelp 相同（v83↔台版 17 鍵一致）。
 const STRING_IMAGE = "ToolTipHelp.img";
 
+// 一般 GPU 精靈（非 backgrnd 標題帶、非 button）的台版繁中圖：以 UISurface.swapImageArt 置中換
+// 貼圖（台版繁中字較 v83 英文高，例 WORLD MAP 53x5→世界地圖 56x14、MINI MAP 40x5→小地圖 47x14）。
+// 供無獨立 backgrnd 標題帶、以單張精靈繪製標題的 local window（WorldMap/MiniMap）。
+// 格式 [WZ 路徑(UIWindow.img 內), runtime 鍵]：WorldMap UI 於 runtime 前綴 WorldMapUI，
+// 但 WZ 節點為 UIWindow.img/WorldMap（見 worldmap-data.js），故需對映。
+const IMAGE_SPRITES = [
+  ["WorldMap/title", "WorldMapUI/title"],
+  ["MiniMap/title", "MiniMap/title"],
+];
+
 function openImage(archivePath, version, iv, imageName) {
   const read = () => {
     const archive = new WzArchive(archivePath, version);
@@ -221,6 +231,20 @@ function exportHud(statusRoot, hud, report) {
   }
 }
 
+// 一般 GPU 精靈標籤（WorldMap/MiniMap 標題）：原尺寸匯出；runtime swapImageArt 置中換、吸收尺寸差。
+function exportImages(roots, images, report) {
+  for (const [wzPath, key] of IMAGE_SPRITES) {
+    const node = findCanvas(roots, wzPath);
+    if (!node) {
+      report.imagesMissing.push(key);
+      continue;
+    }
+    const entry = encodeCanvas(node);
+    images[key] = entry;
+    report.images.push(`${key} (${entry.w}x${entry.h})`);
+  }
+}
+
 // 視窗 backgrnd：整張匯出；runtime 寬+高都符→整張換，只有寬符→裁成頂部標題列。
 function exportWindows(roots, windows, stripHeight, report) {
   for (const name of WINDOWS) {
@@ -233,6 +257,21 @@ function exportWindows(roots, windows, stripHeight, report) {
     windows[name] = { ...entry, titleStrip: stripHeight };
     report.exported.push(`${name} (${entry.w}x${entry.h})`);
   }
+}
+
+function emptyReport() {
+  return {
+    exported: [],
+    missing: [],
+    tabs: [],
+    tabsMissing: [],
+    hud: [],
+    hudMissing: [],
+    help: [],
+    helpMissing: [],
+    images: [],
+    imagesMissing: [],
+  };
 }
 
 export function exportTmsWindows({
@@ -249,16 +288,8 @@ export function exportTmsWindows({
   const tabs = Object.create(null);
   const hud = Object.create(null);
   const help = Object.create(null);
-  const report = {
-    exported: [],
-    missing: [],
-    tabs: [],
-    tabsMissing: [],
-    hud: [],
-    hudMissing: [],
-    help: [],
-    helpMissing: [],
-  };
+  const images = Object.create(null);
+  const report = emptyReport();
 
   withWzIV(iv, () => {
     const roots = Object.create(null);
@@ -266,6 +297,7 @@ export function exportTmsWindows({
       roots[imageName] = openImage(uiWz, version, iv, imageName);
     }
     exportTabs(roots, tabs, report);
+    exportImages(roots, images, report);
     exportWindows(roots, windows, stripHeight, report);
     exportHud(openImage(uiWz, version, iv, STATUS_IMAGE), hud, report);
     exportHelp(
@@ -277,16 +309,9 @@ export function exportTmsWindows({
     );
   });
 
-  report.exported.sort();
-  report.missing.sort();
-  report.tabs.sort();
-  report.tabsMissing.sort();
-  report.hud.sort();
-  report.hudMissing.sort();
-  report.help.sort();
-  report.helpMissing.sort();
+  for (const list of Object.values(report)) list.sort();
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     source: `${source} (TMS v${version})`,
     iv,
     version,
@@ -295,6 +320,7 @@ export function exportTmsWindows({
     tabs,
     hud,
     help,
+    images,
     report,
   };
 }
@@ -342,36 +368,25 @@ async function main() {
     stripHeight,
   });
   await Bun.write(resolve(flags.out), JSON.stringify(result) + "\n");
-  console.log(`TMS window title strips → ${resolve(flags.out)}`);
-  console.log(`  exported ${result.report.exported.length}:`);
-  for (const line of result.report.exported) console.log(`    ${line}`);
-  if (result.report.missing.length) {
-    console.log(
-      `  missing ${result.report.missing.length}: ${result.report.missing.join(", ")}`,
-    );
+  printReport(result, resolve(flags.out));
+}
+
+function printSection(label, list, missing) {
+  console.log(`  ${label} ${list.length}:`);
+  for (const line of list) console.log(`    ${line}`);
+  if (missing.length) {
+    console.log(`  ${label} missing ${missing.length}: ${missing.join(", ")}`);
   }
-  console.log(`  tab labels ${result.report.tabs.length}:`);
-  for (const line of result.report.tabs) console.log(`    ${line}`);
-  if (result.report.tabsMissing.length) {
-    console.log(
-      `  tab labels missing ${result.report.tabsMissing.length}: ${result.report.tabsMissing.join(", ")}`,
-    );
-  }
-  console.log(`  HUD buttons ${result.report.hud.length}:`);
-  for (const line of result.report.hud) console.log(`    ${line}`);
-  if (result.report.hudMissing.length) {
-    console.log(
-      `  HUD buttons missing ${result.report.hudMissing.length}: ${result.report.hudMissing.join(", ")}`,
-    );
-  }
-  console.log(
-    `  help (ToolTipHelp Game/Button) ${result.report.help.length}: ${result.report.help.join(", ")}`,
-  );
-  if (result.report.helpMissing.length) {
-    console.log(
-      `  help missing ${result.report.helpMissing.length}: ${result.report.helpMissing.join(", ")}`,
-    );
-  }
+}
+
+function printReport(result, outPath) {
+  const r = result.report;
+  console.log(`TMS window title strips → ${outPath}`);
+  printSection("windows", r.exported, r.missing);
+  printSection("tab labels", r.tabs, r.tabsMissing);
+  printSection("HUD buttons", r.hud, r.hudMissing);
+  printSection("help (ToolTipHelp Game/Button)", r.help, r.helpMissing);
+  printSection("images", r.images, r.imagesMissing);
 }
 
 if (import.meta.main) await main();

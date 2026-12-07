@@ -102,3 +102,19 @@ test("swapButtonArt rejects mismatched geometry and keeps English art", () => {
   expect(control.states.mouseOver.sprites[0].texture).toBe(original.mouseOver);
   expect(panel.cleanups.length).toBe(0);
 });
+
+// swapImageArt 的防呆：無台版圖、精靈無 texture、無精靈、animation 為 null → 回 false、不丟錯、
+// 不建 Pixi 貼圖（故此測不觸碰 Pixi）。實際換貼圖 + 置中位移以進遊戲驗證（WorldMap/MiniMap 標題）。
+test("swapImageArt skips when art or sprite texture is missing", () => {
+  const panel = { cleanups: [] };
+  const swap = (animation, art) =>
+    UISurface.prototype.swapImageArt.call(panel, animation, art);
+  const art = { image: { tms: true }, w: 56, h: 14 };
+  expect(swap({ sprites: [{ texture: { width: 53, height: 5 } }] }, null)).toBe(
+    false,
+  );
+  expect(swap({ sprites: [{}] }, art)).toBe(false);
+  expect(swap({ sprites: [] }, art)).toBe(false);
+  expect(swap(null, art)).toBe(false);
+  expect(panel.cleanups.length).toBe(0);
+});

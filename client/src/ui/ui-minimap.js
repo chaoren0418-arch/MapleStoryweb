@@ -152,6 +152,14 @@ function windowControls(panel, layer) {
   });
 }
 
+/** 標題「MINI MAP」燒在 MiniMap/title 單張精靈 → 以台版繁中圖置中換貼圖（小地圖）；
+ *  缺台版圖時 swapImageArt 不執行、保留英文。 */
+function drawMinimapTitle(frame) {
+  const title = frame.image("MiniMap/title", 8, 10);
+  const titleArt = frame.owner.tmsImages?.["MiniMap/title"];
+  if (titleArt) frame.swapImageArt(title, titleArt);
+}
+
 /** Window size is bounded browser policy; original pixels are cropped, never rescaled. */
 export function rebuildMinimap(panel) {
   //00855d02/00858344 display title-only without a canvas, retaining the saved mode.
@@ -163,7 +171,7 @@ export function rebuildMinimap(panel) {
   frame.root.zIndex = -1;
   drawFrame(panel, frame);
   windowControls(panel, frame);
-  if (panel.minimapDisplayMode !== 2) frame.image("MiniMap/title", 8, 10);
+  if (panel.minimapDisplayMode !== 2) drawMinimapTitle(frame);
   const top = panel.minimapDisplayMode === 0 ? 72 : 29;
   const mapWidth = Math.min(
     panel.width - 12,
