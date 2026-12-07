@@ -747,6 +747,9 @@ export const t = {
   quit: "離開",
   findLoginId: "尋找帳號",
   findPassword: "尋找密碼",
+  // 登入木牌英文燒字（Login ID/Password，燒在 MapLogin 底圖、非獨立精靈）的繁中 DOM 疊字
+  // （方案 c，見 login.js buildMupaiLabels / online.css .online-login-mupai）。
+  loginBoard: { account: "帳號", password: "密碼" },
   signInPrompt: "請使用你的伺服器帳號登入。",
   preparingSignIn: "正在準備登入視窗…",
 

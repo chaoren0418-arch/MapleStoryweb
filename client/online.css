@@ -156,6 +156,30 @@
 .online-login-account .online-login-label {
   display: none;
 }
+/* 方案 (c)：登入木牌英文燒字（Login ID/Password/Find login ID）的繁中 DOM 疊字。
+   不透明木紋底蓋住底圖英文，米白字仿原燒字。座標見 login.js buildMupaiLabels；
+   底色/字級可實機微調（木紋底色 --mupai-wood）。 */
+.online-login-account .online-login-mupai {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+  font:
+    13px / 1 Arial,
+    "Microsoft JhengHei",
+    "Noto Sans TC",
+    sans-serif;
+  color: #f6edd4;
+  background: var(--mupai-wood, #9a6531);
+  text-shadow: 0 1px 0 #5a3a18;
+  letter-spacing: 1px;
+}
+.online-login-account .online-login-mupai-link {
+  font-size: 12px;
+  letter-spacing: 0;
+}
 .online-login-submit {
   position: absolute;
   left: 213px;

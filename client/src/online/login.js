@@ -250,7 +250,35 @@ export class OnlineLogin {
     this.accountStage = stage;
     stage.append(form);
     this.buildAccountTools(stage);
+    this.buildMupaiLabels(stage);
     body.append(stage);
+  }
+
+  /** 方案 (c)：登入木牌英文燒字（Login ID / Password / Find login ID）以繁中 DOM 文字疊蓋。
+   *  這些英文燒在 MapLogin.img 底圖、非獨立精靈，台版 v113 登入已改版無對應繁中圖可換，故於
+   *  帳密輸入框左側與復原鈕上疊不透明木紋底 + 繁中字。輸入框/按鈕本身已有 aria，疊字 aria-hidden。
+   *  座標與木紋底色實機量於 login scene（800x600 視窗座標），走 online.css 可微調。 */
+  buildMupaiLabels(stage) {
+    for (const [text, x, y, w, h, link] of [
+      [t.loginBoard.account, 411, 237, 60, 17, false],
+      [t.loginBoard.password, 411, 265, 60, 17, false],
+      [t.findLoginId, 554, 301, 82, 22, true],
+      [t.findPassword, 636, 302, 72, 22, true],
+    ]) {
+      const label = element(
+        "span",
+        link
+          ? "online-login-mupai online-login-mupai-link"
+          : "online-login-mupai",
+        text,
+      );
+      label.setAttribute("aria-hidden", "true");
+      label.style.left = `${x}px`;
+      label.style.top = `${y}px`;
+      label.style.width = `${w}px`;
+      label.style.height = `${h}px`;
+      stage.append(label);
+    }
   }
 
   /** 0062054a positions these controls relative to Title's world(10,-80) window. */
