@@ -64,16 +64,33 @@ function coverContext(panel, service, itemId, event) {
   layer.image("MonsterBook/ContextMenu/c", x, y + 19);
   layer.image("MonsterBook/ContextMenu/s", x, y + 32);
   const view = service.snapshot();
-  layer.button("MonsterBook/ContextMenu/BtRegister", x + 2, y + 3, {
-    label: t.monsterBook.registerCover,
-    disabled: !view.cards[itemId] || view.cover === itemId,
-    action: () => chooseCover(panel, service, itemId),
-  });
-  layer.button("MonsterBook/ContextMenu/BtRelease", x + 2, y + 18, {
-    label: t.monsterBook.releaseCover,
-    disabled: view.cover === 0,
-    action: () => chooseCover(panel, service, 0),
-  });
+  const buttons = panel.owner.tmsMonsterBook?.buttons;
+  const register = layer.button(
+    "MonsterBook/ContextMenu/BtRegister",
+    x + 2,
+    y + 3,
+    {
+      label: t.monsterBook.registerCover,
+      disabled: !view.cards[itemId] || view.cover === itemId,
+      action: () => chooseCover(panel, service, itemId),
+    },
+  );
+  const release = layer.button(
+    "MonsterBook/ContextMenu/BtRelease",
+    x + 2,
+    y + 18,
+    {
+      label: t.monsterBook.releaseCover,
+      disabled: view.cover === 0,
+      action: () => chooseCover(panel, service, 0),
+    },
+  );
+  if (buttons) {
+    const registerArt = buttons["MonsterBook/ContextMenu/BtRegister"];
+    const releaseArt = buttons["MonsterBook/ContextMenu/BtRelease"];
+    if (registerArt) layer.swapButtonArt(register, registerArt);
+    if (releaseArt) layer.swapButtonArt(release, releaseArt);
+  }
   layer.renderArtwork();
 }
 
@@ -125,9 +142,11 @@ function drawCard(panel, layer, service, entry) {
   );
 }
 
-function drawSummary(layer, service) {
+function drawSummary(panel, layer, service) {
   const view = service.snapshot();
-  layer.image("MonsterBook/infoPage", 40, 30);
+  const infoPage = layer.image("MonsterBook/infoPage", 40, 30);
+  const infoArt = panel.owner.tmsMonsterBook?.images?.["MonsterBook/infoPage"];
+  if (infoArt) layer.swapImageArt(infoPage, infoArt);
   layer.image(`MonsterBook/icon/${view.level - 1}`, 117, 43);
   const rows = [
     [view.level, 30],
@@ -152,7 +171,7 @@ function drawSummary(layer, service) {
 function drawGrid(panel, service) {
   const state = panel.monsterBookState;
   const layer = panel.layer("Monster Book cards");
-  if (state.category === 9) drawSummary(layer, service);
+  if (state.category === 9) drawSummary(panel, layer, service);
   else {
     layer.image("MonsterBook/cardSlot", 40, 25);
     const ids = service.data.categories[state.category].cardIds;
@@ -239,6 +258,8 @@ function tabButton(layer, path, geometry, options) {
       : "normal";
   const left = options.selected && !options.disabled ? selectedX : x;
   const image = layer.image(`${path}/${state}/0`, left, y);
+  const stateArt = options.images?.[`${path}/${state}/0`];
+  if (stateArt) layer.swapImageArt(image, stateArt);
   const size = layer.assets[`${path}/${state}/0`];
   const button = layer.hit(
     options.label,
@@ -258,6 +279,8 @@ function tabButton(layer, path, geometry, options) {
   const hoverPath = `${path}/mouseOver/0`;
   if (!options.selected && !options.disabled && layer.assets[hoverPath]) {
     const hover = layer.image(hoverPath, x, y);
+    const hoverArt = options.images?.[hoverPath];
+    if (hoverArt) layer.swapImageArt(hover, hoverArt);
     hover.container.visible = false;
     layer.listen(button, "pointerenter", () => {
       image.container.visible = false;
@@ -327,6 +350,7 @@ function drawCategoryTabs(panel, service, layer, view) {
 
 function drawDetailTabs(panel, service, layer, view) {
   const state = panel.monsterBookState;
+  const images = panel.owner.tmsMonsterBook?.images;
   let y = 25;
   for (let tab = 0; tab < TABS.length; tab++) {
     tabButton(
@@ -335,6 +359,7 @@ function drawDetailTabs(panel, service, layer, view) {
       { x: 455, selectedX: 439, y },
       {
         label: TABS[tab],
+        images,
         selected: state.category !== 9 && state.tab === tab,
         disabled:
           state.category === 9 ||
@@ -542,6 +567,11 @@ export function layoutMonsterBook(panel, service) {
       closeContext(panel);
     }
   });
+  openInitialBook(panel, service);
+}
+
+/** First paint (restored category or cover card) then lazily apply the台版繁中 overlay. */
+function openInitialBook(panel, service) {
   const choices = [...service.data.categories.map((entry, index) => index), 9];
   const category = panel.owner.restoreTab("MonsterBook.category", choices, 9);
   if (panel.owner.windowTabs.has("MonsterBook.category")) {
@@ -551,4 +581,11 @@ export function layoutMonsterBook(panel, service) {
     if (cover) selectCard(panel, service, cover);
     else renderBook(panel, service);
   }
+  // 台版繁中燒字覆蓋惰性載入（infoPage 標籤/明細分頁/封面鈕）：首次開啟 fetch+decode，完成後
+  // 重繪套用；缺檔/失敗則靜默保留英文燒字。
+  panel.owner.ensureMonsterBookOverlay().then(() => {
+    if (!panel.disposed && panel.owner.tmsMonsterBook) {
+      renderBook(panel, service);
+    }
+  });
 }

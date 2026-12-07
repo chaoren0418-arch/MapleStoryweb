@@ -5,6 +5,7 @@ import { loadTmsOverlays } from "./ui-window-title-overlay.js";
 import { loadWorldMapOverlay } from "./ui-worldmap-overlay.js";
 import { loadMarketOverlay } from "./ui-market-overlay.js";
 import { loadCashShopOverlay } from "./ui-cashshop-overlay.js";
+import { loadMonsterBookOverlay } from "./ui-monsterbook-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -429,6 +430,23 @@ export class GameUI {
       });
     }
     return this.tmsCashShopPromise;
+  }
+
+  /**
+   * 惰性載入怪物圖鑑 MonsterBook 燒字繁中覆蓋：首次呼叫才 fetch+decode（不進啟動路徑），之後回
+   * 快取。loadMonsterBookOverlay 自身吞所有錯誤、恆回覆蓋或 null（缺檔退回英文圖鑑燒字）。回傳
+   * 解析後的 promise，供 ui-monster-book.js 於圖鑑開啟與載入完成時置換 infoPage/明細分頁/封面鈕。
+   */
+  ensureMonsterBookOverlay() {
+    if (!this.tmsMonsterBookPromise) {
+      this.tmsMonsterBookPromise = loadMonsterBookOverlay(
+        this.controller.signal,
+      ).then((overlay) => {
+        this.tmsMonsterBook = overlay;
+        return overlay;
+      });
+    }
+    return this.tmsMonsterBookPromise;
   }
 
   /** The HUD owns common controls and tooltip art borrowed by child surfaces. */
