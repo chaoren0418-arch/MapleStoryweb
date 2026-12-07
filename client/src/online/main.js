@@ -621,20 +621,44 @@ function initializeInterfaces() {
 }
 
 /**
- * Development-only console helper for browser verification: deterministically open/close any native
- * UI window by name — e.g. `__mapleOpenWindow("Title")` — without relying on key bindings. Gameplay
+ * Development-only console helper for browser verification: deterministically open any native UI
+ * window by name — e.g. `await __mapleOpenWindow("Title")` — without relying on key bindings (gameplay
  * keys route through the agent-control / trusted-input adapter, so a raw `dispatchEvent` keydown does
- * not drive them; this calls `toggleWindow` directly (the same thing a bound key ultimately does).
+ * not drive them). It AWAITS the real open and reports whether the window actually mounted, so a
+ * sub-window that needs a parent context fails honestly instead of falsely reporting "accepted":
+ *   - SkillMacro throws unless the Skill window is open first (open Skill → click 技能巨集).
+ *   - QuickSlotConfig needs a quickslot capture draft, so it is routed through openQuickSlotCapture()
+ *     (the same path as KeyConfig's 快捷列設定 button). Enter the world first so key bindings exist.
  * Returns a short diagnostic string. Never attached in production bundles
  * (import.meta.OPENMS_DEVELOPMENT === false strips the whole branch above).
  */
+/** Route QuickSlotConfig through its capture entry (it needs a draft); open others directly. */
+async function performWindowOpen(hud, name) {
+  if (name === "QuickSlotConfig") {
+    hud.openQuickSlotCapture();
+    await hud.pending.get(name)?.promise;
+    return;
+  }
+  await hud.open(name);
+}
+
 function exposeWindowOpener() {
-  window.__mapleOpenWindow = (name) => {
-    if (!ui?.ui) return "UI not ready";
-    const accepted = ui.ui.toggleWindow(name);
-    return accepted
-      ? `toggleWindow(${name}) accepted (if nothing appears, open() rejected — check console)`
-      : `toggleWindow(${name}) refused (unknown window, or a modal window is open — close it first)`;
+  window.__mapleOpenWindow = async (name) => {
+    const hud = ui?.ui;
+    if (!hud) return "UI not ready";
+    if (hud.windows.get(name)) return `${name} already open`;
+    const modal = hud.modal()?.name ?? hud.pendingModal();
+    if (modal && modal !== name) {
+      return `refused: modal "${modal}" is open — close it first`;
+    }
+    try {
+      await performWindowOpen(hud, name);
+    } catch (error) {
+      return `${name} open() failed: ${error?.message || error} — likely a sub-window needing its parent context (e.g. open Skill then click 技能巨集 for SkillMacro)`;
+    }
+    return hud.windows.get(name)
+      ? `${name} opened`
+      : `${name} did not mount (its entry may need a parent window or in-world context)`;
   };
 }
 
