@@ -47,9 +47,13 @@ export function layoutMessenger(panel, social) {
     state.view.messenger ? undefined : social.execute("messenger.open"),
   );
   // 台版繁中燒字覆蓋惰性載入（三狀態背景標題帶/送出鈕）：首次開窗 fetch+decode，完成後重繪套用；
-  // 缺檔/失敗則靜默保留英文燒字。
+  // 缺檔/失敗則靜默保留英文燒字。背景/鈕的 swap 只在 buildMessenger 內執行，而 refreshMessenger
+  // 僅於 mode 變動才重建；故載入完成後需把 builtMode 歸 -1 強制重建一次，否則窗已以英文畫好、
+  // 單純 refresh 不會重跑 swap（時序：open 當下覆蓋層尚未載入→英文；載入後不重建→殘留英文）。
   panel.owner.ensureMessengerOverlay().then(() => {
-    if (!panel.disposed && panel.owner.tmsMessenger) state.refresh();
+    if (panel.disposed || !panel.owner.tmsMessenger) return;
+    state.builtMode = -1;
+    state.refresh();
   });
 }
 
