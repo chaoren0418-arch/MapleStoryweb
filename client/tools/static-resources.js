@@ -10,7 +10,7 @@ const SHELL = new Map([
   ["/style.css", "."],
   ["/online.css", "."],
   ["/openms-icon.png", "public"],
-  ["/fonts/noto-sans-tc.woff2", "public"],
+  ["/fonts/noto-sans-tc.woff", "public"],
 ]);
 const WORKERS = new Set([
   "/dist/atlas-worker.js",
