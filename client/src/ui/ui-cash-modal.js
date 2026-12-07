@@ -1,4 +1,5 @@
 import { itemTooltip } from "./ui-tooltip.js";
+import { t } from "../online/i18n.js";
 
 /** All geometry is in the original unscaled CashShop800x600 reference plane. */
 export function cashText(surface, text, rect, color = "#111") {
@@ -12,7 +13,7 @@ export function cashText(surface, text, rect, color = "#111") {
 
 export function cashInput(surface, rect, options = {}) {
   const input = document.createElement("input");
-  input.setAttribute("aria-label", options.label ?? "Cash Shop input");
+  input.setAttribute("aria-label", options.label ?? t.cashShop.input);
   input.value = options.value ?? "";
   input.maxLength = options.maxLength ?? 72;
   if (options.numeric) input.inputMode = "numeric";
@@ -42,16 +43,25 @@ export function cashTooltip(panel, item, surface) {
 function appendCashTerms(lines, item) {
   if (item.price !== undefined) {
     lines.unshift({
-      text: `${item.count} item(s) · ${item.price.toLocaleString()} ${item.category === 8 ? "Mesos" : "NX"}`,
+      text: t.cashShop.tooltipTerms(
+        item.count,
+        item.price.toLocaleString(),
+        item.category === 8,
+      ),
       tone: "normal",
     });
   }
   if (item.period !== undefined) {
-    lines.push({ text: `${item.period || 90} days`, tone: "normal" });
+    lines.push({
+      text: t.cashShop.tooltipDays(item.period || 90),
+      tone: "normal",
+    });
   }
   if (item.expiresAt !== undefined && item.expiresAt !== null) {
     lines.push({
-      text: `Expires: ${new Date(item.expiresAt).toLocaleString()}`,
+      text: t.cashShop.tooltipExpires(
+        new Date(item.expiresAt).toLocaleString(),
+      ),
       tone: "normal",
     });
   }
@@ -64,7 +74,7 @@ function appendPackageContents(panel, lines, itemId) {
     for (const sn of pack.sns) {
       const offer = panel.cashService.catalog.ui.cashShop.commodities[sn];
       lines.push({
-        text: `${cashTemplate(panel, offer?.itemId)?.name ?? "Original package item unavailable"} × ${offer?.count ?? 0}`,
+        text: `${cashTemplate(panel, offer?.itemId)?.name ?? t.cashShop.packageItemUnavailable} × ${offer?.count ?? 0}`,
         tone: "normal",
       });
     }
@@ -90,7 +100,7 @@ export function beginCashDialog(panel, name, size) {
   layer.element.style.pointerEvents = "auto";
   layer.element.style.zIndex = "40";
   layer.hit(
-    "Cash Shop dialog backdrop",
+    t.cashShop.dialogBackdrop,
     { x: 0, y: 0, width: 800, height: 600 },
     {
       pointerdown: (event) => {
@@ -159,7 +169,10 @@ export function cashMessage(panel, text) {
   dialog.body.image("CSWebMsg/backgrnd", 0, 0);
   cashText(dialog.body, text, { x: 18, y: 20, width: 294, height: 91 });
   dialog.submit = () => closeCashDialog(panel);
-  dialog.body.button("BtOK2", 145, 123, { label: "OK", action: dialog.submit });
+  dialog.body.button("BtOK2", 145, 123, {
+    label: t.cashShop.ok,
+    action: dialog.submit,
+  });
 }
 
 /** Authority outcomes are never inferred from a click; rejected promises are visibly reported. */

@@ -674,6 +674,108 @@ export const t = {
     },
   },
 
+  // 現金商城 / 購物商場 CashShop（分頁式 CSTab/CSList，ui-cash-shop.js / ui-cash-modal.js /
+  // ui-cash-dialogs.js）。視窗 chrome / 分頁名 / 鈕圖為燒字層，走台版 v113 CashShop.img 圖置換
+  // （tms-cashshop.json 惰性載入）；此處為 DOM 文字層（價格單位、數量/天、對話框、aria）。
+  // 幣別沿用拍賣場用詞：NX→楓葉點數、Mesos→楓幣（與 t.market 一致）。
+  cashShop: {
+    // 上方分類分頁（CSTab 燒字為台版原字；此為 aria 可及名稱）。
+    tabs: [
+      "主選單",
+      "活動",
+      "裝備",
+      "消耗",
+      "安裝",
+      "其他",
+      "寵物",
+      "套裝",
+      "願望清單",
+    ],
+    // 背包/倉庫分頁與擴充（Set-Up→安裝、Cash→現金，與台版現金商城一致）。
+    bagLabels: ["裝備", "消耗", "安裝", "其他", "現金"],
+    // 預覽區操作鈕（aria）。
+    buyAvatar: "購買試穿中的道具",
+    defaultAvatar: "還原原本造型",
+    takeoffAvatar: "脫下所有試穿道具",
+    previewSpeech: "對話預覽",
+    previewSpeechInput: "對話預覽輸入",
+    previewInput: "預覽輸入切換",
+    previewScene: "預覽畫面",
+    previewBackground: (n) => `預覽背景 ${n}`,
+    previewHint: "請輸入 1～70 個可顯示字元作為對話預覽。",
+    // 狀態列操作鈕（aria）。
+    charge: "儲值點數",
+    chargeTooltip: "未連接外部付款服務。本地模擬儲值不在遊戲 UI 內進行。",
+    check: "查詢點數餘額",
+    coupon: "兌換序號",
+    couponTooltip: "序號發放與兌換權限未連接。",
+    exit: "離開現金商城",
+    search: "搜尋現金商城物品",
+    bestRanking: "熱門道具排行",
+    bestRankingTooltip: "原始購買排行資料未提供，不會虛構本地排行。",
+    // 背包擴充。
+    expandInventory: (label) => `擴充${label}欄位`,
+    expandStorage: "擴充倉庫",
+    expandStorageTooltip: "原始帳號倉庫與其擴充權限未載入。",
+    expandPrompt: (label) => `要花費 4,000 楓葉點數擴充${label}欄位 4 格嗎？`,
+    // 商品列（可見文字）。
+    cashItem: "現金道具",
+    nameUnavailable: "原始名稱無法取得",
+    priceNx: (n) => `${n} 楓葉點數`,
+    priceMeso: (n) => `${n} 楓幣`,
+    countDays: (count, days) => `${count} 個 / ${days} 天`,
+    buyItem: (name) => `購買 ${name}`,
+    giftItem: (name) => `贈送 ${name}`,
+    addWish: "加入願望清單",
+    removeWish: "從願望清單移除",
+    // 工具提示中的現金條款（ui-cash-modal.js）。
+    tooltipTerms: (count, price, meso) =>
+      `${count} 個 · ${price} ${meso ? "楓幣" : "楓葉點數"}`,
+    tooltipDays: (days) => `${days} 天`,
+    tooltipExpires: (date) => `到期：${date}`,
+    packageItemUnavailable: "原始套裝道具無法取得",
+    // 對話框（ui-cash-modal.js / ui-cash-dialogs.js）。
+    input: "現金商城輸入",
+    dialogBackdrop: "現金商城對話框背景",
+    ok: "確定",
+    // 付款方式（三種 NX 池；aria）。
+    payment: {
+      points: "楓葉點數",
+      prepaid: "NX 預付",
+      credit: "NX 信用",
+    },
+    commodityNameUnavailable: "原始商品名稱無法取得",
+    total: "合計",
+    confirmPurchase: "確認購買",
+    cancelPurchase: "取消購買",
+    buyMesoPrompt: (name, price) => `要花費 ${price} 楓幣購買 ${name} 嗎？`,
+    thisItem: "此道具",
+    // 贈送禮物。
+    hideRecipients: "隱藏收件人",
+    giftTo: (name) => `贈送給 ${name}`,
+    recipientField: "收件角色，以分號分隔",
+    giftMessageFirst: "禮物訊息第一行",
+    giftMessageSecond: "禮物訊息第二行",
+    friends: "好友",
+    guild: "公會",
+    confirmGift: "確認贈送",
+    cancelGift: "取消贈送",
+    // 收取禮物。
+    replyToSender: "回覆贈送者",
+    replyUnavailable: "原始便箋信件服務未連接；領取此本地禮物不會寄出便箋。",
+    giftItemUnavailable: "原始禮物道具無法取得",
+    receiveGift: "領取禮物",
+    receiveLater: "稍後領取",
+    giftItemDetails: "禮物道具詳情",
+    giftTitle: "禮物",
+    giftRecordUnavailable: "原始禮物商品紀錄無法取得。",
+    // 搜尋對話框。
+    searchItem: "搜尋物品",
+    maxPrice: "最高價格",
+    searchAction: "搜尋",
+    cancelSearch: "取消搜尋",
+  },
+
   // 邀請 / 請求視窗 (ui-trade-invitation.js)
   invitation: {
     from: (sender) => `來自『${sender}』`,

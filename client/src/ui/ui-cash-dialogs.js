@@ -10,11 +10,12 @@ import {
   cashOutcome,
   cashTooltip,
 } from "./ui-cash-modal.js";
+import { t } from "../online/i18n.js";
 
 const PAYMENT_ROWS = [
-  ["points", "Maple Points"],
-  ["prepaid", "NX Prepaid"],
-  ["credit", "NX Credit"],
+  ["points", t.cashShop.payment.points],
+  ["prepaid", t.cashShop.payment.prepaid],
+  ["credit", t.cashShop.payment.credit],
 ];
 
 function paymentControls(panel, dialog, y) {
@@ -70,13 +71,13 @@ function purchaseRows(panel, dialog, offers) {
     if (template) layer.image(template.iconPath, 19, 23 + index * 40);
     cashText(
       layer,
-      template?.name ?? "Original commodity name unavailable",
+      template?.name ?? t.cashShop.commodityNameUnavailable,
       { x: 61, y: 24 + index * 40, width: 210, height: 15 },
       "#fff",
     );
     cashText(
       layer,
-      `${offer.count} item(s) · ${offer.price.toLocaleString()} NX`,
+      t.cashShop.tooltipTerms(offer.count, offer.price.toLocaleString(), false),
       { x: 61, y: 41 + index * 40, width: 210 },
       "#fff",
     );
@@ -109,11 +110,16 @@ export function cashPurchaseDialog(panel, sns) {
     scroll.setRange(offers.length - rows + 1);
   }
   const rowY = 27 + rows * 40;
-  cashText(dialog.body, "Total", { x: 18, y: rowY, width: 98 }, "#fff");
+  cashText(
+    dialog.body,
+    t.cashShop.total,
+    { x: 18, y: rowY, width: 98 },
+    "#fff",
+  );
   const total = offers.reduce((sum, offer) => sum + offer.price, 0);
   cashText(
     dialog.body,
-    `${total.toLocaleString()} NX`,
+    t.cashShop.priceNx(total.toLocaleString()),
     { x: 119, y: rowY, width: 152 },
     "#fff",
   );
@@ -130,11 +136,11 @@ export function cashPurchaseDialog(panel, sns) {
     });
   };
   dialog.body.button("BtOK2", 184, height - 24, {
-    label: "Confirm purchase",
+    label: t.cashShop.confirmPurchase,
     action: dialog.submit,
   });
   dialog.body.button("BtCancel2", 232, height - 24, {
-    label: "Cancel purchase",
+    label: t.cashShop.cancelPurchase,
     action: () => closeCashDialog(panel),
   });
 }
@@ -157,10 +163,10 @@ async function submitPurchase(panel, dialog, controls) {
 
 async function buyMesoCommodity(panel, offer) {
   try {
-    const name = cashTemplate(panel, offer.itemId)?.name ?? "this item";
+    const name = cashTemplate(panel, offer.itemId)?.name ?? t.cashShop.thisItem;
     const accepted = await panel.owner.prompt({
       kind: "confirm",
-      text: `Buy ${name} for ${offer.price.toLocaleString()} Mesos?`,
+      text: t.cashShop.buyMesoPrompt(name, offer.price.toLocaleString()),
       owner: panel,
     });
     if (!accepted || panel.disposed) return;
@@ -188,7 +194,7 @@ function recipientList(panel, dialog, target, kind) {
   layer.image("CSGift/backgrnd1", 0, 0);
   dialog.body.root.setChildIndex(layer.root, 0);
   layer.button("CSGift/BtHide", 439, 139, {
-    label: "Hide recipients",
+    label: t.cashShop.hideRecipients,
     action: () => {
       layer.destroy();
       dialog.recipients = null;
@@ -222,7 +228,7 @@ function drawRecipients(panel, layer, state) {
     const y = 20 + (index - state.offset) * 17;
     cashText(rows, store.profile.name, { x: 282, y, width: 153, height: 17 });
     rows.hit(
-      `Gift to ${store.profile.name}`,
+      t.cashShop.giftTo(store.profile.name),
       { x: 282, y, width: 153, height: 17 },
       {
         click: () => {
@@ -241,19 +247,19 @@ function giftControls(dialog, recipient) {
   const target = cashInput(
     dialog.body,
     { x: 84, y: 52, width: 122, height: 13 },
-    { label: "Recipient characters separated by semicolons", maxLength: 1022 },
+    { label: t.cashShop.recipientField, maxLength: 1022 },
   );
   target.value = recipient;
   const message = {
     first: cashInput(
       dialog.body,
       { x: 26, y: 76, width: 210, height: 13 },
-      { label: "Gift message first line", maxLength: 34 },
+      { label: t.cashShop.giftMessageFirst, maxLength: 34 },
     ),
     second: cashInput(
       dialog.body,
       { x: 26, y: 92, width: 210, height: 13 },
-      { label: "Gift message second line", maxLength: 34 },
+      { label: t.cashShop.giftMessageSecond, maxLength: 34 },
     ),
   };
   const error = cashText(
@@ -274,11 +280,11 @@ export function cashGiftDialog(panel, sn, recipient = "", targetId = null) {
   const { target, message, error } = giftControls(dialog, recipient);
   // 007e2717: Guild56, Buddy110, OK168, Cancel210; all at139.
   dialog.body.button("CSGift/BtBuddy", 110, 139, {
-    label: "Friends",
+    label: t.cashShop.friends,
     action: () => recipientList(panel, dialog, target, "friends"),
   });
   dialog.body.button("CSGift/BtGuild", 56, 139, {
-    label: "Guild",
+    label: t.cashShop.guild,
     action: () => recipientList(panel, dialog, target, "guild"),
   });
   dialog.submit = () => {
@@ -294,11 +300,11 @@ export function cashGiftDialog(panel, sn, recipient = "", targetId = null) {
     });
   };
   dialog.body.button("BtOK2", 168, 139, {
-    label: "Confirm gift",
+    label: t.cashShop.confirmGift,
     action: dialog.submit,
   });
   dialog.body.button("BtCancel2", 210, 139, {
-    label: "Cancel gift",
+    label: t.cashShop.cancelGift,
     action: () => closeCashDialog(panel),
   });
   target.focus();
@@ -355,11 +361,10 @@ export function cashGiftReceipt(panel, gift) {
   const reply = cashInput(
     dialog.body,
     { x: 24, y: 183, width: 216, height: 16 },
-    { label: "Reply to gift sender" },
+    { label: t.cashShop.replyToSender },
   );
   reply.disabled = true;
-  reply.title =
-    "The original note-mail service is not connected; receiving this real local gift does not send a note.";
+  reply.title = t.cashShop.replyUnavailable;
   const error = cashText(
     dialog.body,
     "",
@@ -376,11 +381,11 @@ export function cashGiftReceipt(panel, gift) {
     } else error.textContent = result.reason;
   };
   dialog.body.button("BtOK2", 158, 224, {
-    label: "Receive gift",
+    label: t.cashShop.receiveGift,
     action: dialog.submit,
   });
   dialog.body.button("BtCancel2", 207, 224, {
-    label: "Receive later",
+    label: t.cashShop.receiveLater,
     action: () => closeCashDialog(panel),
   });
 }
@@ -392,12 +397,12 @@ function drawGiftReceiptItem(panel, body, gift) {
     if (template) layer.image(template.iconPath, 39, 40);
     cashText(
       layer,
-      template?.name ?? "Original gift item unavailable",
+      template?.name ?? t.cashShop.giftItemUnavailable,
       { x: 101, y: 22, width: 139, height: 50 },
       "#fff",
     );
     layer.hit(
-      "Gift item details",
+      t.cashShop.giftItemDetails,
       { x: 22, y: 22, width: 72, height: 72 },
       {},
       {
@@ -405,10 +410,10 @@ function drawGiftReceiptItem(panel, body, gift) {
           offer
             ? cashTooltip(panel, offer, layer)
             : {
-                title: "Gift",
+                title: t.cashShop.giftTitle,
                 lines: [
                   {
-                    text: "The original gift commodity record is unavailable.",
+                    text: t.cashShop.giftRecordUnavailable,
                     tone: "normal",
                   },
                 ],
@@ -425,13 +430,13 @@ export function cashSearchDialog(panel) {
   const name = cashInput(
     dialog.body,
     { x: 104, y: 24, width: 138, height: 18 },
-    { label: "Search item", value: panel.cashSearch, maxLength: 80 },
+    { label: t.cashShop.searchItem, value: panel.cashSearch, maxLength: 80 },
   );
   const price = cashInput(
     dialog.body,
     { x: 104, y: 48, width: 138, height: 18 },
     {
-      label: "Maximum price",
+      label: t.cashShop.maxPrice,
       value:
         panel.cashMaximumPrice === null ? "" : String(panel.cashMaximumPrice),
       numeric: true,
@@ -447,11 +452,11 @@ export function cashSearchDialog(panel) {
     panel.localRefresh();
   };
   dialog.body.button("BtOK2", 151, 101, {
-    label: "Search",
+    label: t.cashShop.searchAction,
     action: dialog.submit,
   });
   dialog.body.button("CSItemSearch/BtCancel", 202, 101, {
-    label: "Cancel search",
+    label: t.cashShop.cancelSearch,
     action: () => closeCashDialog(panel),
   });
   name.focus();
