@@ -88,7 +88,9 @@ export function layoutWindow(panel) {
   if (name === "Revive") return layoutRevival(panel);
   if (name === "UtilDlgEx") return layoutDialog(panel);
   if (name === "MiniMap") return layoutMinimap(panel);
-  panel.image(`${name}/backgrnd`, 0, 0);
+  // 保留 backgrnd 精靈參照：供需整張換台版繁中 backgrnd 的視窗（如 SysOpt）以 swapImageArt
+  // 換 GPU texture（控制元件稍後 append、在其上不被蓋）。其餘視窗不使用、無副作用。
+  panel.windowBackground = panel.image(`${name}/backgrnd`, 0, 0);
   overlayWindowTitle(panel);
   if (MENUS[name]) return layoutMenu(panel);
   if (name === "KeyConfig") return layoutKeys(panel);

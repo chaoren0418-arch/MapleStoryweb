@@ -543,6 +543,7 @@ export const t = {
     monsterInfo: "怪物資訊",
     monsterInfoReason:
       "原版的怪物名稱／HP 顯示模式需要其場景覆蓋渲染器；怪物圖鑑是另一個獨立視窗，不是此選項。",
+    viewMode: "顯示模式",
     fullScreen: "全螢幕",
     windowed: "視窗",
     save: "儲存設定",

@@ -118,6 +118,19 @@ const STRING_IMAGE = "ToolTipHelp.img";
 // 供無獨立 backgrnd 標題帶、以單張精靈繪製標題的 local window（WorldMap/MiniMap）。
 // 格式 [WZ 路徑(UIWindow.img 內), runtime 鍵]：WorldMap UI 於 runtime 前綴 WorldMapUI，
 // 但 WZ 節點為 UIWindow.img/WorldMap（見 worldmap-data.js），故需對映。
+// SysOpt 內文整張換：台版 backgrnd 299x336 缺 v83 的 VIEWING MODE 列（30px）→ 在該槽
+// （台版 y300，底框之前）插 30px 米白（複製 y295 乾淨米白列）補到 v83 的 366 高。上段逐列對齊
+// v83（量測確認 y0..300 像素同構）、底框落到 v83 位置。runtime 以 swapImageArt 像素對位換整張
+// GPU backgrnd（控制元件在其上不被蓋，一次把所有燒字標籤＋值中文化）。VIEWING MODE 列由
+// client 另疊 DOM 繁中（台版無此列、補白處為空白）。
+const SYSOPT_BG = {
+  path: "SysOpt/backgrnd",
+  key: "SysOpt/backgrnd",
+  targetH: 366,
+  insertY: 300,
+  fillY: 295,
+};
+
 const IMAGE_SPRITES = [
   ["WorldMap/title", "WorldMapUI/title"],
   ["MiniMap/title", "MiniMap/title"],
@@ -273,6 +286,40 @@ function exportHud(statusRoot, hud, report) {
   }
 }
 
+// SysOpt 內文整張 backgrnd：台版補白到 v83 高度（插 VIEWING MODE 空白列）後匯出，供 swapImageArt
+// 像素對位換整張 GPU backgrnd。台版已達/超過目標高時直接原尺寸匯出（不補白）。
+function exportSysOptBg(roots, images, report) {
+  const node = findCanvas(roots, SYSOPT_BG.path);
+  if (!node) {
+    report.imagesMissing.push(SYSOPT_BG.key);
+    return;
+  }
+  const decoded = decodeCanvas(node);
+  const w = decoded.width;
+  const pad = SYSOPT_BG.targetH - decoded.height;
+  if (pad <= 0) {
+    images[SYSOPT_BG.key] = encodeCanvas(node);
+    report.images.push(`${SYSOPT_BG.key} (${w}x${decoded.height})`);
+    return;
+  }
+  const h = SYSOPT_BG.targetH;
+  const out = new Uint8ClampedArray(w * h * 4);
+  const copyRow = (sy, dy) => {
+    const s = sy * w * 4;
+    out.set(decoded.rgba.subarray(s, s + w * 4), dy * w * 4);
+  };
+  for (let y = 0; y < SYSOPT_BG.insertY; y++) copyRow(y, y);
+  for (let k = 0; k < pad; k++) copyRow(SYSOPT_BG.fillY, SYSOPT_BG.insertY + k);
+  for (let y = SYSOPT_BG.insertY; y < decoded.height; y++) copyRow(y, y + pad);
+  const png = encodePng(w, h, out);
+  images[SYSOPT_BG.key] = {
+    w,
+    h,
+    png: `data:image/png;base64,${png.toString("base64")}`,
+  };
+  report.images.push(`${SYSOPT_BG.key} (${w}x${h} padded)`);
+}
+
 // 一般 GPU 精靈標籤（WorldMap/MiniMap 標題）：原尺寸匯出；runtime swapImageArt 置中換、吸收尺寸差。
 function exportImages(roots, images, report) {
   for (const [wzPath, key] of IMAGE_SPRITES) {
@@ -343,6 +390,7 @@ export function exportTmsWindows({
     }
     exportTabs(roots, tabs, report);
     exportImages(roots, images, report);
+    exportSysOptBg(roots, images, report);
     exportWindows(roots, windows, stripHeight, report);
     exportMenu(roots, menu, report);
     exportHud(openImage(uiWz, version, iv, STATUS_IMAGE), hud, report);

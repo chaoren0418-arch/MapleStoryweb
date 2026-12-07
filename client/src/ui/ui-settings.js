@@ -106,28 +106,41 @@ function explain(panel, label, rect, reason) {
   hit.setAttribute("aria-disabled", "true");
 }
 
+/** VIEWING MODE 列繁中 DOM 標籤（台版 backgrnd 無此列、補白處為空白米白，故直接疊字、無需底）。
+ *  pink=左側粉紅標籤（顯示模式）；否則為米白上深色值字（視窗/全螢幕）。pointer-events:none 不擋。 */
+function viewModeLabel(panel, text, rect) {
+  const span = document.createElement("span");
+  span.textContent = text;
+  span.setAttribute("aria-hidden", "true");
+  span.style.cssText =
+    `position:absolute;left:${rect.x}px;top:${rect.y}px;width:${rect.w}px;height:${rect.h}px;` +
+    `display:flex;align-items:center;justify-content:${rect.pink ? "center" : "flex-start"};` +
+    `font:12px/1 "Microsoft JhengHei","微軟正黑體",Arial,sans-serif;` +
+    `pointer-events:none;white-space:nowrap;` +
+    (rect.pink ? "background:#bf3a6b;color:#fff;" : "color:#2a2a2a;");
+  panel.element.append(span);
+}
+
 /**
- * SysOpt 左側粉紅標籤欄（九列選項名）燒字繁中：疊台版 backgrnd，clip 只留左欄 x0..58、
- * 列 1..9（y18..290），避開右側 GPU 滑桿/核取方塊（皆 x≥62）→ 不蓋任何互動控制。台版
- * 這九列與 v83 逐列對齊（量測確認），繁中標籤恰覆英文。標題列已由 overlayWindowTitle 疊，
- * 故自 y18 起。數值（SOFT/LOUD/靜音…）與 VIEWING MODE（v83 專屬、台版無此列）不在本批、
- * 保留英文。pointer-events:none 不擋互動；缺台版圖時不疊、保留英文。
+ * SysOpt 內文整張繁中：以台版 backgrnd（補白到 v83 的 366 高）swapImageArt 像素對位換整張 GPU
+ * backgrnd（控制元件稍後 append、在其上不被蓋）→ 一次把所有燒字標籤＋值中文化（畫質/音量/靜音/
+ * 滑鼠/HP·MP 警示值…）。VIEWING MODE 列台版無、補白處為空白 → 僅在成功換台版 backgrnd 後疊
+ * 繁中 DOM（顯示模式/視窗/全螢幕），避免蓋在英文上。缺台版圖時整個維持英文、不疊 DOM。
+ * （取代前版左欄 clip 疊圖：整張換已含左側標籤，不再需要。）
  */
-function localizeSysOptLabels(panel) {
-  const entry = panel.owner.tmsWindows?.SysOpt;
-  if (!entry) return;
-  const img = document.createElement("img");
-  img.src = entry.png;
-  img.alt = "";
-  img.draggable = false;
-  img.className = "maple-ui-tms-backgrnd";
-  const right = Math.max(0, entry.w - 58);
-  const bottom = Math.max(0, entry.h - 290);
-  img.style.cssText =
-    `position:absolute;left:0;top:0;width:${entry.w}px;height:${entry.h}px;` +
-    `image-rendering:pixelated;pointer-events:none;` +
-    `clip-path:inset(18px ${right}px ${bottom}px 0);`;
-  panel.element.append(img);
+function localizeSysOpt(panel) {
+  const art = panel.owner.tmsImages?.["SysOpt/backgrnd"];
+  if (!art || !panel.windowBackground) return;
+  if (!panel.swapImageArt(panel.windowBackground, art)) return;
+  viewModeLabel(panel, t.settings.viewMode, {
+    x: 2,
+    y: 302,
+    w: 54,
+    h: 20,
+    pink: true,
+  });
+  viewModeLabel(panel, t.settings.windowed, { x: 76, y: 300, w: 110, h: 12 });
+  viewModeLabel(panel, t.settings.fullScreen, { x: 76, y: 311, w: 110, h: 12 });
 }
 
 function systemOptions(panel) {
@@ -333,7 +346,7 @@ export function layoutSettings(panel) {
     gameOptions(panel);
   } else {
     systemOptions(panel);
-    localizeSysOptLabels(panel);
+    localizeSysOpt(panel);
   }
   const point =
     panel.name === "GameOpt" ? { x: 34, y: 262 } : { x: 194, y: 342 };
