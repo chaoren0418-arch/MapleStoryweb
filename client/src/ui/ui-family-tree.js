@@ -16,11 +16,12 @@ import { t } from "../online/i18n.js";
 
 // 繁中文字層：量 v83 FamilyTree backgrnd(578×386)燒字 bbox 一次蓋滿再疊 DOM 文字。
 // 盒標頭「Total Family Members」深棕底/淡褐字；Leader/Senior/Junior 橘金圓角標籤（白字），
-// 色/座標取自像素採樣。注意：此 backgrnd canvas 有垂直 origin 位移，燒字在內容層
-// 渲染位置比原圖像素 y 低約 10px（盒標頭原圖 y22-31 → 內容層 y31-44），座標以內容層為準。
+// 色/座標取自像素採樣。注意：此 backgrnd canvas 盒標頭英文渲染帶比單行高（內容層
+// y7-47 整段、含 origin 位移），故盒標頭用「夠高的深色帶」(y7 h40)一次蓋滿到人數框上緣，
+// 繁中 flex 垂直置中於帶中，而非對位單行；紅蓋塊實證 display y5-35 可全蓋無殘。
 const FTREE_ORANGE = "linear-gradient(#ffc040,#e59100)";
 const FTREE_LABELS = [
-  { x: 4, y: 29, w: 150, h: 18, key: "totalMembers", bg: "#2b2113", color: "#d8b488", align: "center" },
+  { x: 4, y: 7, w: 150, h: 40, key: "totalMembers", bg: "#2b2113", color: "#d8b488", align: "center" },
   { x: 181, y: 44, w: 41, h: 14, key: "leader", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
   { x: 183, y: 150, w: 40, h: 14, key: "senior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
   { x: 44, y: 253, w: 37, h: 14, key: "junior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
