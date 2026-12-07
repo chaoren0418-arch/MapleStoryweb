@@ -508,17 +508,19 @@ export const t = {
 
   // 系統 / 遊戲設定 (ui-settings.js)
   settings: {
+    // 台版原字（抽自 v113 UIWindow.img GameOpt backgrnd 實際燒字）：忠於台版玩法用詞，
+    // 優先於通用譯名。台版 v113 無 allowGame（遊戲邀請）列，僅該鍵保留通用譯名。
     gameOptions: {
       allowWhisper: "密語",
-      allowFriend: "好友邀請",
-      allowMessenger: "聊天邀請",
-      allowTrade: "交易邀請",
+      allowFriend: "好友對話",
+      allowMessenger: "邀請對話",
+      allowTrade: "交易申請",
       allowParty: "組隊邀請",
-      allowPartySearch: "組隊搜尋",
+      allowPartySearch: "尋找隊伍",
       allowGame: "遊戲邀請",
-      allowGuildChat: "公會聊天",
+      allowGuildChat: "公會對話",
       allowGuildInvite: "公會邀請",
-      allowAllianceChat: "聯盟聊天",
+      allowAllianceChat: "聯盟對話",
       allowAllianceInvite: "聯盟邀請",
       allowFamily: "家族邀請",
     },
@@ -620,8 +622,8 @@ export const t = {
     returnToGame: "回到遊戲",
     cart: "購物車",
     shoppingCart: "購物車",
-    transfer: "轉移倉庫",
-    transferInventory: "轉移倉庫",
+    transfer: "拍賣倉庫",
+    transferInventory: "拍賣倉庫",
     buySelected: "購買所選項目",
     bidSelected: "對所選項目出價",
     changeCartItem: "變更所選購物車項目",
