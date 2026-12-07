@@ -113,6 +113,20 @@ import npc9270031 from "./npc-9270031.js";
 import npc9201013 from "./npc-9201013.js";
 import npc9000013 from "./npc-9000013.js";
 import npc2040030 from "./npc-2040030.js";
+import npc2000 from "./npc-2000.js";
+import npc2001 from "./npc-2001.js";
+import npc2004 from "./npc-2004.js";
+import npc2005 from "./npc-2005.js";
+import npc2006 from "./npc-2006.js";
+import npc2102 from "./npc-2102.js";
+import npc2103 from "./npc-2103.js";
+import npc10000 from "./npc-10000.js";
+import npc12000 from "./npc-12000.js";
+import npc12100 from "./npc-12100.js";
+import npc20000 from "./npc-20000.js";
+import npc20001 from "./npc-20001.js";
+import npc20002 from "./npc-20002.js";
+import npc20100 from "./npc-20100.js";
 
 export const PROJECT_ID = "zh-tw-dialogue";
 
@@ -221,4 +235,18 @@ export const DIALOGUE_OVERLAYS = [
   },
   { id: "npc-9000013", name: "東尼(活動協助員)", definition: npc9000013 },
   { id: "npc-2040030", name: "小精靈(寵物說明)", definition: npc2040030 },
+  { id: "npc-2000", name: "羅傑(楓之島新手協助員)", definition: npc2000 },
+  { id: "npc-2001", name: "桑", definition: npc2001 },
+  { id: "npc-2004", name: "扥德", definition: npc2004 },
+  { id: "npc-2005", name: "桑姆", definition: npc2005 },
+  { id: "npc-2006", name: "迪昂克(營業員)", definition: npc2006 },
+  { id: "npc-2102", name: "妮娜", definition: npc2102 },
+  { id: "npc-2103", name: "瑪麗亞", definition: npc2103 },
+  { id: "npc-10000", name: "皮奧", definition: npc10000 },
+  { id: "npc-12000", name: "路卡斯", definition: npc12000 },
+  { id: "npc-12100", name: "麥加", definition: npc12100 },
+  { id: "npc-20000", name: "約翰", definition: npc20000 },
+  { id: "npc-20001", name: "白瑞德", definition: npc20001 },
+  { id: "npc-20002", name: "比格斯", definition: npc20002 },
+  { id: "npc-20100", name: "尤娜", definition: npc20100 },
 ];
