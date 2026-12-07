@@ -105,6 +105,16 @@ const MENU_BUTTONS = [
   "KeyConfig/BtCancel",
   "KeyConfig/BtDefault",
   "KeyConfig/BtDelete",
+  // NPC 對話（UtilDlgEx）底部 chrome 鈕：台版繁中（上頁/下頁/是/否/接受/拒絕/確認/停止對話），
+  // 幾何與 v83 相符（BtClose 85x18→85x19 高差1，其餘同尺寸）→ swapButtonArt。
+  "UtilDlgEx/BtPrev",
+  "UtilDlgEx/BtNext",
+  "UtilDlgEx/BtYes",
+  "UtilDlgEx/BtNo",
+  "UtilDlgEx/BtQYes",
+  "UtilDlgEx/BtQNo",
+  "UtilDlgEx/BtOK",
+  "UtilDlgEx/BtClose",
 ];
 
 // 設定視窗底部的確定/取消鈕來自 Basic.img（非 UIWindow），SysOpt/GameOpt layoutSettings 用。

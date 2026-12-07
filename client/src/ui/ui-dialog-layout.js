@@ -126,11 +126,16 @@ export class NativeDialogLayout {
     panel.content = this.prose;
     this.controls = {};
     for (const [key, asset, label] of BUTTONS) {
-      this.controls[key] = this.layer.button(`UtilDlgEx/${asset}`, 0, 0, {
+      const control = this.layer.button(`UtilDlgEx/${asset}`, 0, 0, {
         label,
         action: null,
       });
-      this.controls[key].setVisible(false);
+      // NPC 對話底部 chrome 鈕燒字繁中：台版繁中鈕圖（停止對話/下頁/確認…）逐狀態 swapButtonArt
+      // 置換 GPU 貼圖（幾何相符才換）；缺台版圖則保留英文。對話文字另由 DOM i18n 處理。
+      const art = panel.owner.tmsMenu?.[`UtilDlgEx/${asset}`];
+      if (art) this.layer.swapButtonArt(control, art);
+      control.setVisible(false);
+      this.controls[key] = control;
     }
     this.error = this.layer.text("", 104, 0, { width: 306 });
     this.error.setAttribute("role", "status");
