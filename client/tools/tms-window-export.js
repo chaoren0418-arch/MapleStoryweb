@@ -107,6 +107,12 @@ const MENU_BUTTONS = [
   "KeyConfig/BtDelete",
 ];
 
+// 設定視窗底部的確定/取消鈕來自 Basic.img（非 UIWindow），SysOpt/GameOpt layoutSettings 用。
+// 台版繁中 確定/取消 與 v83 皆 47x18→47x19（寬同、高差1）→ swapButtonArt。鍵入 menu 段，
+// 以 "Basic/<name>" 命名空間。
+const BASIC_IMAGE = "Basic.img";
+const BASIC_MENU_BUTTONS = ["BtOK2", "BtCancel2"];
+
 // 台版 String.wz 的 UI 按鈕提示（help/tooltip）：ToolTipHelp.img/Game/Button/<name>/{Title,Desc}。
 // 這是「文字資料」而非 UI.wz 顯示圖，但同在台版 v113 來源目錄、同 IV，故一併在此匯出到
 // tms-windows.json 的 help 段；runtime 以此覆蓋 catalog 的 index.help（game-ui prepare）使按鈕
@@ -264,6 +270,28 @@ function exportMenu(roots, menu, report) {
   }
 }
 
+// 設定視窗底部確定/取消鈕（Basic.img）：各狀態原尺寸匯出至 menu 段（"Basic/<name>"）。
+function exportBasicButtons(basicRoot, menu, report) {
+  if (!basicRoot) {
+    report.menuMissing.push(BASIC_IMAGE);
+    return;
+  }
+  for (const btn of BASIC_MENU_BUTTONS) {
+    const states = Object.create(null);
+    for (const state of HUD_STATES) {
+      const node = canvasAt(basicRoot, `${btn}/${state}/0`);
+      if (node) states[state] = encodeCanvas(node);
+    }
+    const names = Object.keys(states);
+    if (!names.length) {
+      report.menuMissing.push(`Basic/${btn}`);
+      continue;
+    }
+    menu[`Basic/${btn}`] = states;
+    report.menu.push(`Basic/${btn} (${names.join("/")})`);
+  }
+}
+
 // HUD 文字按鈕（StatusBar.img）：各狀態原尺寸匯出；runtime 幾何相符才換 GPU 貼圖。
 function exportHud(statusRoot, hud, report) {
   if (!statusRoot) {
@@ -393,6 +421,7 @@ export function exportTmsWindows({
     exportSysOptBg(roots, images, report);
     exportWindows(roots, windows, stripHeight, report);
     exportMenu(roots, menu, report);
+    exportBasicButtons(openImage(uiWz, version, iv, BASIC_IMAGE), menu, report);
     exportHud(openImage(uiWz, version, iv, STATUS_IMAGE), hud, report);
     exportHelp(
       existsSync(stringWz)

@@ -355,8 +355,14 @@ export function layoutSettings(panel) {
     label: t.settings.save,
     action: () => saveSettings(panel),
   });
-  panel.button("BtCancel2", point.x + 50, point.y, {
+  const cancelButton = panel.button("BtCancel2", point.x + 50, point.y, {
     label: t.settings.cancel,
     action: () => panel.owner.close(panel.name),
   });
+  // 底部確定/取消鈕燒字繁中：台版 Basic 繁中鈕圖 47x18→47x19（寬同高差1）→ swapButtonArt
+  // 換 GPU 貼圖（SysOpt/GameOpt 共用）。缺台版圖時保留英文 OK/CANCEL。
+  const okArt = panel.owner.tmsMenu?.["Basic/BtOK2"];
+  if (okArt) panel.swapButtonArt(panel.settingsSave, okArt);
+  const cancelArt = panel.owner.tmsMenu?.["Basic/BtCancel2"];
+  if (cancelArt) panel.swapButtonArt(cancelButton, cancelArt);
 }
