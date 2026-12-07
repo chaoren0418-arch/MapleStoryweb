@@ -22,8 +22,16 @@ import {
   drawGuildBoard,
   drawGuildEditor,
 } from "./ui-social-guild.js";
-import { SOCIAL_LIMITS } from "../profile/profile-social.js";
+import {
+  SOCIAL_LIMITS,
+  DEFAULT_FRIEND_GROUP,
+} from "../profile/profile-social.js";
 import { t } from "../online/i18n.js";
+
+/** 預設群組顯示台版名（儲存身分仍為 DEFAULT_FRIEND_GROUP，不改群組識別）。 */
+function displayGroupName(name) {
+  return name === DEFAULT_FRIEND_GROUP ? t.friends.defaultGroupName : name;
+}
 
 // UI/UserList/Tab/{enabled,disabled}/0..4; 0091d99d selects the backgrounds below.
 const TABS = t.friends.tabs;
@@ -123,7 +131,7 @@ function friendRows(state) {
       id: `group:${name}`,
       group: name,
       groupHeader: true,
-      name: `${state.collapsedGroups.has(name) ? "+" : "−"} ${name}`,
+      name: `${state.collapsedGroups.has(name) ? "+" : "−"} ${displayGroupName(name)}`,
       count: `(${online.length}/${members.length})`,
     });
     if (state.collapsedGroups.has(name)) continue;

@@ -50,6 +50,41 @@ const BAND_SOURCES = {
   "UserList/backgrnd3": [TITLE_BAND, HEADING_BAND],
 };
 
+// swapButtonArt 目標（逐狀態鈕圖）：好友/組隊/黑名單面板內「有文字」的操作鈕（台版繁中）。純圖示
+// 鈕（無字）不列。台版鈕高 18-19px vs v83 17-18px；匯出時把高度封頂 18（置中裁，≤1px）使
+// swapButtonArt 嚴格閘門(|Δh|≤1)過關，寬差 ≤1px 由 runtime allowResize 吸收、位置不變。
+const MAX_BUTTON_H = 18;
+const BUTTON_PATHS = [
+  // 好友頁（上排三鈕 + 群組/成員操作鈕）
+  "UserList/Friend/BtAddFriend",
+  "UserList/Friend/BtAddGroup",
+  "UserList/Friend/BtShowAll",
+  "UserList/Friend/BtShowOnline",
+  "UserList/Friend/BtGroupWhisper",
+  "UserList/Friend/BtMod",
+  "UserList/Friend/BtDelete",
+  "UserList/Friend/BtChat",
+  "UserList/Friend/BtWhisper",
+  "UserList/Friend/BtMessage",
+  "UserList/Friend/BtParty",
+  "UserList/Friend/BtBlock",
+  "UserList/Friend/BtUnBlock",
+  // 組隊頁
+  "UserList/Party/BtCreate",
+  "UserList/Party/BtInvite",
+  "UserList/Party/BtKick",
+  "UserList/Party/BtWithdraw",
+  "UserList/Party/BtWhisper",
+  "UserList/Party/BtChat",
+  "UserList/Party/BtChangeBoss",
+  "UserList/Party/BtHP",
+  "UserList/Party/BtSearch",
+  // 黑名單頁
+  "UserList/BlackList/BtAdd",
+  "UserList/BlackList/BtDelete",
+];
+const BUTTON_STATES = ["normal", "mouseOver", "pressed", "disabled"];
+
 function resolveUiWz(source) {
   return basename(source).toLowerCase() === "ui.wz"
     ? resolve(source)
@@ -110,6 +145,75 @@ function bandEntry(root, path, band) {
   return { x, y, w, h, png: `data:image/png;base64,${png.toString("base64")}` };
 }
 
+/** Encode a button-state Canvas with its height capped at MAX_BUTTON_H (centre-trim); null when absent. */
+function buttonStateEntry(root, path) {
+  const canvas = canvasAt(root, path);
+  if (!canvas) return null;
+  const src = decodeCanvas(canvas);
+  if (src.height <= MAX_BUTTON_H) {
+    return pngEntry(src.width, src.height, src.rgba);
+  }
+  const h = MAX_BUTTON_H;
+  const top = Math.floor((src.height - h) / 2);
+  const rgba = new Uint8Array(src.width * h * 4);
+  for (let row = 0; row < h; row++) {
+    const si = (top + row) * src.width * 4;
+    rgba.set(src.rgba.subarray(si, si + src.width * 4), row * src.width * 4);
+  }
+  return pngEntry(src.width, h, rgba);
+}
+
+/** Each button's present states → `{ state: { w, h, png } }`; null when no state exists. */
+function buttonEntry(root, path) {
+  const states = Object.create(null);
+  for (const state of BUTTON_STATES) {
+    const entry = buttonStateEntry(root, `${path}/${state}/0`);
+    if (entry) states[state] = entry;
+  }
+  return Object.keys(states).length ? states : null;
+}
+
+function collectImages(root, images, report) {
+  for (const path of IMAGE_PATHS) {
+    const entry = imageEntry(root, path);
+    if (entry) {
+      images[path] = entry;
+      report.images.push(`${path} (${entry.w}x${entry.h})`);
+    } else report.missing.push(path);
+  }
+}
+
+function collectButtons(root, buttons, report) {
+  for (const path of BUTTON_PATHS) {
+    const entry = buttonEntry(root, path);
+    if (!entry) {
+      report.missing.push(path);
+      continue;
+    }
+    buttons[path] = entry;
+    const geom = Object.entries(entry)
+      .map(([state, e]) => `${state} ${e.w}x${e.h}`)
+      .join(", ");
+    report.buttons.push(`${path} (${geom})`);
+  }
+}
+
+function collectBands(root, bands, report) {
+  for (const [path, list] of Object.entries(BAND_SOURCES)) {
+    const entries = [];
+    for (const band of list) {
+      const entry = bandEntry(root, path, band);
+      if (entry) entries.push(entry);
+      else report.missing.push(`${path}@${band.y}`);
+    }
+    if (!entries.length) continue;
+    bands[path] = entries;
+    report.bands.push(
+      `${path} (${entries.map((e) => `${e.w}x${e.h}@${e.y}`).join(", ")})`,
+    );
+  }
+}
+
 export function exportTmsUserList({
   source,
   version = DEFAULT_VERSION,
@@ -119,40 +223,24 @@ export function exportTmsUserList({
   if (!existsSync(uiWz)) throw new Error(`TMS UI.wz not found at ${uiWz}`);
 
   const images = Object.create(null);
+  const buttons = Object.create(null);
   const bands = Object.create(null);
-  const report = { images: [], bands: [], missing: [] };
+  const report = { images: [], buttons: [], bands: [], missing: [] };
 
   withWzIV(iv, () => {
     const archive = new WzArchive(uiWz, version);
     try {
       const root = parseImage(archive.imageReader("UIWindow.img"));
-      for (const path of IMAGE_PATHS) {
-        const entry = imageEntry(root, path);
-        if (entry) {
-          images[path] = entry;
-          report.images.push(`${path} (${entry.w}x${entry.h})`);
-        } else report.missing.push(path);
-      }
-      for (const [path, list] of Object.entries(BAND_SOURCES)) {
-        const entries = [];
-        for (const band of list) {
-          const entry = bandEntry(root, path, band);
-          if (entry) entries.push(entry);
-          else report.missing.push(`${path}@${band.y}`);
-        }
-        if (entries.length) {
-          bands[path] = entries;
-          report.bands.push(
-            `${path} (${entries.map((e) => `${e.w}x${e.h}@${e.y}`).join(", ")})`,
-          );
-        }
-      }
+      collectImages(root, images, report);
+      collectButtons(root, buttons, report);
+      collectBands(root, bands, report);
     } finally {
       archive.close();
     }
   });
 
   report.images.sort();
+  report.buttons.sort();
   report.bands.sort();
   report.missing.sort();
   return {
@@ -161,6 +249,7 @@ export function exportTmsUserList({
     iv,
     version,
     images,
+    buttons,
     bands,
     report,
   };
@@ -204,6 +293,8 @@ async function main() {
   console.log(`TMS user list overlays → ${resolve(flags.out)}`);
   console.log(`  images ${result.report.images.length}:`);
   for (const line of result.report.images) console.log(`    ${line}`);
+  console.log(`  buttons ${result.report.buttons.length}:`);
+  for (const line of result.report.buttons) console.log(`    ${line}`);
   console.log(`  bands ${result.report.bands.length}:`);
   for (const line of result.report.bands) console.log(`    ${line}`);
   if (result.report.missing.length) {

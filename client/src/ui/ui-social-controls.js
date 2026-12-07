@@ -93,6 +93,12 @@ export function socialButton(state, config) {
     tooltip,
     action: () => runSocialAction(state, action),
   });
+  // 台版繁中操作鈕（好友/組隊/黑名單面板內有文字的鈕）：逐狀態換台版圖；缺鍵→保留英文。寬差 ≤1px
+  // 以 allowResize 吸收、位置不變（UserList 專屬鍵，其餘社交視窗無鍵→無動作）。
+  const buttonArt = state.panel.owner.tmsUserList?.buttons?.[path];
+  if (buttonArt) {
+    state.layer.swapButtonArt(control, buttonArt, { allowResize: true });
+  }
   state.buttons.push({ control, enabled });
   return control;
 }

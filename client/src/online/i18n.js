@@ -317,6 +317,9 @@ export const t = {
   // 好友 / 組隊 / 黑名單 (ui-user-list.js)
   friends: {
     tabs: ["好友", "組隊", "公會", "公會聯盟", "黑名單"],
+    // 預設好友群組「Default Group」的顯示名（台版慣用「我的好友」）；僅顯示用，儲存身分仍為
+    // DEFAULT_FRIEND_GROUP，不改群組識別（見 ui-user-list.js displayGroupName）。
+    defaultGroupName: "我的好友",
     expandCollapseHint: "雙擊可展開或收合此群組。",
     noFriends: "尚未登錄任何好友。",
     addFriend: "加入好友",

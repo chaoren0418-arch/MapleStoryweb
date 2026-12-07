@@ -39,6 +39,30 @@ async function decodeImages(table) {
   return out;
 }
 
+/**
+ * Decode the swapButtonArt table: `{ path: { state: { w,h,png } } }` →
+ * `{ path: { state: { image,w,h } } }`（swapButtonArt 以狀態對位置換，幾何相符才換）。
+ */
+async function decodeButtons(table) {
+  const out = Object.create(null);
+  for (const [path, states] of Object.entries(table || {})) {
+    const decoded = Object.create(null);
+    for (const [state, entry] of Object.entries(states)) {
+      try {
+        decoded[state] = {
+          image: await decodeImage(entry.png),
+          w: entry.w,
+          h: entry.h,
+        };
+      } catch {
+        // 單一狀態解碼失敗：該狀態保留英文，其餘照常。
+      }
+    }
+    if (Object.keys(decoded).length) out[path] = decoded;
+  }
+  return out;
+}
+
 /** Decode the overlay bands: `{ path: [{ x,y,w,h,png }] }` → `{ path: [{ image,x,y }] }`. */
 async function decodeBands(table) {
   const out = Object.create(null);
@@ -61,9 +85,10 @@ async function decodeBands(table) {
 }
 
 /**
- * Fetch the繁中 UserList overlay, or null to fall back to English. Returns `{ images, bands }`:
+ * Fetch the繁中 UserList overlay, or null to fall back to English. Returns `{ images, buttons, bands }`:
  * - images: 資產路徑 → `{ image, w, h }` for UISurface.swapImageArt（Tab/enabled|disabled/0..4、
  *   Party/party0|4|5、BlackList/blacklist0）。
+ * - buttons: 資產路徑 → `{ <state>: { image, w, h } }` for UISurface.swapButtonArt（好友/組隊/黑名單操作鈕）。
  * - bands: backgrnd 路徑 → `[{ image, x, y }]` for UISurface.rasterImage（頂部標題帶、好友管理標頭帶）。
  * Per-entry decode failure is skipped; a missing file or parse failure returns null.
  */
@@ -74,11 +99,16 @@ export async function loadUserListOverlay(signal) {
     const data = await response.json();
     if (!data || data.schemaVersion !== 1) return null;
     const images = await decodeImages(data.images);
+    const buttons = await decodeButtons(data.buttons);
     const bands = await decodeBands(data.bands);
-    if (!Object.keys(images).length && !Object.keys(bands).length) {
+    if (
+      !Object.keys(images).length &&
+      !Object.keys(buttons).length &&
+      !Object.keys(bands).length
+    ) {
       return null;
     }
-    return { images, bands };
+    return { images, buttons, bands };
   } catch {
     return null; // 缺檔 / 網路 / 解析失敗：退回英文使用者清單，絕不破壞它
   }
