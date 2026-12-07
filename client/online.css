@@ -700,6 +700,8 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
+  /* 內容層（state.layer）pointer-events:none；互動字框鈕須自設 auto 才收點擊。 */
+  pointer-events: auto;
 }
 .maple-ui-caption-btn--amber {
   background: linear-gradient(#ff9955, #ee8833 55%, #dd7711);
@@ -714,4 +716,35 @@
   background: linear-gradient(#ccccbb, #bbaaaa 55%, #aa9999);
   color: #f2ece2;
   cursor: default;
+}
+/* cyan：v83 PartySearch BtStart/BtPause/BtStop（淡藍面、青邊、深字；像素採樣）。 */
+.maple-ui-caption-btn--cyan {
+  color: #1a3348;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(#2ec6ee, #ddeeff 45%, #ddeeff 60%, #5fe3ff);
+}
+.maple-ui-caption-btn--cyan:hover:not(:disabled) {
+  background: linear-gradient(#5fd8f5, #eaf6ff 50%, #7fe9ff);
+}
+.maple-ui-caption-btn--cyan:active:not(:disabled) {
+  background: linear-gradient(#118899, #cfe6f5 50%, #11bbdd);
+}
+.maple-ui-caption-btn--cyan:disabled {
+  color: #6a7580;
+  background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
+}
+/* blue：v83 PartySearch BtReg/BtCancel（藍面、白字；像素採樣）。 */
+.maple-ui-caption-btn--blue {
+  color: #ffffff;
+  background: linear-gradient(#1b8bee, #2288dd 50%, #4fb3ff);
+}
+.maple-ui-caption-btn--blue:hover:not(:disabled) {
+  background: linear-gradient(#45a4f5, #3a9bea 50%, #7cc8ff);
+}
+.maple-ui-caption-btn--blue:active:not(:disabled) {
+  background: linear-gradient(#116699, #2277cc 50%, #1188dd);
+}
+.maple-ui-caption-btn--blue:disabled {
+  color: #e8e8e8;
+  background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
 }

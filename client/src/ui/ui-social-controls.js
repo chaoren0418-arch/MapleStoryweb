@@ -203,6 +203,15 @@ export async function confirmSocial(state, action, text, payload = {}) {
   return state.social.execute(action, payload);
 }
 
+/** 台版繁中分頁：原精靈是純透明文字 → 不畫燒字圖、改畫置中 DOM 文字（opt-in config.domLabels）。
+ *  僅 PartySearch 傳 domLabels；已 PASS 的 Title 等不傳，維持燒字圖+台版 swap 路徑逐位元不變。 */
+function drawTabLabel(layer, label, rect, selected) {
+  const node = socialText(layer, label, rect, { bold: selected });
+  node.style.textAlign = "center";
+  node.style.lineHeight = `${rect.height}px`;
+  node.style.color = selected ? "#222222" : "#777777";
+}
+
 export function socialTabs(state, config) {
   if (config.nativeSpan) return nativeSocialTabs(state, config);
   let x = config.x;
@@ -212,14 +221,23 @@ export function socialTabs(state, config) {
     if (!asset) throw new Error(`Missing original tab ${path}`);
     const width = config.width || asset.width;
     const height = config.height || asset.height;
-    const tabImage = state.layer.image(
-      path,
-      x + Math.floor((width - asset.width) / 2),
-      config.y + Math.floor((height - asset.height) / 2),
-    );
-    // 台版繁中分頁標籤（稱號 基本/職業/一般/挑戰/活動）：置中吸收尺寸差；缺鍵→保留英文。
-    const tabArt = socialOverlayArt(state.panel.owner, "images", path);
-    if (tabArt) state.layer.swapImageArt(tabImage, tabArt);
+    if (config.domLabels) {
+      drawTabLabel(
+        state.layer,
+        config.labels[index],
+        { x, y: config.y, width, height },
+        config.selected === index,
+      );
+    } else {
+      const tabImage = state.layer.image(
+        path,
+        x + Math.floor((width - asset.width) / 2),
+        config.y + Math.floor((height - asset.height) / 2),
+      );
+      // 台版繁中分頁標籤（稱號 基本/職業/一般/挑戰/活動）：置中吸收尺寸差；缺鍵→保留英文。
+      const tabArt = socialOverlayArt(state.panel.owner, "images", path);
+      if (tabArt) state.layer.swapImageArt(tabImage, tabArt);
+    }
     const button = state.layer.hit(
       config.labels[index],
       {

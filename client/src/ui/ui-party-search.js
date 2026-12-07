@@ -3,12 +3,14 @@ import {
   replaceSocialLayer,
   socialText,
   socialTabs,
-  socialButton,
   socialList,
   admitted,
   socialPrompt,
   memberText,
+  runSocialAction,
 } from "./ui-social-controls.js";
+import { captionButton } from "./ui-caption-button.js";
+import { drawRegionCaption } from "./ui-caption.js";
 import { JOB_LABELS } from "./ui-job-labels.js";
 import { t } from "../online/i18n.js";
 
@@ -39,6 +41,19 @@ export function layoutPartySearch(panel, social) {
 
 function drawPartySearch(state) {
   replaceSocialLayer(state, "PartySearch/backgrnd");
+  // 標題帶：DOM 白底文字蓋 v83 燒字「PARTY SEARCH」（底實測純白→無縫）。
+  drawRegionCaption(state.layer, {
+    x: 4,
+    y: 4,
+    width: 92,
+    height: 12,
+    text: t.partySearch.title,
+    bg: "#ffffff",
+    color: "#556070",
+    align: "left",
+    size: 11,
+    bold: true,
+  });
   socialTabs(state, {
     path: "PartySearch/Tab",
     x: 12,
@@ -46,6 +61,7 @@ function drawPartySearch(state) {
     width: 100,
     labels: t.partySearch.tabs,
     selected: state.tab,
+    domLabels: true,
     select: (tab) => {
       state.tab = tab;
       state.panel.owner.rememberTab("PartySearch", tab);
@@ -59,15 +75,63 @@ function drawPartySearch(state) {
   state.registration = registered;
   const branch = state.tab === 0 ? "Party" : "PartyMember";
   state.layer.image(`PartySearch/${branch}/party0`, 12, 45);
+  // 區段標頭：平藍#4488bb 補丁 + 白 DOM 字蓋燒字（左側圖示 x12..44 保留不蓋）。
+  drawRegionCaption(state.layer, {
+    x: 50,
+    y: 51,
+    width: 238,
+    height: 16,
+    text: state.tab === 0 ? t.partySearch.findParty : t.partySearch.findPartyMember,
+    bg: "#4488bb",
+    color: "#ffffff",
+    align: "left",
+    size: 11,
+    bold: true,
+  });
   if (!registered || state.editing) drawSearchCriteria(state);
   else drawSearchResults(state);
   searchButtons(state);
   state.restoreFocus();
 }
 
+// 等級條（party2）：等級(白字藍圓角標籤)／以上／以下 燒字 → DOM 文字蓋；
+// 以上/以下白底白蓋無縫，等級用圓角藍蓋。數字框隨後繪於其上，不受影響。
+function localizeLevelStrip(layer) {
+  const tag = drawRegionCaption(layer, {
+    x: 14,
+    y: 86,
+    width: 38,
+    height: 14,
+    text: t.partySearch.level,
+    bg: "linear-gradient(#4aa8cc,#337a9c)",
+    color: "#ffffff",
+    align: "center",
+    size: 11,
+    bold: true,
+  });
+  tag.style.borderRadius = "3px";
+  for (const [x, text] of [
+    [92, t.partySearch.levelAbove],
+    [155, t.partySearch.levelUnder],
+  ]) {
+    drawRegionCaption(layer, {
+      x,
+      y: 85,
+      width: 28,
+      height: 16,
+      text,
+      bg: "#ffffff",
+      color: "#555555",
+      align: "left",
+      size: 11,
+    });
+  }
+}
+
 function drawSearchCriteria(state) {
   const fields = state.criteria;
   state.layer.image("PartySearch/Party/party2", 12, 84);
+  localizeLevelStrip(state.layer);
   socialText(state.layer, `${fields.minLevel}`, { x: 72, y: 84, width: 27 });
   socialText(state.layer, `${fields.maxLevel}`, { x: 121, y: 84, width: 27 });
   state.layer.hit(
@@ -206,15 +270,45 @@ function matchesCriteria(member, criteria) {
   );
 }
 
+// 繁中字框鈕取代 v83 UIWindow.img/PartySearch 燒字鈕（cyan=Start/Pause/Stop、blue=Reg/Cancel）；
+// 每次 refresh 全窗重畫，故建立時即算 disabled，動作走 runSocialAction（維持 pending/刷新語意）。
+function tmsSearchButton(state, cfg) {
+  const on =
+    typeof cfg.enabled === "function" ? cfg.enabled() : cfg.enabled !== false;
+  captionButton(state.layer, {
+    x: cfg.x,
+    y: 373,
+    width: cfg.width,
+    variant: cfg.variant,
+    label: cfg.label,
+    ariaLabel: cfg.aria,
+    disabled: state.pending || state.view.busy || !on,
+    action: () => runSocialAction(state, cfg.action),
+  });
+}
+
+function toggleCriteria(state, registered) {
+  state.editing = !state.editing;
+  if (registered) {
+    state.criteria = {
+      minLevel: registered.minLevel,
+      maxLevel: registered.maxLevel,
+      jobs: [...registered.jobs],
+      text: registered.text,
+    };
+  }
+}
+
 function searchButtons(state) {
   const registered = state.registration;
   const action = registered ? "search.update" : "search.register";
   const active = Boolean(registered && !registered.paused);
-  socialButton(state, {
-    path: "PartySearch/BtStart",
+  tmsSearchButton(state, {
     x: 5,
-    y: 373,
-    label: t.partySearch.start,
+    width: 63,
+    variant: "cyan",
+    label: t.partySearch.startBtn,
+    aria: t.partySearch.start,
     enabled: () => admitted(state, action) && (!active || state.editing),
     action: async () => {
       const outcome = await state.social.execute(action, {
@@ -225,39 +319,30 @@ function searchButtons(state) {
       return outcome;
     },
   });
-  socialButton(state, {
-    path: "PartySearch/BtPause",
+  tmsSearchButton(state, {
     x: 73,
-    y: 373,
-    label: t.partySearch.pause,
+    width: 63,
+    variant: "cyan",
+    label: t.partySearch.pauseBtn,
+    aria: t.partySearch.pause,
     enabled: () => admitted(state, "search.update") && active,
     action: () => state.social.execute("search.update", { paused: true }),
   });
-  socialButton(state, {
-    path: "PartySearch/BtStop",
+  tmsSearchButton(state, {
     x: 141,
-    y: 373,
-    label: t.partySearch.stop,
+    width: 63,
+    variant: "cyan",
+    label: t.partySearch.stopBtn,
+    aria: t.partySearch.stop,
     enabled: () => admitted(state, "search.remove") && Boolean(registered),
     action: () => state.social.execute("search.remove"),
   });
-  socialButton(state, {
-    path: state.editing ? "PartySearch/BtCancel" : "PartySearch/BtReg",
+  tmsSearchButton(state, {
     x: 241,
-    y: 373,
-    label: state.editing
-      ? t.partySearch.cancelCriteria
-      : t.partySearch.criteria,
-    action: () => {
-      state.editing = !state.editing;
-      if (registered) {
-        state.criteria = {
-          minLevel: registered.minLevel,
-          maxLevel: registered.maxLevel,
-          jobs: [...registered.jobs],
-          text: registered.text,
-        };
-      }
-    },
+    width: 47,
+    variant: "blue",
+    label: state.editing ? t.partySearch.cancelBtn : t.partySearch.regBtn,
+    aria: state.editing ? t.partySearch.cancelCriteria : t.partySearch.criteria,
+    action: () => toggleCriteria(state, registered),
   });
 }

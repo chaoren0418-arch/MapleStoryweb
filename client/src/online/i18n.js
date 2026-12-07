@@ -390,6 +390,19 @@ export const t = {
     stop: "停止組隊搜尋",
     cancelCriteria: "取消條件變更",
     criteria: "登錄條件",
+    // 文字層（DOM 文字取代 v83 UIWindow.img/PartySearch 燒字）：標題帶／區段標頭／
+    // 等級條／字框鈕可見字；較長描述沿用上方鍵作 aria/tooltip。
+    title: "尋找組隊",
+    findParty: "尋找組隊",
+    findPartyMember: "尋找隊員",
+    level: "等級",
+    levelAbove: "以上",
+    levelUnder: "以下",
+    startBtn: "開始搜尋",
+    pauseBtn: "暫停搜尋",
+    stopBtn: "停止搜尋",
+    regBtn: "登錄",
+    cancelBtn: "取消",
   },
 
   // 組隊 HP (ui-party-hp.js)
