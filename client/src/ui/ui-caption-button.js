@@ -18,6 +18,26 @@
 const DEFAULT_WIDTH = 47;
 const DEFAULT_HEIGHT = 18;
 
+/** Native tooltip ownership mirrors UISurface.hit: show on hover/focus, hide on leave/blur/dispose. */
+function wireCaptionTooltip(surface, button, tooltip) {
+  const show = (event) => {
+    const content = typeof tooltip === "function" ? tooltip() : tooltip;
+    if (!content) return;
+    const box = button.getBoundingClientRect();
+    const point = surface.owner.logicalPointer(
+      event.type === "focus" ? { clientX: box.left, clientY: box.top } : event,
+    );
+    surface.owner.showTooltip(content, point.x, point.y, button);
+  };
+  surface.listen(button, "pointerenter", show);
+  surface.listen(button, "focus", show);
+  surface.listen(button, "pointerleave", () => surface.owner.hideTooltip());
+  surface.listen(button, "blur", () => surface.owner.hideTooltip());
+  surface.cleanups.push(() => {
+    if (surface.owner.tooltipAnchor === button) surface.owner.hideTooltip();
+  });
+}
+
 /** @param {import('./ui-surface.js').UISurface} surface */
 export function captionButton(surface, config) {
   const {
@@ -30,6 +50,7 @@ export function captionButton(surface, config) {
     variant = "amber",
     disabled = false,
     ariaLabel,
+    tooltip,
   } = config;
   const button = document.createElement("button");
   button.type = "button";
@@ -46,6 +67,7 @@ export function captionButton(surface, config) {
   surface.listen(button, "pointerenter", () => {
     if (!button.disabled) surface.owner.sound("BtMouseOver");
   });
+  if (tooltip) wireCaptionTooltip(surface, button, tooltip);
   surface.element.append(button);
   return {
     element: button,

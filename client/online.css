@@ -748,3 +748,34 @@
   color: #e8e8e8;
   background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
 }
+/* rose：v83 Family BtJuniorEntry（玫紅面、白字；像素採樣 #bb3355）。 */
+.maple-ui-caption-btn--rose {
+  color: #ffffff;
+  background: linear-gradient(#cc5577, #99294d 50%, #dd5f80);
+}
+.maple-ui-caption-btn--rose:hover:not(:disabled) {
+  background: linear-gradient(#dd6688, #b03a5e 50%, #ee7799);
+}
+.maple-ui-caption-btn--rose:active:not(:disabled) {
+  background: linear-gradient(#883355, #771f3f 50%, #99456a);
+}
+.maple-ui-caption-btn--rose:disabled {
+  color: #e8e8e8;
+  background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
+}
+/* gold：v83 Family BtTree（金黃面、深字；像素採樣 #bb9922/#eeaa11）。 */
+.maple-ui-caption-btn--gold {
+  color: #3a2a00;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: linear-gradient(#f0b81e, #bb9922 50%, #ffcc55);
+}
+.maple-ui-caption-btn--gold:hover:not(:disabled) {
+  background: linear-gradient(#ffc93a, #d4ab2a 50%, #ffd877);
+}
+.maple-ui-caption-btn--gold:active:not(:disabled) {
+  background: linear-gradient(#bb8c14, #997714 50%, #cc9f2a);
+}
+.maple-ui-caption-btn--gold:disabled {
+  color: #6a5a30;
+  background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
+}

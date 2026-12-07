@@ -9,8 +9,58 @@ import {
   admitted,
   socialHook,
   socialPrompt,
+  runSocialAction,
 } from "./ui-social-controls.js";
+import { captionButton } from "./ui-caption-button.js";
+import { drawRegionCaption } from "./ui-caption.js";
 import { t } from "../online/i18n.js";
+
+// 繁中文字層：量 v83 Family backgrnd 各燒字 bbox（標題帶白底、彩色圓角標籤、Entitlement
+// 灰底置中）一次蓋滿再疊 DOM 文字；color/bg 取自像素採樣。backgrnd 繪於 layer 原點，座標即像素。
+const FAMILY_LABELS = [
+  { x: 8, y: 5, w: 62, h: 11, key: "title", bg: "#ffffff", color: "#556070", align: "left" },
+  { x: 6, y: 77, w: 41, h: 17, key: "junior", bg: "linear-gradient(#cc5590,#cc4477)", color: "#ffffff", align: "center", radius: 3 },
+  { x: 6, y: 102, w: 45, h: 19, key: "rep", bg: "linear-gradient(#5fa5bb,#4789a0)", color: "#ffffff", align: "center", radius: 3 },
+  { x: 6, y: 120, w: 95, h: 19, key: "todayRep", bg: "linear-gradient(#6fb3c5,#5fa0b5)", color: "#ffffff", align: "center", radius: 3 },
+  { x: 58, y: 155, w: 94, h: 14, key: "entitlement", bg: "linear-gradient(#efefef,#dddddd)", color: "#556677", align: "center" },
+  { x: 15, y: 194, w: 53, h: 15, key: "repUsed", bg: "linear-gradient(#a89181,#998877)", color: "#ffffff", align: "center", radius: 3 },
+  { x: 124, y: 194, w: 45, h: 15, key: "count", bg: "linear-gradient(#a89181,#998877)", color: "#ffffff", align: "center", radius: 3 },
+];
+
+function localizeFamilyChrome(layer) {
+  for (const spec of FAMILY_LABELS) {
+    const element = drawRegionCaption(layer, {
+      x: spec.x,
+      y: spec.y,
+      width: spec.w,
+      height: spec.h,
+      text: t.family[spec.key],
+      bg: spec.bg,
+      color: spec.color,
+      align: spec.align,
+      size: 11,
+      bold: true,
+    });
+    if (spec.radius) element.style.borderRadius = `${spec.radius}px`;
+  }
+}
+
+// 繁中字框鈕（Family 文字鈕 → captionButton）；每次 refresh 全窗重畫,建立時即算 disabled。
+function famButton(state, cfg) {
+  const on =
+    typeof cfg.enabled === "function" ? cfg.enabled() : cfg.enabled !== false;
+  captionButton(state.layer, {
+    x: cfg.x,
+    y: cfg.y,
+    width: cfg.width,
+    variant: cfg.variant,
+    label: cfg.label,
+    ariaLabel: cfg.aria,
+    tooltip: cfg.tooltip,
+    disabled: state.pending || state.view.busy || !on,
+    action: () => runSocialAction(state, cfg.action),
+  });
+}
 
 /** Family0080862b/008091d2: entitlement arrows cycle actual authority entries. */
 export function layoutFamily(panel, social) {
@@ -21,15 +71,18 @@ export function layoutFamily(panel, social) {
 
 function drawFamily(state) {
   replaceSocialLayer(state, "Family/backgrnd");
+  localizeFamilyChrome(state.layer);
   const family = state.view.family;
   drawFamilyDetails(state, family);
   drawFamilyControls(state, family);
   drawEntitlement(state);
-  socialButton(state, {
-    path: "Family/BtOK",
+  famButton(state, {
     x: 93,
     y: 368,
-    label: t.family.close,
+    width: 40,
+    variant: "amber",
+    label: t.family.closeBtn,
+    aria: t.family.close,
     action: () => state.panel.owner.close(state.panel.name),
   });
   state.restoreFocus();
@@ -64,20 +117,24 @@ function drawFamilyDetails(state, family) {
 }
 
 function drawFamilyControls(state, family) {
-  socialButton(state, {
-    path: "Family/BtJuniorEntry",
+  famButton(state, {
     x: 95,
     y: 77,
+    width: 69,
+    variant: "rose",
     label: t.family.addJunior,
+    aria: t.family.addJunior,
     enabled: () => admitted(state, "family.invite"),
     action: () =>
       requestTarget(state, "family.invite", t.family.addJuniorPrompt),
   });
-  socialButton(state, {
-    path: "Family/BtTree",
+  famButton(state, {
     x: 164,
     y: 77,
+    width: 55,
+    variant: "gold",
     label: t.family.viewPedigree,
+    aria: t.family.viewPedigree,
     action: () => socialHook(state, "openFamilyTree", state.view.self.id),
   });
   socialButton(state, {
@@ -105,14 +162,16 @@ function drawEntitlement(state) {
   drawEntitlementDetails(state, entry);
   const icon = entitlementIcon(entry);
   if (icon !== null) state.layer.image(`Family/RightIcon/${icon}`, 21, 313);
-  socialButton(state, {
-    path: "Family/BtSpecial",
+  famButton(state, {
     x: 152,
     y: 322,
+    width: 57,
+    variant: "blue",
     label: t.family.useEntitlement,
+    aria: t.family.useEntitlement,
     enabled: () =>
       Boolean(entry?.available) && admitted(state, "family.entitlement"),
-    tooltip: entry?.reason || entry?.description,
+    tooltip: () => entry?.reason || entry?.description,
     action: () => useEntitlement(state, entry),
   });
 }

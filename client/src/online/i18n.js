@@ -440,6 +440,16 @@ export const t = {
     memberPrompt: "請輸入家族成員的名稱。",
     chooseOwnMember: "請選擇你自己家族中其他已載入的成員。",
     useConfirm: (name, cost) => `要花費 ${cost} 聲望使用 ${name} 嗎？`,
+    // 文字層（DOM 文字取代 v83 UIWindow.img/Family backgrnd 燒字標題/彩色標籤）；
+    // closeBtn 為字框鈕可見短字（close 沿用作 aria）。
+    title: "家族",
+    junior: "徒弟",
+    rep: "聲望",
+    todayRep: "今日聲望",
+    entitlement: "家族權益",
+    repUsed: "已用聲望",
+    count: "次數",
+    closeBtn: "關閉",
   },
 
   // 家族族譜 (ui-family-tree.js)
