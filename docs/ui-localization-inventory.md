@@ -1,0 +1,78 @@
+# 遊戲內視窗繁中化盤點檢核表
+
+全視窗逐一盤點：每個可開啟的視窗／面板／彈窗的繁中（zh-TW）狀態。供實機逐項複驗、
+規劃剩餘燒字批次。狀態欄：✅ 繁中、❌ 英文、◐ 部分、❓ 待實機確認（碼面推斷）。
+
+**判定依據（碼面）**：
+
+- DOM 文字走 [`i18n.js`](../client/src/online/i18n.js) 的 `t.<section>` → 該區文字為繁中。
+- 標題列燒在 `${name}/backgrnd`，由 [`tms-window-export.js`](../client/tools/tms-window-export.js)
+  `WINDOWS` 清單 + `overlayWindowTitle` 疊台版頂帶 → 標題繁中。
+- 頁籤／HUD／文字鈕燒字由 `tabs`/`hud`/`menu` 段 swapButtonArt/swapImageArt 置換。
+- 機制見 [ui-text-localization](ui-text-localization.md)、[worldmap 記憶]、[`ui-surface.js`](../client/src/ui/ui-surface.js)。
+
+> 燒字（baked WZ sprite）與 DOM 文字是兩層：有 `t.` 區只代表 DOM 文字繁中，視窗內若另有
+> 燒進 backgrnd/sprite 的英文（欄位標頭、區段標籤、按鈕面）仍需台版圖替換才會繁中。故多個
+> 「文字已繁中」的視窗，其內文燒字標籤仍標 ❓ 待實機確認。
+
+## A. 已繁中（已實作，多數已實機複驗）
+
+| 視窗                | 開啟方式                | 狀態 | 備註／機制                                                                |
+| ------------------- | ----------------------- | ---- | ------------------------------------------------------------------------- |
+| 登入框 Login        | 啟動                    | ✅   | DOM i18n + tms-login overlay（階段0）                                     |
+| 系統設定 SysOpt     | ESC→系統設定 / GameMenu | ✅   | 標題+左欄+右值+確定/取消（GPU backgrnd 方案 a）                           |
+| 鍵盤設定 KeyConfig  | GameMenu / 熱鍵         | ✅   | 標題+動作磚+底四鈕。CHANGE QUICK SLOTS、固定鍵功能名（燒在 backgrnd）仍英 |
+| 目錄選單 GameMenu   | ESC                     | ✅   | 標題+變更頻道/遊戲選項/系統選項/結束遊戲                                  |
+| 世界地圖 WorldMap   | HUD / 快捷              | ✅   | 地名(BaseImg)+hover 標頭(spot)+導覽區標(link)。台版缺 5 鍵英文            |
+| 小地圖 MiniMap      | HUD                     | ✅   | 標題+地圖(WORLD)鈕                                                        |
+| 能力值 Stat         | 快捷/HUD                | ✅   | 標題 overlay + `t.stat`。內文燒字 ❓                                      |
+| 角色狀態/裝備 Equip | 快捷/HUD                | ✅   | 標題 overlay + `t.equip`（parent 已複驗）                                 |
+| 技能 Skill          | 快捷/HUD                | ✅   | 標題 overlay + `t.skillMacro`/skill                                       |
+| 道具 Item           | 快捷/HUD                | ✅   | 標題 overlay + 5 頁籤 raster + `t.inv`                                    |
+| 任務 Quest          | 快捷/HUD                | ✅   | 3 頁籤 raster + `t.quest`（不經 overlayWindowTitle）                      |
+| 聊天頻道下拉        | 聊天列                  | ✅   | DOM i18n `t.chat.channels`                                                |
+
+## B. 缺口（本階段待燒字 — parent 回報的 1~4）
+
+| #   | 視窗                                                       | 開啟方式       | 狀態 | 缺什麼 / 來源                                                                                                                                                                                                                                              |
+| --- | ---------------------------------------------------------- | -------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | NPC 對話 chrome 鈕 UtilDlgEx                               | 跟 NPC 對話    | ◐    | 對話文字✅；底部按鈕燒字❌：END CHAT/NEXT/PREV/OK/CANCEL/YES/NO。源 UI.wz `UtilDlgEx`（台版對應鈕圖）                                                                                                                                                      |
+| 2   | 拍賣場 MTS [`ui-market.js`](../client/src/ui/ui-market.js) | HUD「拍賣」    | ❌   | **整張全英（最大一塊）**：FOR SALE/WANTED/AUCTION/MY PAGE/GUIDE 分頁、ALL/EQUIP/USE/SETUP/ETC、Item Name/Seller/Price/Sold Until、NX/MAPLE POINT/MESOS、BUY NOW/PLACE BID/ADD TO CART/EXIT 等＋碼內硬字串（無 `t.market` 區）                              |
+| 3   | 遊戲設定 GameOpt                                           | ESC→遊戲設定   | ◐    | 標題 GAME OPTION + 12 條(WHISPER/FRIENDS/CHAT INVITE/TRADE REQUEST/PARTY INVITE/PARTY SEARCH/GAME INVITE/GUILD CHAT/GUILD INVITE/ALLIANCE TOURNAMENT/ALLIANCE INVITE/FAMILY INVITE)+ALLOW 欄全英；僅確定/取消✅。**無 `t.gameOpt` 區、標題寬閘門退回英文** |
+| 4   | 熱鍵選項 ShortCut                                          | HUD 下排第四鈕 | ❌   | 標題 SHORT CUT + 八項 ITEM/EQUIPMENT/CHAR.STATS/SKILLS/COMMUNITY/QUEST/MONSTER BOOK/MESSENGER 全英。**無 `t.shortCut` 區、標題寬閘門退回英文**                                                                                                             |
+
+## C. 待實機確認（碼面有 `t.` 區→DOM 文字應繁中；內文燒字標籤需實機看）
+
+| 視窗                                  | 開啟方式        | 狀態 | i18n 區 / 備註                                            |
+| ------------------------------------- | --------------- | ---- | --------------------------------------------------------- |
+| 怪物圖鑑 MonsterBook                  | 快捷            | ❓   | 標題 overlay✅ + `t.monsterBook`；內文燒字待確認          |
+| 商店 Shop                             | NPC 商店        | ❓   | 標題 overlay✅ + `t.shop`；欄位燒字待確認                 |
+| 倉庫 Trunk                            | NPC 倉庫        | ❓   | 標題 overlay✅ + `t.storage`                              |
+| 交易 TradingRoom                      | 玩家交易        | ❓   | 標題 overlay✅ + `t.trade`                                |
+| 角色資訊 UserInfo                     | 右鍵玩家        | ❓   | 標題+backgrnd overlay✅ + `t.userInfo`                    |
+| 好友/使用者清單 UserList              | 快捷            | ❓   | `t.friends`/`t.social`；標題燒字待確認                    |
+| 即時通 Messenger                      | 快捷            | ❓   | `t.messenger`；標題/鈕燒字待確認                          |
+| 家族 Family / 家族樹 FamilyTree       | 快捷            | ❓   | `t.family`/`t.familyTree`                                 |
+| 組隊搜尋 PartySearch                  | 快捷            | ❓   | `t.partySearch`                                           |
+| 稱號 Title                            | 快捷            | ❓   | `t.title`                                                 |
+| 技能巨集 SkillMacro                   | 技能窗          | ❓   | `t.skillMacro`                                            |
+| 快速鍵設定 QuickSlotConfig            | 快捷            | ❓   | `t.quickslotConfig`                                       |
+| 復活 Revive                           | 死亡時          | ❓   | `t.notice`? 待確認                                        |
+| 丟錢 MesoDrop                         | 快捷            | ❓   | `t.mesoDrop`                                              |
+| 遊戲記錄 GameLogs                     | 快捷            | ❓   | `t.gameLogs`                                              |
+| 技能強化 EnchantSkill                 | 技能            | ❓   | `t.enhancement`                                           |
+| 任務提示 QuestAlarm/Ready             | 自動            | ❓   | `t.questAlarm`/`t.questReady`                             |
+| 邀請彈窗 Trade/Social Invitation      | 被邀請          | ❓   | `t.invitation`                                            |
+| 原生提示 NativePrompt/KeyConfigNotice | 系統            | ❓   | `t.prompt`/`t.notice`                                     |
+| 隊伍血條 PartyHP                      | 組隊            | ❓   | `t.partyHp`                                               |
+| 現金商城 CashShop / ITC               | HUD「購物商場」 | ❓   | **無 `t` 區**；可能整張英文或外部頁，待確認（大工程候選） |
+| 商店街 Shop（NPC）/EnchantSkill       | NPC             | ❓   | 同上                                                      |
+
+## 建議批次順序（B 區）
+
+1. **NPC 對話 chrome 鈕（#1）** — 可見度最高（每次對話都看到）、UI.wz UtilDlgEx 鈕圖，機制清楚（swapButtonArt/swapImageArt）。
+2. **熱鍵選項 ShortCut（#4）** — 標題+8 項，範圍小、清楚。
+3. **遊戲設定 GameOpt（#3）** — 標題+12 條+ALLOW，與 SysOpt 同型（layoutSettings），可借方案 a 或逐標籤。
+4. **拍賣場 MTS（#2）** — 最大，分頁+欄位+鈕+硬字串，需 i18n 新增 `t.market` + 多張台版圖，獨立較大批。
+
+之後再依 C 區實機結果補做新發現缺口。界線：NPC 對話劇本（String.wz）不動；能走 runtime overlay 就不動 buildId。
