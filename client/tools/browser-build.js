@@ -32,7 +32,7 @@ export async function sourceIdentity() {
     "client/style.css",
     "client/online.css",
     "client/public/openms-icon.png",
-    "client/public/fonts/noto-sans-tc.woff2",
+    "client/public/fonts/noto-sans-tc.woff",
   ];
   const sources = new Bun.Glob("src/**/*.js");
   for await (const path of sources.scan({
@@ -226,7 +226,7 @@ async function onlineShellInputs(content, development) {
     ["/style.css", "style.css"],
     ["/online.css", "online.css"],
     ["/openms-icon.png", "public/openms-icon.png"],
-    ["/fonts/noto-sans-tc.woff2", "public/fonts/noto-sans-tc.woff2"],
+    ["/fonts/noto-sans-tc.woff", "public/fonts/noto-sans-tc.woff"],
     ["/generated/catalog.json", "public/generated/catalog.json"],
   ]) {
     shell.set(

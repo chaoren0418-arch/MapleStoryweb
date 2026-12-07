@@ -4,7 +4,9 @@
    ~40 scattered font declarations, we extend those same family names with a CJK-only face
    (restricted by unicode-range), so every existing Arial/Tahoma reference — in CSS and in
    canvas/Pixi alike — resolves Latin to the real local font (unchanged metrics and look)
-   and CJK to the bundled face. No external CDN; works offline. See client/src/rendering/cjk-font.js. */
+   and CJK to the bundled face. No external CDN; works offline. See client/src/rendering/cjk-font.js.
+   The file is WOFF1 (zlib), not WOFF2: Chromium's OTS sanitizer rejected a WOFF2 build of this
+   CFF/OTTO font ("Failed to convert WOFF 2.0 font to SFNT"), so the robust format is used. */
 @font-face {
   font-family: "Arial";
   src: local("Arial");
@@ -15,7 +17,7 @@
 }
 @font-face {
   font-family: "Arial";
-  src: url("/fonts/noto-sans-tc.woff2") format("woff2");
+  src: url("/fonts/noto-sans-tc.woff") format("woff");
   font-display: swap;
   unicode-range:
     U+2E80-2EFF, U+3000-303F, U+3040-30FF, U+3100-312F, U+31A0-31BF,
@@ -23,7 +25,7 @@
 }
 @font-face {
   font-family: "Tahoma";
-  src: url("/fonts/noto-sans-tc.woff2") format("woff2");
+  src: url("/fonts/noto-sans-tc.woff") format("woff");
   font-display: swap;
   unicode-range:
     U+2E80-2EFF, U+3000-303F, U+3040-30FF, U+3100-312F, U+31A0-31BF,
