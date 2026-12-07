@@ -76,3 +76,8 @@
 4. **拍賣場 MTS（#2）** — 最大，分頁+欄位+鈕+硬字串，需 i18n 新增 `t.market` + 多張台版圖，獨立較大批。
 
 之後再依 C 區實機結果補做新發現缺口。界線：NPC 對話劇本（String.wz）不動；能走 runtime overlay 就不動 buildId。
+
+## 待確認（parent/使用者）
+
+- **世界地圖傳送點地上浮標「Portal」**：世界地圖圖面上傳送點的地上小浮標顯示英文「Portal」，
+  待確認是否要繁中（傳送點/傳送門）。來源待查（可能燒在 WorldMapHelper 或 catalog）。
