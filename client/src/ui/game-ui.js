@@ -8,6 +8,7 @@ import { loadCashShopOverlay } from "./ui-cashshop-overlay.js";
 import { loadMonsterBookOverlay } from "./ui-monsterbook-overlay.js";
 import { loadUserListOverlay } from "./ui-userlist-overlay.js";
 import { loadMessengerOverlay } from "./ui-messenger-overlay.js";
+import { loadTitleOverlay } from "./ui-title-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -483,6 +484,23 @@ export class GameUI {
       });
     }
     return this.tmsMessengerPromise;
+  }
+
+  /**
+   * 惰性載入稱號/勳章 Title 燒字繁中覆蓋：首次呼叫才 fetch+decode（不進啟動路徑），之後回快取。
+   * loadTitleOverlay 自身吞所有錯誤、恆回覆蓋或 null（缺檔退回英文稱號燒字）。回傳解析後的 promise，
+   * 供 ui-social-controls.js 於稱號視窗開啟與載入完成時置換 backgrnd 標題帶/分頁標籤/明細鈕貼圖。
+   */
+  ensureTitleOverlay() {
+    if (!this.tmsTitlePromise) {
+      this.tmsTitlePromise = loadTitleOverlay(this.controller.signal).then(
+        (overlay) => {
+          this.tmsTitle = overlay;
+          return overlay;
+        },
+      );
+    }
+    return this.tmsTitlePromise;
   }
 
   /** The HUD owns common controls and tooltip art borrowed by child surfaces. */

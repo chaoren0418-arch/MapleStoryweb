@@ -43,9 +43,24 @@ function swapSocialArt(panel, layer, image, path) {
   if (art) layer.swapImageArt(image, art);
 }
 
-/** 台版繁中：即時通三狀態背景同尺寸整張乾淨換（Messenger 專屬鍵；其餘社交視窗無鍵→無動作）。 */
-function swapMessengerBackground(state, image, background) {
-  const art = state.panel.owner.tmsMessenger?.images?.[background];
+// 台版繁中社交視窗燒字覆蓋來源（各視窗 ensureXxxOverlay 於 panel.owner 掛上 tmsXxx；鍵以完整資產
+// 路徑命名、視窗前綴互斥不衝突）。UserList/Messenger 先查（與既驗證行為逐位元相同），再 Title。
+const SOCIAL_OVERLAY_SOURCES = ["tmsUserList", "tmsMessenger", "tmsTitle"];
+
+/** 台版繁中：跨所有社交視窗覆蓋來源依序查某資產路徑的 { image,w,h }（kind "images"）或逐狀態鈕圖
+ *  （kind "buttons"）；查無→null。各視窗鍵前綴互斥，故順序只影響效能不影響結果。 */
+function socialOverlayArt(owner, kind, path) {
+  for (const name of SOCIAL_OVERLAY_SOURCES) {
+    const art = owner[name]?.[kind]?.[path];
+    if (art) return art;
+  }
+  return null;
+}
+
+/** 台版繁中：整張背景同尺寸乾淨換（即時通三狀態背景、稱號 backgrnd；UserList 背景走疊帶、無 images
+ *  鍵→無動作）。 */
+function swapSocialBackground(state, image, background) {
+  const art = socialOverlayArt(state.panel.owner, "images", background);
   if (art) state.layer.swapImageArt(image, art);
 }
 
@@ -62,8 +77,8 @@ export function replaceSocialLayer(state, background = null) {
     const backgroundImage = state.layer.image(background, 0, 0);
     // 台版繁中：backgrnd 頂部標題帶／標頭帶疊在 v83 背景之上（UserList 專屬，其餘社交視窗無鍵→略過）。
     overlaySocialBands(state, background);
-    // 台版繁中：即時通三狀態背景同尺寸整張乾淨換（Messenger 專屬鍵，標題帶「楓之谷訊息」）；缺鍵→保留英文。
-    swapMessengerBackground(state, backgroundImage, background);
+    // 台版繁中：整張背景同尺寸乾淨換（即時通三狀態背景「楓之谷訊息」、稱號 backgrnd「勳章」）；缺鍵→保留英文。
+    swapSocialBackground(state, backgroundImage, background);
   }
   state.restoreFocus = () => {
     if (!focus) return;
@@ -103,9 +118,7 @@ export function socialButton(state, config) {
   });
   // 台版繁中操作鈕（好友/組隊/黑名單面板內有文字的鈕）：逐狀態換台版圖；缺鍵→保留英文。寬差 ≤1px
   // 以 allowResize 吸收、位置不變（UserList 專屬鍵，其餘社交視窗無鍵→無動作）。
-  const buttonArt =
-    state.panel.owner.tmsUserList?.buttons?.[path] ??
-    state.panel.owner.tmsMessenger?.buttons?.[path];
+  const buttonArt = socialOverlayArt(state.panel.owner, "buttons", path);
   if (buttonArt) {
     state.layer.swapButtonArt(control, buttonArt, { allowResize: true });
   }
@@ -199,11 +212,14 @@ export function socialTabs(state, config) {
     if (!asset) throw new Error(`Missing original tab ${path}`);
     const width = config.width || asset.width;
     const height = config.height || asset.height;
-    state.layer.image(
+    const tabImage = state.layer.image(
       path,
       x + Math.floor((width - asset.width) / 2),
       config.y + Math.floor((height - asset.height) / 2),
     );
+    // 台版繁中分頁標籤（稱號 基本/職業/一般/挑戰/活動）：置中吸收尺寸差；缺鍵→保留英文。
+    const tabArt = socialOverlayArt(state.panel.owner, "images", path);
+    if (tabArt) state.layer.swapImageArt(tabImage, tabArt);
     const button = state.layer.hit(
       config.labels[index],
       {

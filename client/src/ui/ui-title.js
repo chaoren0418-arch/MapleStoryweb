@@ -25,6 +25,11 @@ export function layoutTitle(panel, social) {
   state.tab = panel.owner.restoreTab("Title", [0, 1, 2, 3, 4]);
   state.detailQuestId = null;
   state.refresh();
+  // 台版繁中燒字覆蓋惰性載入（backgrnd 標題帶/分頁標籤/明細鈕）：首次開窗 fetch+decode，完成後重繪
+  // 套用；drawTitle 每次 refresh 皆無條件重建背景/分頁/鈕，故單純 refresh 即可套上，缺檔則靜默保留英文。
+  panel.owner.ensureTitleOverlay().then(() => {
+    if (!panel.disposed && panel.owner.tmsTitle) state.refresh();
+  });
 }
 
 function drawTitle(state) {
