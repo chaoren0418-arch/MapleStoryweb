@@ -918,11 +918,8 @@ function refreshBagTabs(panel) {
   panel.cashBagTabs = layer;
   for (let index = 0; index < 5; index++) {
     const x = 18 + index * 30;
-    layer.image(
-      `Base/Tab2/${panel.cashInventoryType === index + 1 ? "Enable" : "Disable"}/${index}`,
-      x,
-      33,
-    );
+    const tabPath = `Base/Tab2/${panel.cashInventoryType === index + 1 ? "Enable" : "Disable"}/${index}`;
+    swapCashImage(panel, layer, layer.image(tabPath, x, 33), tabPath);
     layer.hit(
       BAG_LABELS[index],
       { x, y: 28, width: 30, height: 22 },

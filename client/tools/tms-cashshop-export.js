@@ -49,6 +49,18 @@ const IMAGE_PATHS = [
   // 主分頁「現金道具使用方法」整頁說明圖（台版全繁中）。台版 406x401 vs v83 406x404（高差 3px，
   // swapImageArt 置中吸收 ~1-2px，可忽略）。HowToGift 台版缺，故送禮子頁仍保留 v83 英文。
   "PicturePlate/HowTo",
+  // 身上道具面板分類頁籤（裝備/消耗/安裝/其他/現金，燒字）。台版 ~26-27px vs v83 不等寬，
+  // swapImageArt 置中吸收。每頁籤有選中(Enable)/未選(Disable)兩態。
+  "Base/Tab2/Enable/0",
+  "Base/Tab2/Enable/1",
+  "Base/Tab2/Enable/2",
+  "Base/Tab2/Enable/3",
+  "Base/Tab2/Enable/4",
+  "Base/Tab2/Disable/0",
+  "Base/Tab2/Disable/1",
+  "Base/Tab2/Disable/2",
+  "Base/Tab2/Disable/3",
+  "Base/Tab2/Disable/4",
 ];
 
 // swapButtonArt 目標（逐狀態鈕圖）。幾何不符者由 runtime 嚴格閘門自動略過。
