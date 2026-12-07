@@ -1,5 +1,13 @@
-import { expect, test } from "bun:test";
-import { localizeMedals } from "../src/online/catalog-localization.js";
+import { afterEach, expect, test } from "bun:test";
+import {
+  localizeMedals,
+  loadQuestStringOverlay,
+} from "../src/online/catalog-localization.js";
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
 
 // Shape mirrors a server-published presentation medal entry (quest-system.medalEntries):
 // { id, questId, itemId, name, category, state, description, criteria, ... }.
@@ -84,6 +92,30 @@ test("ids absent from the overlay keep their original English text", () => {
   ];
   expect(localizeMedals(list, OVERLAY)).toBe(0);
   expect(list[0].name).toBe("Ghost Medal");
+});
+
+test("loadQuestStringOverlay fetches the generated overlay URL", async () => {
+  let requested = null;
+  globalThis.fetch = async (url, options) => {
+    requested = { url, options };
+    return {
+      ok: true,
+      json: async () => ({ quests: { 10328: { name: "8個神秘寶物" } } }),
+    };
+  };
+  const overlay = await loadQuestStringOverlay(undefined);
+  expect(requested.url).toBe("/generated/tms-quest-strings.json");
+  expect(requested.options?.cache).toBe("no-store");
+  expect(overlay.quests[10328].name).toBe("8個神秘寶物");
+});
+
+test("loadQuestStringOverlay returns null on a missing file or fetch error", async () => {
+  globalThis.fetch = async () => ({ ok: false });
+  expect(await loadQuestStringOverlay(undefined)).toBe(null);
+  globalThis.fetch = async () => {
+    throw new Error("network down");
+  };
+  expect(await loadQuestStringOverlay(undefined)).toBe(null);
 });
 
 test("missing or malformed inputs are a no-op", () => {

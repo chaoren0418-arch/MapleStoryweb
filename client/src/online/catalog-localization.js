@@ -16,10 +16,14 @@
 
 const OVERLAY_URL = "/generated/tms-quest-strings.json";
 
-/** Fetch the overlay, treating absence as "no localization" rather than an error. */
-export async function loadQuestStringOverlay(network, signal) {
+/** Fetch the overlay, treating absence as "no localization" rather than an error.
+ * Uses a plain fetch (like the other generated UI overlays), not network.json —
+ * network.json expects a resource descriptor, not a URL string. */
+export async function loadQuestStringOverlay(signal) {
   try {
-    return await network.json(OVERLAY_URL, signal);
+    const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
+    if (!response.ok) return null;
+    return await response.json();
   } catch {
     return null;
   }

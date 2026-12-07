@@ -585,7 +585,7 @@ async function loadCatalog() {
     : value;
   // Display-only 繁中 overlay for server-published medal text; applied per presentation
   // update in the native model. A missing overlay file leaves names/descriptions English.
-  base.questStrings = await loadQuestStringOverlay(network, controller.signal);
+  base.questStrings = await loadQuestStringOverlay(controller.signal);
   return base;
 }
 
