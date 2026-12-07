@@ -28,6 +28,17 @@ function localizeKeyButton(panel, control, path) {
   }
 }
 
+/**
+ * 動作面板文字磚繁中：以 swapImageArt 把 v83 英文燒字磚（KeyConfig/icon/<id>，EQUIP MENU／
+ * ATTACK／JUMP…）換成台版繁中 32x32 磚（裝備／攻擊／跳躍…）。同尺寸、零位移。只有匯出的
+ * 文字磚（視窗動作 0-26、角色動作 50-54）會命中 tmsImages；稱號 27 與表情臉 100-106 無對應
+ * → 保留原圖。drawPalette（可選磚）與 drawKey（已綁定於鍵面的磚）共用。
+ */
+function localizeActionIcon(surface, sprite, id) {
+  const art = surface.owner.tmsImages?.[`KeyConfig/icon/${id}`];
+  if (art) surface.swapImageArt(sprite, art);
+}
+
 export function layoutKeys(panel) {
   const bindings = panel.owner.bindings;
   if (!bindings) throw new Error("Key binding service is not attached");
@@ -121,7 +132,7 @@ function drawPalette(panel, layer, active) {
       continue;
     }
     const path = `KeyConfig/icon/${action.id}`;
-    layer.image(path, action.x, action.y);
+    localizeActionIcon(layer, layer.image(path, action.x, action.y), action.id);
     const rect = { x: action.x, y: action.y, width: 32, height: 32 };
     layer.hit(
       action.name || t.keyConfig.originalAction,
@@ -212,7 +223,9 @@ function drawKey(layer, panel, key, active) {
   const index = canonicalKeyIndex(key.index);
   const binding = active.keys[index];
   const path = `KeyConfig/icon/${binding.id}`;
-  if (binding.type >= 4 && binding.type <= 6) layer.image(path, key.x, key.y);
+  if (binding.type >= 4 && binding.type <= 6) {
+    localizeActionIcon(layer, layer.image(path, key.x, key.y), binding.id);
+  }
   if (binding.type === 0 || (binding.type >= 4 && binding.type <= 6)) {
     drawKeyLabel(layer, key.index, key.x, key.y);
   }

@@ -137,6 +137,15 @@ const SYSOPT_BG = {
   fillY: 295,
 };
 
+// KeyConfig 動作面板文字磚（KeyConfig/icon/<id>）：台版繁中與 v83 皆為 32x32，英文燒字
+// （EQUIP MENU／CASH SHOP／ATTACK／JUMP…）→ 繁中（裝備／購物商場／攻擊／跳躍…）。幾何同尺寸、
+// runtime 以 swapImageArt 逐張置換（type4 視窗動作 0-26、type5 角色動作 50-54）。27(稱號) 與
+// 100-106(表情臉，無文字) 台版無對應或無在地化價值 → 不匯出、保留原圖。
+const KEYCONFIG_ICON_IDS = [
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+  22, 23, 24, 25, 26, 50, 51, 52, 53, 54,
+];
+
 const IMAGE_SPRITES = [
   ["WorldMap/title", "WorldMapUI/title"],
   ["MiniMap/title", "MiniMap/title"],
@@ -146,6 +155,10 @@ const IMAGE_SPRITES = [
   ["MiniMap/BtMap/mouseOver/0", "MiniMap/BtMap/mouseOver"],
   ["MiniMap/BtMap/pressed/0", "MiniMap/BtMap/pressed"],
   ["MiniMap/BtMap/disabled/0", "MiniMap/BtMap/disabled"],
+  ...KEYCONFIG_ICON_IDS.map((id) => [
+    `KeyConfig/icon/${id}`,
+    `KeyConfig/icon/${id}`,
+  ]),
 ];
 
 function openImage(archivePath, version, iv, imageName) {
