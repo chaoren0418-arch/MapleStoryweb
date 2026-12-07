@@ -44,16 +44,23 @@ const WINDOWS = [
   "TradingRoom",
 ];
 
-// 「內文獨立精靈」的繁中逐精靈替換清單（非燒在 backgrnd，故整張疊圖無法處理）。
-// Item 頁籤標籤（裝備/消耗/設置/其他/現金）= Item/Tab/enabled|disabled/0..4，繪於透明底、
-// 隨頁籤狀態切換可見性（ui-layout.js tabLabel/inventoryTabs）。台版 v113 的繁中字較大，
-// 幾何與 v83 不符（故 --tms-ui 幾何閘門會拒絕），但 tabLabel 以各精靈自身寬高「置中」於
-// 頁籤槽，尺寸不同仍對齊 → 可逐精靈替換（置中吸收尺寸差）。runtime 以台版圖建立光柵
-// Sprite 取代英文精靈，不動 assetBuildId。
-const TAB_SPRITES = (() => {
+// 「畫進光柵」的繁中圖清單（runtime 以 UISurface.rasterImage 建光柵 Sprite 取代英文，
+// 不動 assetBuildId）。涵蓋兩類：
+//  ① 內文獨立精靈（非燒在 backgrnd，整張疊圖無法處理）：Item 頁籤標籤
+//     Item/Tab/enabled|disabled/0..4（繪於透明底、隨頁籤狀態切換，ui-layout.js tabLabel）。
+//     台版繁中字較大、幾何與 v83 不符（--tms-ui 幾何閘門會拒絕），但 tabLabel 以各精靈
+//     自身寬高「置中」於頁籤槽，尺寸不同仍對齊 → 逐精靈替換，置中吸收尺寸差。
+//  ② local window 的 layer backgrnd（UserInfo 經 ui-userinfo.js layer.image 畫進光柵 layer，
+//     不經 layoutWindow/overlayWindowTitle）：台版 UserInfo backgrnd 把欄位標籤
+//     （等級/職業/名聲/公會/聯盟）燒成繁中。runtime 疊台版圖、clip 到標籤帶（避開台版
+//     多出的底部 血型/生日 區與按鈕列）。
+const RASTER_SPRITES = (() => {
   const paths = [];
   for (const state of ["enabled", "disabled"]) {
     for (let i = 0; i < 5; i++) paths.push(`Item/Tab/${state}/${i}`);
+  }
+  for (const bg of ["backgrnd", "backgrnd2", "backgrnd5", "backgrnd7"]) {
+    paths.push(`UserInfo/${bg}`);
   }
   return paths;
 })();
@@ -111,9 +118,9 @@ function encodeCanvas(node) {
   };
 }
 
-// 內文獨立精靈（頁籤標籤等）：原尺寸匯出，runtime 以置中吸收台版 v83 尺寸差。
+// 畫進光柵的繁中圖（頁籤標籤、local window layer backgrnd）：原尺寸匯出，runtime 置中／clip。
 function exportTabs(roots, tabs, report) {
-  for (const path of TAB_SPRITES) {
+  for (const path of RASTER_SPRITES) {
     const node = findCanvas(roots, path);
     if (!node) {
       report.tabsMissing.push(path);

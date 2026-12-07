@@ -20,6 +20,20 @@ const MODE_BUTTONS = [
   ["Collection", 145, 3],
 ];
 
+// 台版 UserInfo backgrnd 把欄位標籤（等級/職業/名聲/公會/聯盟）燒成繁中。台版版面在底部
+// 多出 血型/生日 區（高 199→249），但上半（頭像框 + 5 個標籤徽章）與 v83 同位置。故疊台版
+// 圖並 clip 到「標籤徽章帶」：只把 5 個英文徽章換成繁中，其餘（標題列由 caption 繁中、頭像、
+// 底部按鈕列）維持 v83。徽章帶對齊 openms 數值列 y=77..153（level..alliance，間距 19），
+// 見下方 userInfoValues。缺台版圖則整個靜默退回英文。
+const LABEL_BAND = { x: 88, y: 71, width: 72, height: 94 };
+
+function overlayUserInfoLabels(panel, layer, background) {
+  const tms = panel.owner.tmsTabs?.get(`UserInfo/${background}`);
+  if (!tms) return;
+  const sprite = layer.rasterImage(tms.image, 0, 0);
+  sprite.rasterClip = { ...LABEL_BAND };
+}
+
 /** Displays the selected loaded profile; absent ownership registries remain explicitly unavailable. */
 export function layoutUserInfo(panel) {
   panel.userInfoMode = 0;
@@ -44,6 +58,7 @@ function selectMode(panel, mode) {
   panel.userInfoLayer = layer;
   panel.root.setChildIndex(layer.root, 0);
   layer.image(`UserInfo/${style.background}`, 0, 0);
+  overlayUserInfoLabels(panel, layer, style.background);
   createActions(panel, layer);
   for (const [name, x, target] of MODE_BUTTONS) {
     layer.button(
