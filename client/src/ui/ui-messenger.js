@@ -46,6 +46,11 @@ export function layoutMessenger(panel, social) {
   runSocialAction(state, () =>
     state.view.messenger ? undefined : social.execute("messenger.open"),
   );
+  // 台版繁中燒字覆蓋惰性載入（三狀態背景標題帶/送出鈕）：首次開窗 fetch+decode，完成後重繪套用；
+  // 缺檔/失敗則靜默保留英文燒字。
+  panel.owner.ensureMessengerOverlay().then(() => {
+    if (!panel.disposed && panel.owner.tmsMessenger) state.refresh();
+  });
 }
 
 function buildMessenger(state) {
@@ -142,11 +147,7 @@ function refreshMessenger(state) {
     throw new Error("Messenger message budget exceeded");
   }
   state.log.replaceChildren();
-  appendMessage(
-    state,
-    t.messenger.help,
-    "#777777",
-  );
+  appendMessage(state, t.messenger.help, "#777777");
   for (const message of messages) {
     appendMessage(state, `${message.senderName} : ${message.text}`, "#333333");
   }
@@ -202,11 +203,7 @@ function drawMessengerMember(state, layer, member, index) {
       click: () => {
         if (!member) {
           runSocialAction(state, () =>
-            requestTarget(
-              state,
-              "messenger.invite",
-              t.messenger.invitePrompt,
-            ),
+            requestTarget(state, "messenger.invite", t.messenger.invitePrompt),
           );
         }
       },

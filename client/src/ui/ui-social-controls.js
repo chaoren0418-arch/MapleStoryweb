@@ -43,6 +43,12 @@ function swapSocialArt(panel, layer, image, path) {
   if (art) layer.swapImageArt(image, art);
 }
 
+/** 台版繁中：即時通三狀態背景同尺寸整張乾淨換（Messenger 專屬鍵；其餘社交視窗無鍵→無動作）。 */
+function swapMessengerBackground(state, image, background) {
+  const art = state.panel.owner.tmsMessenger?.images?.[background];
+  if (art) state.layer.swapImageArt(image, art);
+}
+
 export function replaceSocialLayer(state, background = null) {
   const active = document.activeElement;
   const focus = state.layer?.element.contains(active)
@@ -53,9 +59,11 @@ export function replaceSocialLayer(state, background = null) {
   state.buttons = [];
   state.panel.root.setChildIndex(state.layer.root, 0);
   if (background) {
-    state.layer.image(background, 0, 0);
+    const backgroundImage = state.layer.image(background, 0, 0);
     // 台版繁中：backgrnd 頂部標題帶／標頭帶疊在 v83 背景之上（UserList 專屬，其餘社交視窗無鍵→略過）。
     overlaySocialBands(state, background);
+    // 台版繁中：即時通三狀態背景同尺寸整張乾淨換（Messenger 專屬鍵，標題帶「楓之谷訊息」）；缺鍵→保留英文。
+    swapMessengerBackground(state, backgroundImage, background);
   }
   state.restoreFocus = () => {
     if (!focus) return;
@@ -95,7 +103,9 @@ export function socialButton(state, config) {
   });
   // 台版繁中操作鈕（好友/組隊/黑名單面板內有文字的鈕）：逐狀態換台版圖；缺鍵→保留英文。寬差 ≤1px
   // 以 allowResize 吸收、位置不變（UserList 專屬鍵，其餘社交視窗無鍵→無動作）。
-  const buttonArt = state.panel.owner.tmsUserList?.buttons?.[path];
+  const buttonArt =
+    state.panel.owner.tmsUserList?.buttons?.[path] ??
+    state.panel.owner.tmsMessenger?.buttons?.[path];
   if (buttonArt) {
     state.layer.swapButtonArt(control, buttonArt, { allowResize: true });
   }
