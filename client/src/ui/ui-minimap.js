@@ -130,16 +130,28 @@ function changeMode(panel, mode) {
   panel.renderArtwork();
 }
 
+/** WORLD 鈕燒字繁中：台版「地圖」各狀態以 swapImageArt 逐狀態置中換（尺寸不符、無幾何閘門）；
+ *  缺台版圖時不執行、保留英文。四狀態同尺寸 → 位移一致、互相對齊。 */
+function localizeWorldButton(layer, control) {
+  for (const state of ["normal", "mouseOver", "pressed", "disabled"]) {
+    const art = layer.owner.tmsImages?.[`MiniMap/BtMap/${state}`];
+    if (art && control.states[state]) {
+      layer.swapImageArt(control.states[state], art);
+    }
+  }
+}
+
 /** 00858344 uses modes0/1/2, Basic BtMin/BtMax and MiniMap BtMap. */
 function windowControls(panel, layer) {
   const minimized = panel.minimapDisplayMode === 2;
   const x = panel.width - (minimized ? 44 : 42) - CLOSE_RESERVE,
     y = minimized ? 4 : 6;
-  layer.button("MiniMap/BtMap", x, y, {
+  const world = layer.button("MiniMap/BtMap", x, y, {
     label: t.minimap.worldMap,
     action: () =>
       panel.owner.open("WorldMap").catch((error) => panel.owner.report(error)),
   });
+  localizeWorldButton(layer, world);
   layer.button("BtMax", x - 14, y, {
     label: t.minimap.expand,
     disabled: !panel.mapGeometry || panel.minimapDisplayMode === 0,

@@ -104,6 +104,12 @@ const STRING_IMAGE = "ToolTipHelp.img";
 const IMAGE_SPRITES = [
   ["WorldMap/title", "WorldMapUI/title"],
   ["MiniMap/title", "MiniMap/title"],
+  // MiniMap 的 WORLD(BtMap) 文字鈕：台版繁中「地圖」39x14 vs v83 36x12，寬+高都不符
+  // swapButtonArt 嚴格幾何閘門（寬需相等、高差≤1）→ 改走 swapImageArt 逐狀態置中換。
+  ["MiniMap/BtMap/normal/0", "MiniMap/BtMap/normal"],
+  ["MiniMap/BtMap/mouseOver/0", "MiniMap/BtMap/mouseOver"],
+  ["MiniMap/BtMap/pressed/0", "MiniMap/BtMap/pressed"],
+  ["MiniMap/BtMap/disabled/0", "MiniMap/BtMap/disabled"],
 ];
 
 function openImage(archivePath, version, iv, imageName) {
