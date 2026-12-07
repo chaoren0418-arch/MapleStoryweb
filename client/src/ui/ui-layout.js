@@ -6,7 +6,8 @@ import { layoutStatControls } from "./ui-stat.js";
 import { layoutSettings } from "./ui-settings.js";
 import { EQUIP_COORDINATES } from "./ui-inspection.js";
 import { layoutPetEquipment } from "./ui-equipment.js";
-import { captionWindowTitle, captionMenuButton } from "./ui-caption.js";
+import { captionMenuButton } from "./ui-caption.js";
+import { overlayWindowTitle } from "./ui-window-title-overlay.js";
 import { t } from "../online/i18n.js";
 /** Original status control row translated from CWnd client space (008cfd43..60). */
 export const HUD_TOP = 515 + HUD_CLIENT_Y;
@@ -84,7 +85,7 @@ export function layoutWindow(panel) {
   if (name === "UtilDlgEx") return layoutDialog(panel);
   if (name === "MiniMap") return layoutMinimap(panel);
   panel.image(`${name}/backgrnd`, 0, 0);
-  captionWindowTitle(panel);
+  overlayWindowTitle(panel);
   if (MENUS[name]) return layoutMenu(panel);
   if (name === "KeyConfig") return layoutKeys(panel);
   if (name === "Item") return layoutInventory(panel);

@@ -1,0 +1,47 @@
+/**
+ * 階段 1（DOM UI 層 + i18n，方案 B 延伸到遊戲內視窗標題列）。
+ *
+ * 遊戲內視窗的標題燒在 `${name}/backgrnd` 點陣圖裡，無獨立精靈可換。但台版 v113
+ * 同一張 backgrnd 的「標題列頂帶」與 GMS v83 同風格（銀灰漸層 + 藍框、同寬），只是
+ * 把標題燒成繁中（例：Stat 台版為「角色資料」）。本模組把裁好的台版標題列，以不透明
+ * DOM <img> 疊在視窗 (0,0)，取代英文標題——像素級、無縫，不是疊字色塊、不換整張底圖、
+ * 不動 assetBuildId。
+ *
+ * 安全閘門：只在「台版標題列寬度 === 視窗實際寬度（panel.width）」時套用，寬度不符者
+ * 靜默退回英文，避免台版／v83 視窗尺寸不同造成橫向錯位。close 鈕是獨立控制、繪於疊圖
+ * 之上，不受影響。
+ *
+ * 覆蓋表由 client/tools/tms-window-export.js 產生，服務於 /generated/tms-windows.json
+ * （client/public/generated/，已 gitignore，與 catalog／萃取／buildId 完全解耦）。
+ * 缺檔或缺某視窗時靜默退回英文。見 docs/dom-ui-feasibility.md。
+ */
+
+const OVERLAY_URL = "/generated/tms-windows.json";
+
+/** Fetch the繁中 window title-strip overlay table, or null to fall back to English. */
+export async function loadWindowTmsOverlay(signal) {
+  try {
+    const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data || data.schemaVersion !== 1 || !data.windows) return null;
+    return data.windows;
+  } catch {
+    return null; // 缺檔 / 網路 / 解析失敗：退回英文，絕不破壞視窗
+  }
+}
+
+/** layoutWindow 畫完 `${name}/backgrnd` 後呼叫：若該視窗有同寬的台版標題列，疊繁中標題圖。 */
+export function overlayWindowTitle(panel) {
+  const entry = panel.owner.tmsWindows?.[panel.name];
+  if (!entry || entry.w !== panel.width) return;
+  const image = document.createElement("img");
+  image.src = entry.png;
+  image.alt = "";
+  image.draggable = false;
+  image.className = "maple-ui-title-strip";
+  image.style.cssText =
+    `position:absolute;left:0;top:0;width:${entry.w}px;height:${entry.h}px;` +
+    `image-rendering:pixelated;pointer-events:none;`;
+  panel.element.append(image);
+}

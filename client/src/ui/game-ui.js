@@ -1,6 +1,7 @@
 import { Container } from "pixi.js";
 import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { UISurface } from "./ui-surface.js";
+import { loadWindowTmsOverlay } from "./ui-window-title-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -301,6 +302,8 @@ export class GameUI {
   async prepare(index, signal) {
     if (this.disposed) throw new Error("UI is destroyed");
     this.validateIndex(index);
+    // 階段 1：載入台版繁中視窗標題列覆蓋表（一次，缺檔則退回英文）。
+    this.tmsWindows ??= await loadWindowTmsOverlay(signal).catch(() => null);
     const combined = this.beginHudPreparation(signal);
     const controller = this.prepareController;
     let resource = null,
