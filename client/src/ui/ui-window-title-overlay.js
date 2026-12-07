@@ -107,29 +107,42 @@ export async function loadTmsOverlays(signal) {
  *    其餘裁掉，至少把標題換成繁中而不動內文。
  *  - 寬不符 → 靜默退回英文。
  * 疊圖蓋住 v83 光柵（backgrnd/backgrnd2/燒字），但按鈕與動態數值是稍後 append 的 DOM，仍在其上。
+ *
+ * options.name：覆蓋用來查 tmsWindows 的視窗名（當 panel 本身是子 layer、name 非視窗名時，
+ *   如 Quest 的 "Quest list" layer，傳 name:"Quest"）。
+ * options.titleOnly：強制「僅標題列」模式（即使台版尺寸與視窗全符）。用於有光柵頁籤/內容在
+ *   標題列下方、整張疊圖會蓋住它們的視窗（如 Quest，頁籤為光柵精靈）。
  */
-export function overlayWindowTitle(panel) {
-  const entry = panel.owner.tmsWindows?.[panel.name];
+// 疊圖裁切：僅標題列 → 裁掉標題列以下；整張換但台版較高 → 裁掉超出視窗的下襬；否則不裁。
+function overlayClip(entry, panel, fullSwap) {
+  if (!fullSwap) {
+    const keep = Math.min(entry.titleStrip || 18, entry.h);
+    return `clip-path:inset(0 0 ${entry.h - keep}px 0);`;
+  }
+  if (entry.h > panel.height) {
+    return `clip-path:inset(0 0 ${entry.h - panel.height}px 0);`;
+  }
+  return "";
+}
+
+export function overlayWindowTitle(
+  panel,
+  { name = panel.name, titleOnly = false } = {},
+) {
+  const entry = panel.owner.tmsWindows?.[name];
   if (!entry || entry.w !== panel.width) return;
   // 尺寸相符（assets 多已繁中，疊圖為後備），或已 port 版面座標的視窗 → 整張換台版 backgrnd。
-  const fullSwap = entry.h === panel.height || PORTED_FULL.has(panel.name);
+  // titleOnly 時一律只換標題列（避免整張疊圖蓋住標題列下方的光柵頁籤/內容）。
+  const fullSwap =
+    !titleOnly && (entry.h === panel.height || PORTED_FULL.has(name));
   const image = document.createElement("img");
   image.src = entry.png;
   image.alt = "";
   image.draggable = false;
   image.className = fullSwap ? "maple-ui-tms-backgrnd" : "maple-ui-title-strip";
-  let css =
+  image.style.cssText =
     `position:absolute;left:0;top:0;width:${entry.w}px;height:${entry.h}px;` +
-    `image-rendering:pixelated;pointer-events:none;`;
-  if (!fullSwap) {
-    // 只換標題列：裁掉標題列以下，避免台版內文佈局覆蓋 v83 視窗內容。
-    const keep = Math.min(entry.titleStrip || 18, entry.h);
-    css += `clip-path:inset(0 0 ${entry.h - keep}px 0);`;
-  } else if (entry.h > panel.height) {
-    // 台版 backgrnd 較高（多出的是底部留白，內文位置與 v83 相同）→ 裁掉超出視窗的下襬，
-    // 避免台版底框懸在視窗之外。
-    css += `clip-path:inset(0 0 ${entry.h - panel.height}px 0);`;
-  }
-  image.style.cssText = css;
+    `image-rendering:pixelated;pointer-events:none;` +
+    overlayClip(entry, panel, fullSwap);
   panel.element.append(image);
 }

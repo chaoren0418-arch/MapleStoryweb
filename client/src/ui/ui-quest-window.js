@@ -3,6 +3,7 @@ import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { renderQuestText } from "./quest-ui.js";
 import { renderDialogArtwork } from "./ui-dialog-art.js";
 import { tabParts, showTabPart, tabLabel } from "./ui-layout.js";
+import { overlayWindowTitle } from "./ui-window-title-overlay.js";
 import {
   questGroups as localQuestGroups,
   questDetailContent as localQuestDetailContent,
@@ -447,6 +448,9 @@ function refresh(view) {
 export function mountQuestJournal(panel, quests) {
   const list = panel.layer("Quest list");
   list.image("Quest/backgrnd", 0, 0);
+  // 台版標題列繁中：Quest 不經 layoutWindow/overlayWindowTitle（compose 提早 return），且台版
+  // backgrnd 與 v83 尺寸全符（245x396）會整張蓋住下方的光柵頁籤，故以 titleOnly 僅疊台版標題列。
+  overlayWindowTitle(list, { name: "Quest", titleOnly: true });
   const view = {
     panel,
     quests,
