@@ -90,14 +90,21 @@ const HUD_BUTTONS = ["BtShop", "BtNPT", "BtMenu", "BtShort"];
 const HUD_STATES = ["normal", "mouseOver", "pressed", "disabled"];
 const STATUS_IMAGE = "StatusBar.img";
 
-// GameMenu（目錄）彈出選單的四個文字鈕，燒 CHANGE CHANNEL/GAME OPTION/SYSTEM OPTION/
-// QUIT GAME。台版 v113 繁中圖（變更頻道/遊戲選項/系統選項/結束遊戲）與 v83 皆 81x25、
-// 幾何完全相符 → runtime 以 swapButtonArt 逐狀態換 GPU 貼圖。來源 UIWindow.img。
+// UIWindow.img 的文字鈕（各狀態原尺寸匯出，供 runtime GPU 貼圖替換）：
+//  - GameMenu（目錄）四鈕：CHANGE CHANNEL/GAME OPTION/SYSTEM OPTION/QUIT GAME →
+//    變更頻道/遊戲選項/系統選項/結束遊戲（皆 81x25、幾何相符 → swapButtonArt）。
+//  - KeyConfig 底部四鈕：O.K/CANCEL/DEFAULT/CLEAR ALL → 確定/取消/恢復原設/全部刪除
+//    （BtOK/BtCancel 幾何相符；BtDefault/BtDelete 寬不符 → runtime 改 swapImageArt 逐狀態）。
+//    BtQuickSlot 台版無對應圖，未匯出（保留英文 CHANGE QUICK SLOTS）。
 const MENU_BUTTONS = [
   "GameMenu/BtChannel",
   "GameMenu/BtGameOpt",
   "GameMenu/BtSysOpt",
   "GameMenu/BtQuit",
+  "KeyConfig/BtOK",
+  "KeyConfig/BtCancel",
+  "KeyConfig/BtDefault",
+  "KeyConfig/BtDelete",
 ];
 
 // 台版 String.wz 的 UI 按鈕提示（help/tooltip）：ToolTipHelp.img/Game/Button/<name>/{Title,Desc}。

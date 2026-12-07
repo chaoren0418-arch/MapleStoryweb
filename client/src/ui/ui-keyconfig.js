@@ -13,6 +13,21 @@ import { bindingTooltip } from "./ui-tooltip.js";
 import { itemCount } from "../items/inventory-model.js";
 import { t } from "../online/i18n.js";
 
+/**
+ * KeyConfig 底部鈕燒字繁中：台版繁中鈕圖（確定/取消/恢復原設/全部刪除）逐狀態以 swapImageArt
+ * 換 GPU 貼圖；BtOK/BtCancel 幾何相符（零位移），BtDefault/BtDelete 寬不符則置中吸收尺寸差。
+ * BtQuickSlot 台版無對應圖 → 不在清單、保留英文。缺圖時不換、保留英文。
+ */
+function localizeKeyButton(panel, control, path) {
+  const art = panel.owner.tmsMenu?.[path];
+  if (!art) return;
+  for (const state of ["normal", "mouseOver", "pressed", "disabled"]) {
+    if (art[state] && control.states[state]) {
+      panel.swapImageArt(control.states[state], art[state]);
+    }
+  }
+}
+
 export function layoutKeys(panel) {
   const bindings = panel.owner.bindings;
   if (!bindings) throw new Error("Key binding service is not attached");
@@ -40,6 +55,14 @@ export function layoutKeys(panel) {
     label: t.keyConfig.configQuickslot,
     action: () => panel.owner.openQuickSlotCapture(),
   });
+  for (const [control, path] of [
+    [panel.keySaveControl, "KeyConfig/BtOK"],
+    [panel.keyCancelControl, "KeyConfig/BtCancel"],
+    [panel.keyDefaultControl, "KeyConfig/BtDefault"],
+    [panel.keyDeleteControl, "KeyConfig/BtDelete"],
+  ]) {
+    localizeKeyButton(panel, control, path);
+  }
   panel.keyState = panel.text("", 368, 238, 245);
   panel.keyState.setAttribute("aria-live", "polite");
   panel.keysReady = true;
