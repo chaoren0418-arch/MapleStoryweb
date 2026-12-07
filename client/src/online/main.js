@@ -34,6 +34,7 @@ import { setProjectPing } from "../browser/project-ping.js";
 import { NativeOperationRefusal } from "./native-source.js";
 import { portalEntryContains } from "../world/portal-presentation.js";
 import { applyWorldContent } from "../../../shared/world-content.js";
+import { localizeQuestStrings } from "./catalog-localization.js";
 import { CommunityMaps } from "./community-maps.js";
 import { RegionDownloads } from "./region-downloads.js";
 
@@ -574,12 +575,17 @@ async function loadCatalog() {
   if (value.buildId !== transport.config.assetBuildId) {
     throw new Error("Server asset build mismatch");
   }
-  if (!transport.config.worldContent) return value;
-  const overlay = await network.json(
-    transport.config.worldContent,
-    controller.signal,
-  );
-  return validateCatalog(applyWorldContent(value, overlay));
+  const base = transport.config.worldContent
+    ? validateCatalog(
+        applyWorldContent(
+          value,
+          await network.json(transport.config.worldContent, controller.signal),
+        ),
+      )
+    : value;
+  // Display-only 繁中 quest text (medal names/descriptions); missing overlay is a no-op.
+  await localizeQuestStrings(base, network, controller.signal);
+  return base;
 }
 
 function initializeInterfaces() {
