@@ -106,6 +106,30 @@ function explain(panel, label, rect, reason) {
   hit.setAttribute("aria-disabled", "true");
 }
 
+/**
+ * SysOpt 左側粉紅標籤欄（九列選項名）燒字繁中：疊台版 backgrnd，clip 只留左欄 x0..58、
+ * 列 1..9（y18..290），避開右側 GPU 滑桿/核取方塊（皆 x≥62）→ 不蓋任何互動控制。台版
+ * 這九列與 v83 逐列對齊（量測確認），繁中標籤恰覆英文。標題列已由 overlayWindowTitle 疊，
+ * 故自 y18 起。數值（SOFT/LOUD/靜音…）與 VIEWING MODE（v83 專屬、台版無此列）不在本批、
+ * 保留英文。pointer-events:none 不擋互動；缺台版圖時不疊、保留英文。
+ */
+function localizeSysOptLabels(panel) {
+  const entry = panel.owner.tmsWindows?.SysOpt;
+  if (!entry) return;
+  const img = document.createElement("img");
+  img.src = entry.png;
+  img.alt = "";
+  img.draggable = false;
+  img.className = "maple-ui-tms-backgrnd";
+  const right = Math.max(0, entry.w - 58);
+  const bottom = Math.max(0, entry.h - 290);
+  img.style.cssText =
+    `position:absolute;left:0;top:0;width:${entry.w}px;height:${entry.h}px;` +
+    `image-rendering:pixelated;pointer-events:none;` +
+    `clip-path:inset(18px ${right}px ${bottom}px 0);`;
+  panel.element.append(img);
+}
+
 function systemOptions(panel) {
   const draft = panel.settingsDraft;
   for (const [category, y] of [
@@ -305,8 +329,12 @@ export function layoutSettings(panel) {
     });
   }
   panel.canClose = () => !panel.settingsPending;
-  if (panel.name === "GameOpt") gameOptions(panel);
-  else systemOptions(panel);
+  if (panel.name === "GameOpt") {
+    gameOptions(panel);
+  } else {
+    systemOptions(panel);
+    localizeSysOptLabels(panel);
+  }
   const point =
     panel.name === "GameOpt" ? { x: 34, y: 262 } : { x: 194, y: 342 };
   //00994163/00993a30 select string IDs0x4e9/0x4ea: Basic's47×18 controls.
