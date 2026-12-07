@@ -22,8 +22,11 @@ async function decodeImage(dataUri) {
 }
 
 /**
- * Fetch the繁中 world-map overlay, or null to fall back to English. Returns a map keyed by
- * world-map name (`WorldMap`, `WorldMap010`, …) → `{ image, w, h }` for UISurface.swapImageArt.
+ * Fetch the繁中 world-map overlay, or null to fall back to English. Returns
+ * `{ maps, spots, links }`:
+ * - maps: world-map name → `{ image, w, h }` BaseImg for UISurface.swapImageArt.
+ * - spots: world-map name → `{ <firstMapNo>: { title, desc } }` 繁中 spot text.
+ * - links: world-map name → `{ <targetMap>: toolTip }` 繁中 navigation labels.
  * Per-map decode failure is skipped; a missing file or parse failure returns null.
  */
 export async function loadWorldMapOverlay(signal) {
@@ -31,11 +34,11 @@ export async function loadWorldMapOverlay(signal) {
     const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
     if (!response.ok) return null;
     const data = await response.json();
-    if (!data || data.schemaVersion !== 1 || !data.maps) return null;
-    const out = Object.create(null);
+    if (!data || data.schemaVersion !== 2 || !data.maps) return null;
+    const maps = Object.create(null);
     for (const [name, entry] of Object.entries(data.maps)) {
       try {
-        out[name] = {
+        maps[name] = {
           image: await decodeImage(entry.png),
           w: entry.w,
           h: entry.h,
@@ -44,8 +47,9 @@ export async function loadWorldMapOverlay(signal) {
         // 單張解碼失敗：該地圖保留英文 BaseImg，其餘照常。
       }
     }
-    return Object.keys(out).length ? out : null;
+    if (!Object.keys(maps).length) return null;
+    return { maps, spots: data.spots ?? null, links: data.links ?? null };
   } catch {
-    return null; // 缺檔 / 網路 / 解析失敗：退回英文 BaseImg，絕不破壞世界地圖
+    return null; // 缺檔 / 網路 / 解析失敗：退回英文世界地圖，絕不破壞它
   }
 }

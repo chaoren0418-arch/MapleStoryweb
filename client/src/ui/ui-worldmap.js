@@ -135,12 +135,25 @@ function border(panel) {
   if (titleArt) panel.swapImageArt(title, titleArt);
 }
 
-function spotLabel(panel, spot) {
+/**
+ * 懸浮標頭＋游標旁小標的 spot 文字繁中：台版 WorldMap.img 的 spot title/desc（以首個 mapNo
+ * 對位）取代 v83 英文；缺則退回英文。field 名（mapName）另來自已繁中的 catalog，不變。
+ */
+function spotText(panel, spot, mapName) {
+  const tms = panel.owner.tmsWorldMap?.spots?.[mapName]?.[spot.maps[0]];
+  return {
+    title: tms?.title || spot.title,
+    description: tms?.desc || spot.description,
+  };
+}
+
+function spotLabel(panel, spot, mapName) {
+  const { title, description } = spotText(panel, spot, mapName);
   const fields = [...new Set(spot.maps.map((id) => panel.owner.mapName(id)))];
   const parts = [];
-  if (spot.title) parts.push(spot.title);
-  if (spot.description) parts.push(spot.description);
-  if (fields.length && (fields.length !== 1 || fields[0] !== spot.title)) {
+  if (title) parts.push(title);
+  if (description) parts.push(description);
+  if (fields.length && (fields.length !== 1 || fields[0] !== title)) {
     parts.push(fields.join("\n"));
   }
   return parts.join("\n");
@@ -159,7 +172,7 @@ function drawSpots(panel, layer, map, anchor) {
       );
     }
     layer.image(path, x, y, true);
-    const label = spotLabel(panel, spot);
+    const label = spotLabel(panel, spot, map.name);
     // 009edd67 admits both axes within one third of the original marker width.
     const radius = Math.trunc(asset.width / 3);
     layer.hit(
@@ -203,9 +216,11 @@ function drawLinks(layer, map, anchor) {
     const mask = layer.alphaMask(link.path);
     const image = layer.image(link.path, anchor.x, anchor.y, true);
     image.container.visible = false;
+    // 導覽區標繁中：台版 MapLink toolTip（Sleepywood→奇幻村，以 target 對位）取代英文；缺則退回。
+    const tms = layer.owner.tmsWorldMap?.links?.[map.name]?.[link.target];
     links.push({
       target: link.target,
-      title: link.title,
+      title: tms || link.title,
       x: anchor.x - asset.origin.x,
       y: anchor.y - asset.origin.y,
       image,
@@ -279,11 +294,12 @@ function releaseWorldMap(panel, event) {
 /**
  * 世界地圖地名燒字繁中：以 UISurface.swapImageArt 把 BaseImg 精靈的 GPU 貼圖換成台版繁中整張
  * （地理與 v83 一致、僅語言不同）。覆蓋由 ui-worldmap-overlay.js 惰性載入；缺該鍵／未載入完成
- * 時不換、保留英文 BaseImg（載入完成後由 layoutWorldMap 的 .then 補換當前層）。同鍵一次為限。
+ * 時不換、保留英文 BaseImg。首次開啟時覆蓋多半尚未就緒，由 layoutWorldMap 的 .then 於載入完成後
+ * 重畫當前地圖（連同 spot/link 繁中文字一起補上）。同鍵一次為限。
  */
 function localizeBaseImg(panel, layer) {
   if (!layer || layer.baseLocalized) return;
-  const art = panel.owner.tmsWorldMap?.[layer.baseName];
+  const art = panel.owner.tmsWorldMap?.maps?.[layer.baseName];
   if (!art || !layer.baseImg) return;
   layer.swapImageArt(layer.baseImg, art);
   layer.baseLocalized = true;
@@ -296,6 +312,8 @@ function prepareMap(panel, map, name) {
   const layer = panel.layer("WorldMapContents");
   layer.root.visible = false;
   layer.element.hidden = true;
+  // BaseImg/spot/link 的繁中都於本次繪製時套用；覆蓋尚未載入則整層英文，待 .then 重畫補上。
+  layer.builtWithTms = Boolean(panel.owner.tmsWorldMap);
   try {
     const asset = panel.assets[`${name}/BaseImg/0`];
     layer.baseImg = layer.image(`${name}/BaseImg/0`, MAP_LEFT, MAP_TOP);
@@ -413,10 +431,13 @@ export function layoutWorldMap(panel) {
     showMap(panel, worldMapForField(maps, field));
   };
   showMap(panel, worldMapForField(maps, panel.worldField));
-  // 惰性載入台版繁中 BaseImg 覆蓋；載入完成後補換當前顯示層（首次開啟時覆蓋多半尚未就緒）。
+  // 惰性載入台版繁中覆蓋（BaseImg＋spot/link 文字）；首次開啟時多半尚未就緒，故當前層以英文建立，
+  // 載入完成後重畫當前地圖一次，讓 BaseImg 與 spot/link 文字一起變繁中（之後各次開啟覆蓋已快取、
+  // 於建立時即套用，不再重畫）。
   panel.owner.ensureWorldMapOverlay().then(() => {
-    if (panel.disposed) return;
-    localizeBaseImg(panel, panel.worldLayer);
-    panel.renderArtwork();
+    if (panel.disposed || !panel.owner.tmsWorldMap) return;
+    if (panel.worldLayer && !panel.worldLayer.builtWithTms) {
+      showMap(panel, panel.worldName);
+    }
   });
 }

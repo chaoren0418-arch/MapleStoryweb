@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { withWzIV } from "../src/assets/crypto.js";
-import { parseImage, at, resolveNode } from "../src/assets/image.js";
+import { parseImage, at, resolveNode, value } from "../src/assets/image.js";
 import { decodeCanvas } from "../src/assets/canvas.js";
 import { WzArchive } from "../src/assets/wz.js";
 import { parseFlags } from "./source-options.js";
@@ -23,8 +23,14 @@ import { encodePng } from "./png-encode.js";
 // 16 張 BaseImg ≈ 6 MiB base64，故 **另立 client/public/generated/tms-worldmap.json**
 // （已 gitignore、dev 直接服務），由 ui-worldmap-overlay.js 於世界地圖首次開啟才 fetch+decode
 // （惰性載入），不進啟動路徑、不膨脹 tms-windows.json。只讀 WZ 顯示圖、不碰玩法權威、
-// 不動 assetBuildId。懸浮提示的點名（spot tooltip，來自 String.wz:Map.img catalog）屬重萃取
-// 範疇，不在本管線。見 docs/ui-text-localization.md。
+// 不動 assetBuildId。
+//
+// 同檔同管線還帶懸浮文字（schemaVersion 2）：各 spot 的 title/desc（維多利亞島中央地城／
+// 弓箭手村東側草叢…，以首個 mapNo 當鍵）＋各 MapLink 的 toolTip（導覽區標，Sleepywood→奇幻村，
+// 以 target linkMap 當鍵）。台版 WorldMap.img 本就有繁中 title/desc/toolTip，與 BaseImg 同一來源，
+// 故無需 String.wz 重萃取。runtime 於 spotLabel／drawLinks 組字前以繁中覆蓋英文，缺則退回英文。
+// spot 的 field 名（mapName(id)）另來自 String.wz:Map.img catalog（已繁中），不在本管線。
+// 見 docs/ui-text-localization.md。
 // ──────────────────────────────────────────────────────────────────────────
 
 const DEFAULT_VERSION = 113;
@@ -56,16 +62,91 @@ function resolveMapWz(source) {
     : resolve(source, "Map.wz");
 }
 
-function baseImgCanvas(archive, name) {
-  const entry = `WorldMap/${name}.img`;
-  if (!archive.entries.has(entry)) return null;
+function canvasAt(root, path) {
   let node;
   try {
-    node = resolveNode(at(parseImage(archive.imageReader(entry)), "BaseImg/0"));
+    node = resolveNode(at(root, path));
   } catch {
     return null;
   }
   return node?.type === "Canvas" ? node : null;
+}
+
+function tryNode(root, path) {
+  try {
+    return resolveNode(at(root, path));
+  } catch {
+    return null;
+  }
+}
+
+/** First mapNo of a spot node (the representative field id), the繁中 spot key; null when absent. */
+function firstMapNo(node) {
+  const children = tryNode(node, "mapNo")?.children;
+  const first = children && Object.values(children)[0];
+  if (!first) return null;
+  const id = Number(resolveNode(first)?.value);
+  return Number.isSafeInteger(id) ? id : null;
+}
+
+/**
+ * 讀一張 WorldMap.img 的繁中 spot/link 文字：
+ * spots — 各 MapList 項的 title/desc（有字者才收），以首個 mapNo 當鍵（地理一致、客戶端可對位）。
+ * links — 各 MapLink 項的 toolTip（導覽區標，如 Sleepywood→奇幻村），以 target(linkMap) 當鍵。
+ * 單一節點讀取失敗略過該筆，不影響整張。
+ */
+function readMapText(root) {
+  const spots = Object.create(null);
+  const links = Object.create(null);
+  const mapList = tryNode(root, "MapList");
+  for (const node of Object.values(mapList?.children || {})) {
+    const resolved = resolveNode(node);
+    const title = value(resolved, "title", "");
+    const desc = value(resolved, "desc", "");
+    if (!title && !desc) continue;
+    const key = firstMapNo(resolved);
+    if (key === null) continue;
+    spots[key] = { title, desc };
+  }
+  const mapLink = tryNode(root, "MapLink");
+  for (const node of Object.values(mapLink?.children || {})) {
+    const resolved = resolveNode(node);
+    const toolTip = value(resolved, "toolTip", "");
+    const target = value(tryNode(resolved, "link"), "linkMap", null);
+    if (toolTip && target) links[target] = toolTip;
+  }
+  return { spots, links };
+}
+
+/** Export one WorldMap.img: BaseImg PNG + spot/link繁中 text, or record it missing. */
+function exportOneMap(archive, name, out, report) {
+  const entry = `WorldMap/${name}.img`;
+  if (!archive.entries.has(entry)) {
+    report.missing.push(name);
+    return;
+  }
+  const root = parseImage(archive.imageReader(entry));
+  const base = canvasAt(root, "BaseImg/0");
+  if (!base) {
+    report.missing.push(name);
+    return;
+  }
+  const decoded = decodeCanvas(base);
+  const png = encodePng(decoded.width, decoded.height, decoded.rgba);
+  out.maps[name] = {
+    w: decoded.width,
+    h: decoded.height,
+    png: `data:image/png;base64,${png.toString("base64")}`,
+  };
+  report.exported.push(`${name} (${decoded.width}x${decoded.height})`);
+  const text = readMapText(root);
+  const spotCount = Object.keys(text.spots).length;
+  const linkCount = Object.keys(text.links).length;
+  if (spotCount) out.spots[name] = text.spots;
+  if (linkCount) out.links[name] = text.links;
+  if (spotCount || linkCount) {
+    report.text.push(`${name} (spots ${spotCount}, links ${linkCount})`);
+  }
 }
 
 export function exportTmsWorldMap({
@@ -77,25 +158,15 @@ export function exportTmsWorldMap({
   if (!existsSync(mapWz)) throw new Error(`TMS Map.wz not found at ${mapWz}`);
 
   const maps = Object.create(null);
-  const report = { exported: [], missing: [] };
+  const spots = Object.create(null);
+  const links = Object.create(null);
+  const report = { exported: [], missing: [], text: [] };
 
   withWzIV(iv, () => {
     const archive = new WzArchive(mapWz, version);
     try {
       for (const name of MAP_NAMES) {
-        const node = baseImgCanvas(archive, name);
-        if (!node) {
-          report.missing.push(name);
-          continue;
-        }
-        const decoded = decodeCanvas(node);
-        const png = encodePng(decoded.width, decoded.height, decoded.rgba);
-        maps[name] = {
-          w: decoded.width,
-          h: decoded.height,
-          png: `data:image/png;base64,${png.toString("base64")}`,
-        };
-        report.exported.push(`${name} (${decoded.width}x${decoded.height})`);
+        exportOneMap(archive, name, { maps, spots, links }, report);
       }
     } finally {
       archive.close();
@@ -104,12 +175,15 @@ export function exportTmsWorldMap({
 
   report.exported.sort();
   report.missing.sort();
+  report.text.sort();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     source: `${source} (TMS v${version})`,
     iv,
     version,
     maps,
+    spots,
+    links,
     report,
   };
 }
@@ -136,8 +210,9 @@ async function main() {
   if (flags.help || !flags.source || !flags.out) {
     console.log(
       "bun client/tools/tms-worldmap-export.js --source DIR --out FILE [--version 113] [--iv b97d63e9]\n" +
-        "Reads a Taiwan (TMS) Map.wz and writes繁中 world-map BaseImg overlays (inline PNG\n" +
-        "data URIs) for the lazy runtime GPU swap (ui-worldmap-overlay.js / ui-worldmap.js).\n" +
+        "Reads a Taiwan (TMS) Map.wz and writes繁中 world-map overlays: BaseImg (inline PNG\n" +
+        "data URIs) plus spot title/desc and MapLink toolTips, for the lazy runtime swap\n" +
+        "(ui-worldmap-overlay.js / ui-worldmap.js).\n" +
         "--source: Taiwan client dir containing Map.wz (or the .wz path itself).\n" +
         "--out: output JSON path (client/public/generated/tms-worldmap.json to serve it in dev).",
     );
@@ -150,6 +225,8 @@ async function main() {
   console.log(`TMS world-map overlays → ${resolve(flags.out)}`);
   console.log(`  maps ${result.report.exported.length}:`);
   for (const line of result.report.exported) console.log(`    ${line}`);
+  console.log(`  spot/link text ${result.report.text.length}:`);
+  for (const line of result.report.text) console.log(`    ${line}`);
   if (result.report.missing.length) {
     console.log(
       `  missing ${result.report.missing.length}: ${result.report.missing.join(", ")}`,
