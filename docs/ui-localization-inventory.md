@@ -23,7 +23,7 @@
 | 系統設定 SysOpt     | ESC→系統設定 / GameMenu | ✅   | 標題+左欄+右值+確定/取消（GPU backgrnd 方案 a）                           |
 | 鍵盤設定 KeyConfig  | GameMenu / 熱鍵         | ✅   | 標題+動作磚+底四鈕。CHANGE QUICK SLOTS、固定鍵功能名（燒在 backgrnd）仍英 |
 | 目錄選單 GameMenu   | ESC                     | ✅   | 標題+變更頻道/遊戲選項/系統選項/結束遊戲                                  |
-| 世界地圖 WorldMap   | HUD / 快捷              | ✅   | 地名(BaseImg)+hover 標頭(spot)+導覽區標(link)。台版缺 5 鍵英文            |
+| 世界地圖 WorldMap   | HUD / 快捷              | ✅做(待驗) | 地名(BaseImg)✅+hover 標頭/區標(spot/link 文字)✅+MapLink 高亮貼圖(linkImg，以 v83↔台版 origin 差換圖，不動命中 mask)做待驗。台版缺 5 鍵英文 |
 | 小地圖 MiniMap      | HUD                     | ✅   | 標題+地圖(WORLD)鈕                                                        |
 | 能力值 Stat         | 快捷/HUD                | ✅   | 標題 overlay + `t.stat`。內文燒字 ❓                                      |
 | 角色狀態/裝備 Equip | 快捷/HUD                | ✅   | 標題 overlay + `t.equip`（parent 已複驗）                                 |

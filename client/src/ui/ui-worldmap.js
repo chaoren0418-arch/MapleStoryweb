@@ -216,6 +216,10 @@ function drawLinks(layer, map, anchor) {
     const mask = layer.alphaMask(link.path);
     const image = layer.image(link.path, anchor.x, anchor.y, true);
     image.container.visible = false;
+    // 高亮貼圖繁中：台版 MapLink linkImg（Minar Forest→米納爾森林，繁中燒在圖裡）換貼圖，
+    // 以 origin 差定位（非置中）。命中判定仍走上面 v83 alphaMask，不受影響。缺則退回英文圖。
+    const art = layer.owner.tmsWorldMap?.linkImages?.[map.name]?.[link.target];
+    if (art) layer.swapLinkArt(image, art, asset.origin);
     // 導覽區標繁中：台版 MapLink toolTip（Sleepywood→奇幻村，以 target 對位）取代英文；缺則退回。
     const tms = layer.owner.tmsWorldMap?.links?.[map.name]?.[link.target];
     links.push({

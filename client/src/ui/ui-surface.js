@@ -149,6 +149,34 @@ export class UISurface {
     return true;
   }
 
+  /**
+   * 換 MapLink 高亮貼圖（hover 大陸時地圖上亮起的那張 bitmap，繁中地名燒在圖裡）成台版繁中。
+   * 與 swapImageArt 不同：高亮圖的對位由 origin 決定（origin 點釘在地圖 anchor），台版尺寸差是
+   * 隨 origin 追蹤的、**非置中**。該精靈以 `image(path, anchor.x, anchor.y, true)`（anchored）
+   * 繪製，內部座標固定在 `-v83Origin`；換圖後台版 origin 點須仍落在 anchor，故把 container 位移
+   * `(v83Origin - 台版origin)`——origin 相同者位移 0、WorldMap020/040 等尺寸差者正確對位。命中判定
+   * 另走 alphaMask（原 v83 alpha），此處**不碰**，點擊區維持不變。
+   * @param {import("../rendering/animation.js").EntityAnimation} animation image(...) 回傳。
+   * @param {{image: CanvasImageSource, w: number, h: number, ox: number, oy: number}} art 台版解碼圖＋origin。
+   * @param {{x: number, y: number}} v83Origin 原 v83 linkImg origin（asset.origin）。
+   * @returns {boolean} 是否成功替換。
+   */
+  swapLinkArt(animation, art, v83Origin) {
+    const sprite = animation?.sprites?.[0];
+    if (!art || !sprite?.texture || !v83Origin) return false;
+    const source = new ImageSource({
+      resource: art.image,
+      scaleMode: "nearest",
+    });
+    const texture = new Texture({ source });
+    sprite.texture = texture;
+    // 以 origin 差定位：台版 origin 點須仍落在地圖 anchor（非置中吸收尺寸差）。
+    animation.container.position.x += Math.round(v83Origin.x - art.ox);
+    animation.container.position.y += Math.round(v83Origin.y - art.oy);
+    this.cleanups.push(() => texture.destroy(true));
+    return true;
+  }
+
   /** Extract a single authored canvas once at load time; the caller owns the bounded mask. */
   alphaMask(path) {
     const asset = this.assets[path];

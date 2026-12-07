@@ -25,12 +25,15 @@ import { encodePng } from "./png-encode.js";
 // （惰性載入），不進啟動路徑、不膨脹 tms-windows.json。只讀 WZ 顯示圖、不碰玩法權威、
 // 不動 assetBuildId。
 //
-// 同檔同管線還帶懸浮文字（schemaVersion 2）：各 spot 的 title/desc（維多利亞島中央地城／
-// 弓箭手村東側草叢…，以首個 mapNo 當鍵）＋各 MapLink 的 toolTip（導覽區標，Sleepywood→奇幻村，
-// 以 target linkMap 當鍵）。台版 WorldMap.img 本就有繁中 title/desc/toolTip，與 BaseImg 同一來源，
-// 故無需 String.wz 重萃取。runtime 於 spotLabel／drawLinks 組字前以繁中覆蓋英文，缺則退回英文。
-// spot 的 field 名（mapName(id)）另來自 String.wz:Map.img catalog（已繁中），不在本管線。
-// 見 docs/ui-text-localization.md。
+// 同檔同管線還帶（schemaVersion 3）：
+//  - 懸浮文字：各 spot 的 title/desc（維多利亞島中央地城／弓箭手村東側草叢…，以首個 mapNo 當鍵）
+//    ＋各 MapLink 的 toolTip（導覽區標，Sleepywood→奇幻村，以 target linkMap 當鍵）。
+//  - MapLink 高亮貼圖 linkImages：hover 大陸時地圖上亮起的那張 bitmap（繁中地名燒在圖裡，
+//    Minar Forest→米納爾森林），以 target 當鍵，含 origin（ox/oy，隨尺寸差變動）。
+// 台版 WorldMap.img 本就有繁中 title/desc/toolTip/linkImg，與 BaseImg 同一來源，故無需 String.wz
+// 重萃取。runtime 於 spotLabel／drawLinks 以繁中覆蓋英文（文字）、以 origin 差定位換高亮貼圖
+// （swapLinkArt，非置中），缺則退回英文。spot 的 field 名（mapName(id)）另來自 String.wz:Map.img
+// catalog（已繁中），不在本管線。見 docs/ui-text-localization.md。
 // ──────────────────────────────────────────────────────────────────────────
 
 const DEFAULT_VERSION = 113;
@@ -90,14 +93,35 @@ function firstMapNo(node) {
 }
 
 /**
- * 讀一張 WorldMap.img 的繁中 spot/link 文字：
+ * MapLink 的高亮貼圖（hover 大陸時地圖上亮起的那張 bitmap，繁中地名燒在圖裡）：取 link/linkImg
+ * canvas + origin（原點隨尺寸差變動，客戶端需以 origin 差定位、非置中）。null 表無此圖（純發光
+ * 或缺）。origin 置於 ox/oy（可為負）。
+ */
+function linkImageEntry(linkNode) {
+  const canvas = tryNode(linkNode, "link/linkImg");
+  if (canvas?.type !== "Canvas") return null;
+  const decoded = decodeCanvas(canvas);
+  const png = encodePng(decoded.width, decoded.height, decoded.rgba);
+  // origin 是 Canvas 的子 Vector2D 節點（座標在 .value，非屬性）；隨尺寸差變動，
+  // 客戶端以 v83↔台版 origin 差定位換圖。
+  const origin = tryNode(canvas, "origin")?.value || { x: 0, y: 0 };
+  return {
+    w: decoded.width,
+    h: decoded.height,
+    ox: Math.trunc(origin.x),
+    oy: Math.trunc(origin.y),
+    png: `data:image/png;base64,${png.toString("base64")}`,
+  };
+}
+
+/**
+ * 讀一張 WorldMap.img 的繁中 spot/link 文字 + MapLink 高亮貼圖：
  * spots — 各 MapList 項的 title/desc（有字者才收），以首個 mapNo 當鍵（地理一致、客戶端可對位）。
  * links — 各 MapLink 項的 toolTip（導覽區標，如 Sleepywood→奇幻村），以 target(linkMap) 當鍵。
+ * linkImages — 各 MapLink 的高亮貼圖（繁中地名燒字），同以 target 當鍵。
  * 單一節點讀取失敗略過該筆，不影響整張。
  */
-function readMapText(root) {
-  const spots = Object.create(null);
-  const links = Object.create(null);
+function readSpots(root, spots) {
   const mapList = tryNode(root, "MapList");
   for (const node of Object.values(mapList?.children || {})) {
     const resolved = resolveNode(node);
@@ -108,14 +132,28 @@ function readMapText(root) {
     if (key === null) continue;
     spots[key] = { title, desc };
   }
+}
+
+function readLinks(root, links, linkImages) {
   const mapLink = tryNode(root, "MapLink");
   for (const node of Object.values(mapLink?.children || {})) {
     const resolved = resolveNode(node);
-    const toolTip = value(resolved, "toolTip", "");
     const target = value(tryNode(resolved, "link"), "linkMap", null);
-    if (toolTip && target) links[target] = toolTip;
+    if (!target) continue;
+    const toolTip = value(resolved, "toolTip", "");
+    if (toolTip) links[target] = toolTip;
+    const img = linkImageEntry(resolved);
+    if (img) linkImages[target] = img;
   }
-  return { spots, links };
+}
+
+function readMapText(root) {
+  const spots = Object.create(null);
+  const links = Object.create(null);
+  const linkImages = Object.create(null);
+  readSpots(root, spots);
+  readLinks(root, links, linkImages);
+  return { spots, links, linkImages };
 }
 
 /** Export one WorldMap.img: BaseImg PNG + spot/link繁中 text, or record it missing. */
@@ -142,10 +180,14 @@ function exportOneMap(archive, name, out, report) {
   const text = readMapText(root);
   const spotCount = Object.keys(text.spots).length;
   const linkCount = Object.keys(text.links).length;
+  const imgCount = Object.keys(text.linkImages).length;
   if (spotCount) out.spots[name] = text.spots;
   if (linkCount) out.links[name] = text.links;
-  if (spotCount || linkCount) {
-    report.text.push(`${name} (spots ${spotCount}, links ${linkCount})`);
+  if (imgCount) out.linkImages[name] = text.linkImages;
+  if (spotCount || linkCount || imgCount) {
+    report.text.push(
+      `${name} (spots ${spotCount}, links ${linkCount}, linkImg ${imgCount})`,
+    );
   }
 }
 
@@ -160,13 +202,14 @@ export function exportTmsWorldMap({
   const maps = Object.create(null);
   const spots = Object.create(null);
   const links = Object.create(null);
+  const linkImages = Object.create(null);
   const report = { exported: [], missing: [], text: [] };
 
   withWzIV(iv, () => {
     const archive = new WzArchive(mapWz, version);
     try {
       for (const name of MAP_NAMES) {
-        exportOneMap(archive, name, { maps, spots, links }, report);
+        exportOneMap(archive, name, { maps, spots, links, linkImages }, report);
       }
     } finally {
       archive.close();
@@ -177,13 +220,14 @@ export function exportTmsWorldMap({
   report.missing.sort();
   report.text.sort();
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     source: `${source} (TMS v${version})`,
     iv,
     version,
     maps,
     spots,
     links,
+    linkImages,
     report,
   };
 }
