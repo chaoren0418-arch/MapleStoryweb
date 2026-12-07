@@ -27,16 +27,46 @@ const OVERLAY_URL = "/generated/tms-windows.json";
 // 才不會蓋到頁籤，故此處僅納入無此問題的 Stat；Item/UserInfo 待該機制再納入。
 const PORTED_FULL = new Set(["Stat"]);
 
-/** Fetch the繁中 window title-strip overlay table, or null to fall back to English. */
-export async function loadWindowTmsOverlay(signal) {
+/** 把 data-URI PNG 解碼成可供 Canvas2D 光柵 drawImage 的 HTMLImageElement。 */
+async function decodeImage(dataUri) {
+  const image = new Image();
+  image.src = dataUri;
+  await image.decode();
+  return image;
+}
+
+/** 解碼內文獨立精靈（如 Item 頁籤標籤）的台版繁中圖；單張失敗則該精靈退回英文。 */
+async function decodeTmsTabs(tabs) {
+  const out = new Map();
+  for (const [path, entry] of Object.entries(tabs)) {
+    try {
+      out.set(path, {
+        image: await decodeImage(entry.png),
+        w: entry.w,
+        h: entry.h,
+      });
+    } catch {
+      // 單張解碼失敗：略過該精靈，其餘照常；該頁籤退回英文。
+    }
+  }
+  return out.size ? out : null;
+}
+
+/**
+ * 載入台版繁中覆蓋：視窗整張／標題列 backgrnd 表（windows，供 overlayWindowTitle 的 DOM
+ * 疊圖）＋ 內文獨立精靈的解碼圖（tabs，供 tabLabel 的光柵逐精靈替換）。缺檔／解析失敗
+ * 皆靜默退回英文，絕不破壞視窗。
+ */
+export async function loadTmsOverlays(signal) {
   try {
     const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
-    if (!response.ok) return null;
+    if (!response.ok) return { windows: null, tabs: null };
     const data = await response.json();
-    if (!data || data.schemaVersion !== 1 || !data.windows) return null;
-    return data.windows;
+    if (!data || !data.windows) return { windows: null, tabs: null };
+    const tabs = data.tabs ? await decodeTmsTabs(data.tabs) : null;
+    return { windows: data.windows, tabs };
   } catch {
-    return null; // 缺檔 / 網路 / 解析失敗：退回英文，絕不破壞視窗
+    return { windows: null, tabs: null }; // 缺檔 / 網路 / 解析失敗：退回英文
   }
 }
 

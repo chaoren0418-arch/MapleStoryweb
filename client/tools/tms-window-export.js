@@ -44,6 +44,20 @@ const WINDOWS = [
   "TradingRoom",
 ];
 
+// 「內文獨立精靈」的繁中逐精靈替換清單（非燒在 backgrnd，故整張疊圖無法處理）。
+// Item 頁籤標籤（裝備/消耗/設置/其他/現金）= Item/Tab/enabled|disabled/0..4，繪於透明底、
+// 隨頁籤狀態切換可見性（ui-layout.js tabLabel/inventoryTabs）。台版 v113 的繁中字較大，
+// 幾何與 v83 不符（故 --tms-ui 幾何閘門會拒絕），但 tabLabel 以各精靈自身寬高「置中」於
+// 頁籤槽，尺寸不同仍對齊 → 可逐精靈替換（置中吸收尺寸差）。runtime 以台版圖建立光柵
+// Sprite 取代英文精靈，不動 assetBuildId。
+const TAB_SPRITES = (() => {
+  const paths = [];
+  for (const state of ["enabled", "disabled"]) {
+    for (let i = 0; i < 5; i++) paths.push(`Item/Tab/${state}/${i}`);
+  }
+  return paths;
+})();
+
 function openImage(archivePath, version, iv, imageName) {
   const read = () => {
     const archive = new WzArchive(archivePath, version);
@@ -78,6 +92,53 @@ function resolveUiWz(source) {
     : resolve(source, "UI.wz");
 }
 
+function findCanvas(roots, path) {
+  for (const imageName of UI_IMAGES) {
+    if (!roots[imageName]) continue;
+    const node = canvasAt(roots[imageName], path);
+    if (node) return node;
+  }
+  return null;
+}
+
+function encodeCanvas(node) {
+  const decoded = decodeCanvas(node);
+  const png = encodePng(decoded.width, decoded.height, decoded.rgba);
+  return {
+    w: decoded.width,
+    h: decoded.height,
+    png: `data:image/png;base64,${png.toString("base64")}`,
+  };
+}
+
+// 內文獨立精靈（頁籤標籤等）：原尺寸匯出，runtime 以置中吸收台版 v83 尺寸差。
+function exportTabs(roots, tabs, report) {
+  for (const path of TAB_SPRITES) {
+    const node = findCanvas(roots, path);
+    if (!node) {
+      report.tabsMissing.push(path);
+      continue;
+    }
+    const entry = encodeCanvas(node);
+    tabs[path] = entry;
+    report.tabs.push(`${path} (${entry.w}x${entry.h})`);
+  }
+}
+
+// 視窗 backgrnd：整張匯出；runtime 寬+高都符→整張換，只有寬符→裁成頂部標題列。
+function exportWindows(roots, windows, stripHeight, report) {
+  for (const name of WINDOWS) {
+    const node = findCanvas(roots, `${name}/backgrnd`);
+    if (!node) {
+      report.missing.push(name);
+      continue;
+    }
+    const entry = encodeCanvas(node);
+    windows[name] = { ...entry, titleStrip: stripHeight };
+    report.exported.push(`${name} (${entry.w}x${entry.h})`);
+  }
+}
+
 export function exportTmsWindows({
   source,
   version = DEFAULT_VERSION,
@@ -88,48 +149,30 @@ export function exportTmsWindows({
   if (!existsSync(uiWz)) throw new Error(`TMS UI.wz not found at ${uiWz}`);
 
   const windows = Object.create(null);
-  const report = { exported: [], missing: [] };
+  const tabs = Object.create(null);
+  const report = { exported: [], missing: [], tabs: [], tabsMissing: [] };
 
   withWzIV(iv, () => {
     const roots = Object.create(null);
     for (const imageName of UI_IMAGES) {
       roots[imageName] = openImage(uiWz, version, iv, imageName);
     }
-    for (const name of WINDOWS) {
-      let node = null;
-      for (const imageName of UI_IMAGES) {
-        if (!roots[imageName]) continue;
-        node = canvasAt(roots[imageName], `${name}/backgrnd`);
-        if (node) break;
-      }
-      if (!node) {
-        report.missing.push(name);
-        continue;
-      }
-      // 匯出「整張」台版 backgrnd（含所有繁中標籤），不再只裁標題列：
-      // runtime 若視窗寬+高都相符即整張換（全繁中視窗）；只有寬相符時再裁成
-      // 頂部標題列（titleStrip）。stripHeight 只決定後者的裁切高度。
-      const decoded = decodeCanvas(node);
-      const png = encodePng(decoded.width, decoded.height, decoded.rgba);
-      windows[name] = {
-        w: decoded.width,
-        h: decoded.height,
-        titleStrip: stripHeight,
-        png: `data:image/png;base64,${png.toString("base64")}`,
-      };
-      report.exported.push(`${name} (${decoded.width}x${decoded.height})`);
-    }
+    exportTabs(roots, tabs, report);
+    exportWindows(roots, windows, stripHeight, report);
   });
 
   report.exported.sort();
   report.missing.sort();
+  report.tabs.sort();
+  report.tabsMissing.sort();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     source: `${source} (TMS v${version})`,
     iv,
     version,
     stripHeight,
     windows,
+    tabs,
     report,
   };
 }
@@ -183,6 +226,13 @@ async function main() {
   if (result.report.missing.length) {
     console.log(
       `  missing ${result.report.missing.length}: ${result.report.missing.join(", ")}`,
+    );
+  }
+  console.log(`  tab labels ${result.report.tabs.length}:`);
+  for (const line of result.report.tabs) console.log(`    ${line}`);
+  if (result.report.tabsMissing.length) {
+    console.log(
+      `  tab labels missing ${result.report.tabsMissing.length}: ${result.report.tabsMissing.join(", ")}`,
     );
   }
 }

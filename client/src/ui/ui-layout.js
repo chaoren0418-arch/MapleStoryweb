@@ -208,11 +208,23 @@ export function showTabPart(sprites, state) {
 }
 
 export function tabLabel(panel, path, x, width) {
+  const top = 23 + 2 + 9;
+  // 台版繁中頁籤標籤（如 Item 裝備/消耗/…）：以台版圖建立光柵精靈取代英文精靈，
+  // 置中於頁籤槽（台版繁中字較大、尺寸與 v83 不符，但置中吸收尺寸差）。缺圖退回英文。
+  const tms = panel.owner.tmsTabs?.get(path);
+  if (tms) {
+    const sprite = panel.rasterImage(
+      tms.image,
+      x + Math.trunc(width / 2) - Math.trunc(tms.w / 2),
+      top - Math.trunc(tms.h / 2),
+    );
+    return { container: sprite };
+  }
   const asset = panel.assets[path];
   return panel.image(
     path,
     x + Math.trunc(width / 2) - Math.trunc(asset.width / 2),
-    23 + 2 + 9 - Math.trunc(asset.height / 2),
+    top - Math.trunc(asset.height / 2),
   );
 }
 

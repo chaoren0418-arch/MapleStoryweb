@@ -1,4 +1,4 @@
-import { Container } from "pixi.js";
+import { Container, ImageSource, Sprite, Texture } from "pixi.js";
 import { EntityAnimation } from "../rendering/animation.js";
 import { UIRasterPlane } from "./ui-raster-plane.js";
 
@@ -68,6 +68,26 @@ export class UISurface {
     );
     this.root.addChild(sprite.container);
     this.sprites.push(sprite);
+    return sprite;
+  }
+
+  /**
+   * Draw an external decoded bitmap (繁中 UI overlay, e.g. Taiwan tab labels) into the
+   * same bounded Canvas2D raster as the authored artwork. Owns its own ImageSource/Texture
+   * (no shared texture cache), 1:1 natural pixels at (x, y), composited in child order so
+   * later-added authored content stays on top. No animation; released on panel destroy.
+   */
+  rasterImage(image, x, y) {
+    if (this.sprites.length >= MAX_PANEL_SPRITES) {
+      throw new Error("UI sprite limit exceeded");
+    }
+    const source = new ImageSource({ resource: image, scaleMode: "nearest" });
+    const texture = new Texture({ source });
+    const sprite = new Sprite({ texture });
+    sprite.zIndex = 0;
+    sprite.position.set(x, y);
+    this.root.addChild(sprite);
+    this.cleanups.push(() => texture.destroy(true));
     return sprite;
   }
 
