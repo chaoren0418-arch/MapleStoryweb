@@ -18,6 +18,15 @@
 
 const OVERLAY_URL = "/generated/tms-windows.json";
 
+// 這些視窗的台版 backgrnd 尺寸雖與 v83 不同（台版多出底部留白），但實測內文位置與 v83
+// 相同，且視窗沒有「畫在 backgrnd 上的點陣內容」（如頁籤文字），故可直接整張疊台版
+// backgrnd 讓內文標籤繁中、數值仍對齊。
+//
+// 注意：此 DOM 疊圖位於整個光柵之上，會蓋住「畫進光柵的」頁籤文字等（Item 的
+// 裝備/消耗/設置/其他/現金）。Item/UserInfo 需改為把台版圖「畫進光柵」(在頁籤之下)
+// 才不會蓋到頁籤，故此處僅納入無此問題的 Stat；Item/UserInfo 待該機制再納入。
+const PORTED_FULL = new Set(["Stat"]);
+
 /** Fetch the繁中 window title-strip overlay table, or null to fall back to English. */
 export async function loadWindowTmsOverlay(signal) {
   try {
@@ -43,7 +52,8 @@ export async function loadWindowTmsOverlay(signal) {
 export function overlayWindowTitle(panel) {
   const entry = panel.owner.tmsWindows?.[panel.name];
   if (!entry || entry.w !== panel.width) return;
-  const fullSwap = entry.h === panel.height;
+  // 尺寸相符（assets 多已繁中，疊圖為後備），或已 port 版面座標的視窗 → 整張換台版 backgrnd。
+  const fullSwap = entry.h === panel.height || PORTED_FULL.has(panel.name);
   const image = document.createElement("img");
   image.src = entry.png;
   image.alt = "";
@@ -56,6 +66,10 @@ export function overlayWindowTitle(panel) {
     // 只換標題列：裁掉標題列以下，避免台版內文佈局覆蓋 v83 視窗內容。
     const keep = Math.min(entry.titleStrip || 18, entry.h);
     css += `clip-path:inset(0 0 ${entry.h - keep}px 0);`;
+  } else if (entry.h > panel.height) {
+    // 台版 backgrnd 較高（多出的是底部留白，內文位置與 v83 相同）→ 裁掉超出視窗的下襬，
+    // 避免台版底框懸在視窗之外。
+    css += `clip-path:inset(0 0 ${entry.h - panel.height}px 0);`;
   }
   image.style.cssText = css;
   panel.element.append(image);
