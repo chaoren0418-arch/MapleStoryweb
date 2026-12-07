@@ -30,7 +30,6 @@ import { NativeStorage } from "./native-storage.js";
 import { NativeMonsterBook } from "./native-monster-book.js";
 import { NativeWorldActions } from "./native-world-actions.js";
 import { NativeTransitions } from "./native-transitions.js";
-import { localizeMedals } from "./catalog-localization.js";
 import { nearestPickupDrop } from "./scene-drops.js";
 
 const CHAT_BINDINGS = {
@@ -302,9 +301,6 @@ export class OnlineUI {
       previous = null;
     }
     this.state = snapshot;
-    // Display-only 繁中 overlay for server-baked medal name/description (English from
-    // Quest.wz). Re-applied every update so refresh/resync keep the localized text.
-    localizeMedals(snapshot.presentation.medals, this.catalog?.questStrings);
     this.playSession = this.transport.playSession;
     if (!this.bindings) this.prepareProfile();
     if (this.social.closed) {

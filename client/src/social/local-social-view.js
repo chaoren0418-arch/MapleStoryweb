@@ -1,4 +1,5 @@
 import { canFormParty, partyForStarters } from "../profile/profile-social.js";
+import { localizeMedalEntries } from "../online/catalog-localization.js";
 import { FAMILY_ENTITLEMENTS, familyDay } from "./local-social-family.js";
 import { memberIds } from "./local-social-context.js";
 
@@ -331,7 +332,12 @@ export function socialView(service) {
     messenger: groupView(service, social.messenger),
     partySearch,
     medals: medalsView(service),
-    medalQuests: service.medalEntries(),
+    // Display-only 繁中 overlay for server-baked medal name/description: map to copies,
+    // never mutate the frozen presentation projection. Missing overlay returns as-is.
+    medalQuests: localizeMedalEntries(
+      service.medalEntries(),
+      service.catalog?.questStrings,
+    ),
     permissions: permissions(service, social),
   };
 }
