@@ -19,7 +19,7 @@ import { t } from "../online/i18n.js";
 // 色/座標取自像素採樣。backgrnd 繪於 layer 原點，座標即像素。
 const FTREE_ORANGE = "linear-gradient(#ffc040,#e59100)";
 const FTREE_LABELS = [
-  { x: 8, y: 16, w: 118, h: 13, key: "totalMembers", bg: "#2b2113", color: "#d8b488", align: "center" },
+  { x: 4, y: 7, w: 150, h: 24, key: "totalMembers", bg: "#2b2113", color: "#d8b488", align: "center" },
   { x: 181, y: 44, w: 41, h: 14, key: "leader", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
   { x: 183, y: 150, w: 40, h: 14, key: "senior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
   { x: 44, y: 253, w: 37, h: 14, key: "junior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
