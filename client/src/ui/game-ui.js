@@ -2,6 +2,7 @@ import { Container } from "pixi.js";
 import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { UISurface } from "./ui-surface.js";
 import { loadTmsOverlays } from "./ui-window-title-overlay.js";
+import { loadWorldMapOverlay } from "./ui-worldmap-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -210,6 +211,9 @@ export class GameUI {
     this.prepareController = null;
     this.controller = new AbortController();
     this.scene = null;
+    // 世界地圖燒字繁中覆蓋：惰性載入（首次開地圖才 fetch+decode ~6 MiB），不進啟動路徑。
+    this.tmsWorldMap = null;
+    this.tmsWorldMapPromise = null;
     this.disposed = false;
     this.visible = true;
     this.drag = null;
@@ -367,6 +371,23 @@ export class GameUI {
     } finally {
       if (this.prepareController === controller) this.prepareController = null;
     }
+  }
+
+  /**
+   * 惰性載入世界地圖燒字繁中覆蓋：首次呼叫才 fetch+decode（~6 MiB，不進啟動路徑），之後回
+   * 快取。loadWorldMapOverlay 自身吞所有錯誤、恆回 map 或 null（缺檔退回英文 BaseImg）。
+   * 回傳解析後的 promise，供 ui-worldmap.js 於地圖開啟與載入完成時置換 BaseImg 貼圖。
+   */
+  ensureWorldMapOverlay() {
+    if (!this.tmsWorldMapPromise) {
+      this.tmsWorldMapPromise = loadWorldMapOverlay(
+        this.controller.signal,
+      ).then((maps) => {
+        this.tmsWorldMap = maps;
+        return maps;
+      });
+    }
+    return this.tmsWorldMapPromise;
   }
 
   /** The HUD owns common controls and tooltip art borrowed by child surfaces. */

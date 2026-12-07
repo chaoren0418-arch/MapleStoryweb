@@ -276,6 +276,19 @@ function releaseWorldMap(panel, event) {
   }
 }
 
+/**
+ * 世界地圖地名燒字繁中：以 UISurface.swapImageArt 把 BaseImg 精靈的 GPU 貼圖換成台版繁中整張
+ * （地理與 v83 一致、僅語言不同）。覆蓋由 ui-worldmap-overlay.js 惰性載入；缺該鍵／未載入完成
+ * 時不換、保留英文 BaseImg（載入完成後由 layoutWorldMap 的 .then 補換當前層）。同鍵一次為限。
+ */
+function localizeBaseImg(panel, layer) {
+  if (!layer || layer.baseLocalized) return;
+  const art = panel.owner.tmsWorldMap?.[layer.baseName];
+  if (!art || !layer.baseImg) return;
+  layer.swapImageArt(layer.baseImg, art);
+  layer.baseLocalized = true;
+}
+
 function prepareMap(panel, map, name) {
   if (map.spots.length > MAX_SPOTS || map.links.length > MAX_LINKS) {
     throw new Error("World map content exceeds its authored budget");
@@ -285,7 +298,9 @@ function prepareMap(panel, map, name) {
   layer.element.hidden = true;
   try {
     const asset = panel.assets[`${name}/BaseImg/0`];
-    layer.image(`${name}/BaseImg/0`, MAP_LEFT, MAP_TOP);
+    layer.baseImg = layer.image(`${name}/BaseImg/0`, MAP_LEFT, MAP_TOP);
+    layer.baseName = name;
+    localizeBaseImg(panel, layer);
     const anchor = {
       x: MAP_LEFT + asset.origin.x,
       y: MAP_TOP + asset.origin.y,
@@ -398,4 +413,10 @@ export function layoutWorldMap(panel) {
     showMap(panel, worldMapForField(maps, field));
   };
   showMap(panel, worldMapForField(maps, panel.worldField));
+  // 惰性載入台版繁中 BaseImg 覆蓋；載入完成後補換當前顯示層（首次開啟時覆蓋多半尚未就緒）。
+  panel.owner.ensureWorldMapOverlay().then(() => {
+    if (panel.disposed) return;
+    localizeBaseImg(panel, panel.worldLayer);
+    panel.renderArtwork();
+  });
 }
