@@ -588,7 +588,8 @@ export class OnlineLogin {
         throw new Error(`Character summary is missing ${key}`);
       }
       field.textContent = String(values[key]);
-      field.setAttribute("aria-label", `${key}: ${values[key]}`);
+      const label = t.characterInfoLabels[key] ?? key;
+      field.setAttribute("aria-label", `${label}：${values[key]}`);
     }
   }
 

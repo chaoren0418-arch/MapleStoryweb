@@ -975,6 +975,17 @@ export const t = {
   characterNameRule: "角色名稱使用 4 到 13 個英文字母或數字。",
   lookUnreadable: "無法從伺服器讀取此角色的外觀，請重新登入。",
   rankingUnavailable: "排名暫無",
+  // 選角角色資訊標籤（台版用詞）。視覺標籤燒在 CharSelect/charInfo（由台版 v113 圖覆蓋），
+  // 這組供無障礙 aria-label 使用，與燒字一致。
+  characterInfoLabels: {
+    job: "職業",
+    level: "等級",
+    fame: "名聲",
+    str: "力量",
+    dex: "敏捷",
+    int: "智力",
+    luk: "幸運",
+  },
   createStageAria: "線上楓之谷角色建立",
   selectStageAria: "線上楓之谷角色選擇",
   sceneAria:
