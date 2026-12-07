@@ -154,6 +154,12 @@ export const t = {
     wrongCategory: "請選擇相同的物品分類。",
     dropHowMany: "要丟棄多少個？",
     moveFailed: "無法移動該物品。",
+    // 丟棄確認說明（itemDropWarning 回傳的鍵直接索引此物件；原為引擎硬編碼英文）。
+    dropWarnings: {
+      shareable:
+        "此道具一旦丟棄就無法復原。不過，你可以透過倉庫系統，將它轉移給同一帳號下的其他角色。\r\n\r\n確定要丟棄這個道具嗎？",
+      default: "此道具一旦丟棄就無法取回。\r\n仍要丟棄這個道具嗎？",
+    },
   },
 
   // 任務簿 (ui-quest-window.js)
@@ -445,7 +451,7 @@ export const t = {
     unavailable: "無法使用",
   },
 
-  // 倉庫 (ui-storage.js)
+  // 倉庫 (ui-storage.js, npc-storage-presentation.js)
   storage: {
     tabs: ["裝備", "消耗", "設置", "其他", "現金"],
     exit: "離開倉庫",
@@ -456,6 +462,19 @@ export const t = {
     depositMeso: "存入楓幣",
     withdraw: "取出",
     deposit: "存入",
+    // 以下原為 npc-storage-presentation.js 的引擎硬編碼英文提示。
+    howManyStore: "要存入多少個？",
+    howMuchSave: "要存入多少楓幣？",
+    howMuchTake: "要提領多少楓幣？",
+    storeConfirm: (fee) => `存入需花費 ${fee} 楓幣，確定要存入嗎？`,
+    recoverConfirm: (fee) => `取回需花費 ${fee} 楓幣，確定要取回嗎？`,
+    // 以 error.code 索引；未對應者於呼叫端退回英文 error.message。
+    errors: {
+      "storage-ownership": "此倉庫 NPC 已不再服務這個角色。",
+      "storage-busy": "角色正忙碌中，請稍候。",
+      "storage-level": "必須達到 15 級才能使用倉庫。",
+      "insufficient-mesos": "你的楓幣不足。",
+    },
   },
 
   // 商店 (ui-shop.js)

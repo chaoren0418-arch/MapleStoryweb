@@ -5,6 +5,7 @@ import {
   itemDropWarning,
 } from "../items/inventory-action-rules.js";
 import { enhancementPlan } from "../items/equipment-enhancement.js";
+import { t } from "./i18n.js";
 
 const TABS = [null, "equip", "use", "setup", "etc", "cash"];
 
@@ -60,8 +61,9 @@ export class NativeInventory {
         text: "You cannot trade this item after equipping.\r\n Do you still wish to equip?",
         owner: this,
       })) !== true
-    )
-      {return { ok: false, code: "cancelled" };}
+    ) {
+      return { ok: false, code: "cancelled" };
+    }
     if (this.destroyed) return unsupported("activation after teardown");
     const slot =
       request.slot ??
@@ -126,11 +128,12 @@ export class NativeInventory {
       discard &&
       (await this.owner.ui.prompt({
         kind: "confirm",
-        text: itemDropWarning(item, template),
+        text: t.inv.dropWarnings[itemDropWarning(item, template)],
         owner: this,
       })) !== true
-    )
-      {return { ok: false, code: "cancelled" };}
+    ) {
+      return { ok: false, code: "cancelled" };
+    }
     if (this.destroyed) return unsupported("activation after teardown");
     return this.owner.request({
       kind: "item.drop",

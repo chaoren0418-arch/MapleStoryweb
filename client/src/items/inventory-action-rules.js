@@ -418,12 +418,15 @@ export function disappearingDrop(item, template) {
   );
 }
 
-/** StringPool0x15c3/0x148a, selected by004f31a5 before the yes/no result6 gate. */
+/**
+ * StringPool0x15c3/0x148a, selected by004f31a5 before the yes/no result6 gate.
+ * 回傳穩定鍵（非文字），供客戶端以 t.inv.dropWarnings[key] 在地化（此模組與伺服器共用，
+ * 不可 import 客戶端 i18n）。伺服器不呼叫此函式；僅客戶端丟棄流程使用。
+ */
 export function itemDropWarning(item, template) {
-  if (template.info.accountSharable === 1 && !(item.flags & 1)) {
-    return "This item cannot be recovered once dropped. However, It is possible to transfer it to a different character on the same account by using the storage system. \r\n\r\nDo you really want to drop this item?";
-  }
-  return "This item can't be taken back once \r\nthrown away. Will you still drop it?";
+  return template.info.accountSharable === 1 && !(item.flags & 1)
+    ? "shareable"
+    : "default";
 }
 
 export function debitItemDrop(profile, items, request) {

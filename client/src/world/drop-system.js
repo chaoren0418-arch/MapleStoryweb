@@ -33,6 +33,7 @@ import {
   explosionEligible,
   selectExplosionDrops,
 } from "./drop-rules.js";
+import { t } from "../online/i18n.js";
 
 function dropSlot() {
   return {
@@ -698,7 +699,7 @@ export class DropSystem {
     return this.hooks.confirmItemDrop({
       ...source,
       count,
-      dropWarning: itemDropWarning(source, template),
+      dropWarning: t.inv.dropWarnings[itemDropWarning(source, template)],
     });
   }
 

@@ -4,6 +4,7 @@ import {
   storageInteger,
   storageSelection,
 } from "./npc-storage-rules.js";
+import { t } from "../online/i18n.js";
 
 /** Original storage selection and prompts; concrete adapters own durable transfers. */
 export class StoragePresentation {
@@ -99,7 +100,7 @@ export class StoragePresentation {
     ) {
       request.count = await this.prompt({
         kind: "number",
-        text: "How many will you store?",
+        text: t.storage.howManyStore,
         min: 1,
         max: item.count,
         defaultValue: item.count,
@@ -108,8 +109,8 @@ export class StoragePresentation {
     request.count ??= item.count;
     const fee = deposit ? this.fees.putFee : this.fees.getFee;
     const text = deposit
-      ? `Storing this will cost ${fee} mesos. Are you sure you want to store this?`
-      : `Recovering the items will cost ${fee} mesos. Are you sure you want to recover this?`;
+      ? t.storage.storeConfirm(fee)
+      : t.storage.recoverConfirm(fee);
     await this.prompt({ kind: "confirm", text });
   }
 
@@ -123,7 +124,7 @@ export class StoragePresentation {
     );
     request.count ??= await this.prompt({
       kind: "number",
-      text: deposit ? "How much will you save?" : "How much will you take out?",
+      text: deposit ? t.storage.howMuchSave : t.storage.howMuchTake,
       min: 1,
       max: maximum,
       defaultValue: 1,
@@ -134,7 +135,10 @@ export class StoragePresentation {
     this.context.onError(error);
     if (!this.context.isCurrent()) return;
     try {
-      await this.prompt({ kind: "notice", text: error.message });
+      await this.prompt({
+        kind: "notice",
+        text: t.storage.errors[error.code] ?? error.message,
+      });
     } catch (noticeError) {
       if (noticeError.code !== "cancelled") this.context.onError(noticeError);
     }
