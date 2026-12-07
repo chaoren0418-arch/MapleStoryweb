@@ -83,16 +83,19 @@ async function decodeTmsHud(hud) {
  * 皆靜默退回英文，絕不破壞視窗。
  */
 export async function loadTmsOverlays(signal) {
+  const empty = { windows: null, tabs: null, hud: null, help: null };
   try {
     const response = await fetch(OVERLAY_URL, { signal, cache: "no-store" });
-    if (!response.ok) return { windows: null, tabs: null, hud: null };
+    if (!response.ok) return empty;
     const data = await response.json();
-    if (!data || !data.windows) return { windows: null, tabs: null, hud: null };
+    if (!data || !data.windows) return empty;
     const tabs = data.tabs ? await decodeTmsTabs(data.tabs) : null;
     const hud = data.hud ? await decodeTmsHud(data.hud) : null;
-    return { windows: data.windows, tabs, hud };
+    // help 是純文字資料（ToolTipHelp Game/Button → {title,description}），無需解碼。
+    const help = data.help && Object.keys(data.help).length ? data.help : null;
+    return { windows: data.windows, tabs, hud, help };
   } catch {
-    return { windows: null, tabs: null, hud: null }; // 缺檔 / 網路 / 解析失敗：退回英文
+    return empty; // 缺檔 / 網路 / 解析失敗：退回英文
   }
 }
 

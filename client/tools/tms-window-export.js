@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { withWzIV } from "../src/assets/crypto.js";
-import { parseImage, at, resolveNode } from "../src/assets/image.js";
+import { parseImage, at, resolveNode, value } from "../src/assets/image.js";
 import { decodeCanvas } from "../src/assets/canvas.js";
 import { WzArchive } from "../src/assets/wz.js";
 import { parseFlags } from "./source-options.js";
@@ -81,6 +81,12 @@ const HUD_BUTTONS = ["BtShop", "BtNPT", "BtMenu", "BtShort"];
 const HUD_STATES = ["normal", "mouseOver", "pressed", "disabled"];
 const STATUS_IMAGE = "StatusBar.img";
 
+// 台版 String.wz 的 UI 按鈕提示（help/tooltip）：ToolTipHelp.img/Game/Button/<name>/{Title,Desc}。
+// 這是「文字資料」而非 UI.wz 顯示圖，但同在台版 v113 來源目錄、同 IV，故一併在此匯出到
+// tms-windows.json 的 help 段；runtime 以此覆蓋 catalog 的 index.help（game-ui prepare）使按鈕
+// 提示框繁中，不動 assetBuildId、不經萃取。鍵與 ui-data.js buttonHelp 相同（v83↔台版 17 鍵一致）。
+const STRING_IMAGE = "ToolTipHelp.img";
+
 function openImage(archivePath, version, iv, imageName) {
   const read = () => {
     const archive = new WzArchive(archivePath, version);
@@ -113,6 +119,42 @@ function resolveUiWz(source) {
   return basename(source).toLowerCase() === "ui.wz"
     ? resolve(source)
     : resolve(source, "UI.wz");
+}
+
+// String.wz 與 UI.wz 同在台版來源目錄；--source 給目錄或 UI.wz 路徑皆取其所在目錄下的 String.wz。
+function resolveStringWz(source) {
+  const dir = basename(source).toLowerCase().endsWith(".wz")
+    ? dirname(resolve(source))
+    : resolve(source);
+  return resolve(dir, "String.wz");
+}
+
+// 台版 UI 按鈕提示：ToolTipHelp.img/Game/Button/<name>/{Title,Desc} → { name: { title, description } }。
+function exportHelp(stringRoot, help, report) {
+  if (!stringRoot) {
+    report.helpMissing.push(STRING_IMAGE);
+    return;
+  }
+  let buttons;
+  try {
+    buttons = resolveNode(at(stringRoot, "Game/Button"));
+  } catch {
+    report.helpMissing.push("Game/Button");
+    return;
+  }
+  for (const [name, child] of Object.entries(buttons?.children || {})) {
+    let node = child;
+    try {
+      node = resolveNode(child);
+    } catch {
+      // 無法解析的節點：略過，該按鈕提示退回英文。
+    }
+    const title = value(node, "Title", "");
+    const description = value(node, "Desc", "");
+    if (!title && !description) continue;
+    help[name] = { title, description };
+    report.help.push(name);
+  }
 }
 
 function findCanvas(roots, path) {
@@ -192,10 +234,12 @@ export function exportTmsWindows({
 }) {
   const uiWz = resolveUiWz(source);
   if (!existsSync(uiWz)) throw new Error(`TMS UI.wz not found at ${uiWz}`);
+  const stringWz = resolveStringWz(source);
 
   const windows = Object.create(null);
   const tabs = Object.create(null);
   const hud = Object.create(null);
+  const help = Object.create(null);
   const report = {
     exported: [],
     missing: [],
@@ -203,6 +247,8 @@ export function exportTmsWindows({
     tabsMissing: [],
     hud: [],
     hudMissing: [],
+    help: [],
+    helpMissing: [],
   };
 
   withWzIV(iv, () => {
@@ -213,6 +259,13 @@ export function exportTmsWindows({
     exportTabs(roots, tabs, report);
     exportWindows(roots, windows, stripHeight, report);
     exportHud(openImage(uiWz, version, iv, STATUS_IMAGE), hud, report);
+    exportHelp(
+      existsSync(stringWz)
+        ? openImage(stringWz, version, iv, STRING_IMAGE)
+        : null,
+      help,
+      report,
+    );
   });
 
   report.exported.sort();
@@ -221,6 +274,8 @@ export function exportTmsWindows({
   report.tabsMissing.sort();
   report.hud.sort();
   report.hudMissing.sort();
+  report.help.sort();
+  report.helpMissing.sort();
   return {
     schemaVersion: 2,
     source: `${source} (TMS v${version})`,
@@ -230,6 +285,7 @@ export function exportTmsWindows({
     windows,
     tabs,
     hud,
+    help,
     report,
   };
 }
@@ -297,6 +353,14 @@ async function main() {
   if (result.report.hudMissing.length) {
     console.log(
       `  HUD buttons missing ${result.report.hudMissing.length}: ${result.report.hudMissing.join(", ")}`,
+    );
+  }
+  console.log(
+    `  help (ToolTipHelp Game/Button) ${result.report.help.length}: ${result.report.help.join(", ")}`,
+  );
+  if (result.report.helpMissing.length) {
+    console.log(
+      `  help missing ${result.report.helpMissing.length}: ${result.report.helpMissing.join(", ")}`,
     );
   }
 }

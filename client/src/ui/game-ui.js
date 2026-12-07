@@ -298,6 +298,13 @@ export class GameUI {
     }
   }
 
+  /** 台版繁中 UI 按鈕提示覆蓋 catalog 的 index.help（英文→繁中），鍵相同、整筆替換；
+   * 每次 prepare 皆套用（idempotent），缺台版資料則保留英文。不動 assetBuildId。 */
+  applyTmsHelp(index) {
+    if (!this.tmsHelp || !index.help) return;
+    for (const name in this.tmsHelp) index.help[name] = this.tmsHelp[name];
+  }
+
   /** Prepare replacement HUD offscreen; old UI survives a failed or aborted catalog refresh. */
   async prepare(index, signal) {
     if (this.disposed) throw new Error("UI is destroyed");
@@ -306,15 +313,14 @@ export class GameUI {
     // （tmsWindows）＋內文獨立精靈的解碼圖（tmsTabs，如 Item 頁籤標籤）。
     if (!this.tmsLoaded) {
       this.tmsLoaded = true;
-      const overlays = await loadTmsOverlays(signal).catch(() => ({
-        windows: null,
-        tabs: null,
-        hud: null,
-      }));
+      // loadTmsOverlays 自身已吞所有錯誤、恆回物件（缺檔/解析失敗回全 null），不會 reject。
+      const overlays = await loadTmsOverlays(signal);
       this.tmsWindows = overlays.windows;
       this.tmsTabs = overlays.tabs;
       this.tmsHud = overlays.hud;
+      this.tmsHelp = overlays.help;
     }
+    this.applyTmsHelp(index);
     const combined = this.beginHudPreparation(signal);
     const controller = this.prepareController;
     let resource = null,
