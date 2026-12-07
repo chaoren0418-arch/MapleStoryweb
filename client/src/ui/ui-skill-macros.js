@@ -16,10 +16,10 @@ export function layoutSkillMacros(panel, service) {
   panel.macroSelected = -1;
   panel.macroStart = 0;
   panel.macroSignature = null;
-  panel.image("SkillMacro/backgrnd", 0, 0);
+  const macroBackground = panel.image("SkillMacro/backgrnd", 0, 0);
   panel.image("SkillMacro/line01", 17, 49);
   panel.image("SkillMacro/line02", 7, 190);
-  panel.image("SkillMacro/macroname", 17, 195);
+  const macroNameArt = panel.image("SkillMacro/macroname", 17, 195);
   panel.macroScrollbar = new NativeScrollbar(
     panel,
     { x: 185, y: 54, extent: 125 },
@@ -48,6 +48,21 @@ export function layoutSkillMacros(panel, service) {
     macroEditorKey(panel, event),
   );
   refreshMacros(panel);
+  // 台版繁中燒字覆蓋惰性載入（backgrnd 標題帶「技能組合欄」、macroname 說明圖）：首次開窗 fetch+decode，
+  // 完成後就地置換這兩個靜態 sprite。此視窗非社交原件、背景/說明圖於 layout 一次性繪製,故持 sprite 參照
+  // 直接 swap,無 build-once 重建時序陷阱;缺檔/失敗則靜默保留英文燒字。
+  panel.owner.ensureSkillMacroOverlay().then(() => {
+    if (panel.disposed || !panel.owner.tmsSkillMacro) return;
+    const images = panel.owner.tmsSkillMacro.images;
+    swapMacroArt(panel, macroBackground, images["SkillMacro/backgrnd"]);
+    swapMacroArt(panel, macroNameArt, images["SkillMacro/macroname"]);
+    panel.renderArtwork();
+  });
+}
+
+/** 台版繁中：就地整張置換靜態燒字 sprite（backgrnd/macroname）；缺鍵→保留英文。 */
+function swapMacroArt(panel, sprite, art) {
+  if (art) panel.swapImageArt(sprite, art);
 }
 
 function reportOutcome(panel, result) {

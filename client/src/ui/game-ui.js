@@ -9,6 +9,7 @@ import { loadMonsterBookOverlay } from "./ui-monsterbook-overlay.js";
 import { loadUserListOverlay } from "./ui-userlist-overlay.js";
 import { loadMessengerOverlay } from "./ui-messenger-overlay.js";
 import { loadTitleOverlay } from "./ui-title-overlay.js";
+import { loadSkillMacroOverlay } from "./ui-skillmacro-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -501,6 +502,23 @@ export class GameUI {
       );
     }
     return this.tmsTitlePromise;
+  }
+
+  /**
+   * 惰性載入技能巨集 SkillMacro 燒字繁中覆蓋：首次呼叫才 fetch+decode（不進啟動路徑），之後回快取。
+   * loadSkillMacroOverlay 自身吞所有錯誤、恆回覆蓋或 null（缺檔退回英文巨集燒字）。回傳解析後的
+   * promise，供 ui-skill-macros.js 於巨集視窗開啟與載入完成時就地置換 backgrnd 標題帶與 macroname 說明圖。
+   */
+  ensureSkillMacroOverlay() {
+    if (!this.tmsSkillMacroPromise) {
+      this.tmsSkillMacroPromise = loadSkillMacroOverlay(
+        this.controller.signal,
+      ).then((overlay) => {
+        this.tmsSkillMacro = overlay;
+        return overlay;
+      });
+    }
+    return this.tmsSkillMacroPromise;
   }
 
   /** The HUD owns common controls and tooltip art borrowed by child surfaces. */
