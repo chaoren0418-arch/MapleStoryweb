@@ -2,7 +2,7 @@ import { HUD_CLIENT_Y, layoutGauges } from "./ui-hud.js";
 import { layoutKeys } from "./ui-keyconfig.js";
 import { layoutMinimap } from "./ui-minimap.js";
 import { NativeScrollbar } from "./ui-scrollbar.js";
-import { layoutStatControls } from "./ui-stat.js";
+import { layoutStatControls, statRows, STAT_OVERLAY_STEP } from "./ui-stat.js";
 import { layoutSettings } from "./ui-settings.js";
 import { EQUIP_COORDINATES } from "./ui-inspection.js";
 import { layoutPetEquipment } from "./ui-equipment.js";
@@ -278,13 +278,18 @@ function layoutInventory(panel) {
 function layoutStats(panel) {
   panel.statControls = [];
   panel.statValues = new Map();
-  // 008c6a9c..008c6b7f: decimal AP, right-aligned at x=85 and drawn at y=215.
-  const points = panel.text("", 8, 215, 77);
+  const rows = statRows(panel);
+  // 008c6a9c..008c6b7f: decimal AP, right-aligned at x=85 and drawn at y=215（台版 199）。
+  const points = panel.text("", 8, rows.remainingAp, 77);
   points.style.textAlign = "right";
   points.style.lineHeight = "13px";
   panel.statValues.set("remainingAp", points);
   panel.statOverlays = ["STR", "DEX", "INT", "LUK"].map((name, index) => {
-    const sprite = panel.image(`Stat/Disabled/${name}`, 8, 244 + 18 * index);
+    const sprite = panel.image(
+      `Stat/Disabled/${name}`,
+      8,
+      rows.overlayBase + STAT_OVERLAY_STEP * index,
+    );
     sprite.container.visible = false;
     return sprite;
   });

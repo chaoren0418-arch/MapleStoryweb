@@ -2,7 +2,7 @@ import { EntityAnimation } from "../rendering/animation.js";
 import { loadVisualBundle } from "../rendering/visual-resources.js";
 import { replaceIcons, itemIcon } from "./ui-icons.js";
 import { inventoryType, slotItem } from "../items/inventory-model.js";
-import { updateStatDetail, updateApControls } from "./ui-stat.js";
+import { updateStatDetail, updateApControls, statRows } from "./ui-stat.js";
 import { JOB_LABELS } from "./ui-job-labels.js";
 import { skillBooks, updateSkillBookHeader } from "./ui-skill-books.js";
 import { updateSkillTabs } from "./ui-layout.js";
@@ -217,19 +217,21 @@ function updateStats(panel, profile) {
     return;
   }
   // 008c59ff: name, job/class, level, guild, HP, MP, EXP, fame.
-  statValue(panel, "name", profile.name, 33);
-  statValue(panel, "level", profile.level, 79);
-  statValue(panel, "job", JOB_LABELS[profile.job], 55);
-  statValue(panel, "guild", profile.guild, 96);
-  statValue(panel, "hp", `${profile.hp} / ${profile.maxHP}`, 115);
-  statValue(panel, "mp", `${profile.mp} / ${profile.maxMP}`, 133);
-  statValue(panel, "exp", profile.exp, 151);
-  statValue(panel, "fame", profile.fame, 169);
-  statValue(panel, "str", profile.str, 244);
-  statValue(panel, "dex", profile.dex, 262);
-  statValue(panel, "int", profile.int, 280);
-  statValue(panel, "luk", profile.luk, 298);
-  statValue(panel, "remainingAp", profile.remainingAp, 215);
+  // 列座標依台版/ v83 版面（statRows）：台版 Stat 疊圖生效時用台版欄位列，數值才落框內。
+  const rows = statRows(panel);
+  statValue(panel, "name", profile.name, rows.name);
+  statValue(panel, "level", profile.level, rows.level);
+  statValue(panel, "job", JOB_LABELS[profile.job], rows.job);
+  statValue(panel, "guild", profile.guild, rows.guild);
+  statValue(panel, "hp", `${profile.hp} / ${profile.maxHP}`, rows.hp);
+  statValue(panel, "mp", `${profile.mp} / ${profile.maxMP}`, rows.mp);
+  statValue(panel, "exp", profile.exp, rows.exp);
+  statValue(panel, "fame", profile.fame, rows.fame);
+  statValue(panel, "str", profile.str, rows.str);
+  statValue(panel, "dex", profile.dex, rows.dex);
+  statValue(panel, "int", profile.int, rows.int);
+  statValue(panel, "luk", profile.luk, rows.luk);
+  statValue(panel, "remainingAp", profile.remainingAp, rows.remainingAp);
   updateStatMode(panel, profile);
   updateApControls(panel, profile);
   updateStatDetail(panel);

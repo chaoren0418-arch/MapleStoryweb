@@ -5,7 +5,57 @@ const DAMAGE_FORMAT = new Intl.NumberFormat("en", {
   maximumFractionDigits: 1,
 });
 const AP_TARGETS = ["hp", "mp", "str", "dex", "int", "luk"];
-const AP_ROWS = [117, 135, 247, 265, 283, 301];
+
+// Stat 內文座標分兩套。台版 v113 的 Stat backgrnd 版面比 GMS v83 緊湊（337 vs 347，
+// 各列上移），實測台版欄位列（value_y = 台版標籤列中心 − 7）。當台版 Stat 疊圖生效時
+// （整張台版 backgrnd 蓋住 v83 燒字標籤）必須用台版座標，數值/按鈕才落在台版欄位框內；
+// 否則沿用 v83，缺台版圖時自動退回英文版面。x 兩版相同（標籤右緣 x=55，數值 x=61）。
+const STAT_ROWS_GMS = {
+  name: 33,
+  job: 55,
+  level: 79,
+  guild: 96,
+  hp: 115,
+  mp: 133,
+  exp: 151,
+  fame: 169,
+  str: 244,
+  dex: 262,
+  int: 280,
+  luk: 298,
+  remainingAp: 215,
+  apRows: [117, 135, 247, 265, 283, 301],
+  detail: 324,
+  overlayBase: 244,
+};
+const STAT_ROWS_TMS = {
+  name: 33,
+  job: 51,
+  level: 69,
+  guild: 87,
+  hp: 105,
+  mp: 123,
+  exp: 139,
+  fame: 159,
+  str: 235,
+  dex: 253,
+  int: 271,
+  luk: 289,
+  remainingAp: 199,
+  apRows: [107, 125, 238, 256, 274, 292],
+  detail: 314,
+  overlayBase: 235,
+};
+const STAT_OVERLAY_STEP = 18;
+
+/** 台版 Stat 疊圖生效時（寬相符、PORTED_FULL 含 Stat）回傳台版列座標，否則 v83。 */
+export function statRows(panel) {
+  return panel.owner.tmsWindows?.Stat?.w === panel.width
+    ? STAT_ROWS_TMS
+    : STAT_ROWS_GMS;
+}
+
+export { STAT_OVERLAY_STEP };
 // 008c2870 renders the actual calculated combat values over Stat/backgrnd2.
 const DETAIL_ROWS = [
   ["damage", 8],
@@ -20,10 +70,11 @@ const DETAIL_ROWS = [
 ];
 
 export function layoutStatControls(panel) {
+  const rows = statRows(panel);
   for (let i = 0; i < AP_TARGETS.length; i++) {
     const target = AP_TARGETS[i];
     panel.statControls.push(
-      panel.button("Stat/BtApUp", 153, AP_ROWS[i], {
+      panel.button("Stat/BtApUp", 153, rows.apRows[i], {
         label: t.stat.increase(target.toUpperCase()),
         action: () => spendAp(panel, target),
         disabled: true,
@@ -31,7 +82,7 @@ export function layoutStatControls(panel) {
     );
   }
   //008c4c7f creates BtDetail at124,324 for every job/level;008c5531 places the child.
-  panel.detailControl = panel.button("Stat/BtDetail", 124, 324, {
+  panel.detailControl = panel.button("Stat/BtDetail", 124, rows.detail, {
     label: t.stat.detail,
     action: () => toggleStatDetail(panel),
   });
@@ -131,7 +182,10 @@ export function updateStatDetail(panel) {
       key === "damage" && display
         ? `${display.damageMin} ~ ${display.damageMax}`
         : value;
-    element.setAttribute("aria-label", `${key}: ${exact ?? t.stat.unavailable}`);
+    element.setAttribute(
+      "aria-label",
+      `${key}: ${exact ?? t.stat.unavailable}`,
+    );
     element.setAttribute("title", String(exact ?? t.stat.unavailable));
   }
 }
