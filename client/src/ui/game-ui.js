@@ -6,6 +6,7 @@ import { loadWorldMapOverlay } from "./ui-worldmap-overlay.js";
 import { loadMarketOverlay } from "./ui-market-overlay.js";
 import { loadCashShopOverlay } from "./ui-cashshop-overlay.js";
 import { loadMonsterBookOverlay } from "./ui-monsterbook-overlay.js";
+import { loadUserListOverlay } from "./ui-userlist-overlay.js";
 import { layoutHud, layoutWindow } from "./ui-layout.js";
 import { replaceMinimap, updateProfilePanel } from "./ui-inspection.js";
 import { updateProfileHud, finishGaugeWarnings } from "./ui-hud.js";
@@ -447,6 +448,23 @@ export class GameUI {
       });
     }
     return this.tmsMonsterBookPromise;
+  }
+
+  /**
+   * 惰性載入好友/使用者清單 UserList 燒字繁中覆蓋：首次呼叫才 fetch+decode（不進啟動路徑），之後
+   * 回快取。loadUserListOverlay 自身吞所有錯誤、恆回覆蓋或 null（缺檔退回英文清單燒字）。回傳解析
+   * 後的 promise，供 ui-social-controls.js 於清單開啟與載入完成時置換分頁/標頭貼圖與疊頂部標題帶。
+   */
+  ensureUserListOverlay() {
+    if (!this.tmsUserListPromise) {
+      this.tmsUserListPromise = loadUserListOverlay(
+        this.controller.signal,
+      ).then((overlay) => {
+        this.tmsUserList = overlay;
+        return overlay;
+      });
+    }
+    return this.tmsUserListPromise;
   }
 
   /** The HUD owns common controls and tooltip art borrowed by child surfaces. */

@@ -53,6 +53,11 @@ export function layoutUserList(panel, social) {
     state.refresh();
   };
   state.refresh();
+  // 台版繁中燒字覆蓋惰性載入（分頁/區段標頭/頂部標題帶）：首次開窗 fetch+decode，完成後重繪套用；
+  // 缺檔/失敗則靜默保留英文燒字。
+  panel.owner.ensureUserListOverlay().then(() => {
+    if (!panel.disposed && panel.owner.tmsUserList) state.refresh();
+  });
 }
 
 function drawUserList(state) {
@@ -356,7 +361,9 @@ async function modifyGroup(state) {
   const member = selectedMember(state);
   const name = await socialPrompt(state, {
     kind: "text",
-    text: member ? t.friends.groupPrompt(member.name) : t.friends.renameGroupPrompt,
+    text: member
+      ? t.friends.groupPrompt(member.name)
+      : t.friends.renameGroupPrompt,
     value: groupId,
     maxLength: 16,
   });
@@ -441,8 +448,7 @@ function drawPartyMembershipButtons(state) {
     x: 72,
     y: 365,
     label: t.friends.inviteParty,
-    action: () =>
-      requestTarget(state, "party.invite", t.friends.invitePrompt),
+    action: () => requestTarget(state, "party.invite", t.friends.invitePrompt),
     enabled: () => admitted(state, "party.invite"),
   });
   socialButton(state, {
@@ -585,8 +591,7 @@ function drawBlacklist(state) {
     y: 355,
     label: t.friends.addBlacklist,
     enabled: () => admitted(state, "friend.block"),
-    action: () =>
-      requestTarget(state, "friend.block", t.friends.blockPrompt),
+    action: () => requestTarget(state, "friend.block", t.friends.blockPrompt),
   });
   socialButton(state, {
     path: "UserList/BlackList/BtDelete",

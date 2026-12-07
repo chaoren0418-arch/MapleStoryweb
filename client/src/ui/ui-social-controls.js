@@ -28,6 +28,21 @@ export function socialView(panel, social, draw) {
   return state;
 }
 
+/** 台版繁中：以疊圖帶覆蓋 backgrnd 頂部英文（UserList 專屬；其餘社交視窗無鍵→無動作）。 */
+function overlaySocialBands(state, background) {
+  const bands = state.panel.owner.tmsUserList?.bands?.[background];
+  if (!bands) return;
+  for (const band of bands) {
+    state.layer.rasterImage(band.image, band.x, band.y);
+  }
+}
+
+/** 台版繁中：以 swapImageArt 置換已繪精靈（分頁/區段標頭；缺鍵→保留英文）。 */
+function swapSocialArt(panel, layer, image, path) {
+  const art = panel.owner.tmsUserList?.images?.[path];
+  if (art) layer.swapImageArt(image, art);
+}
+
 export function replaceSocialLayer(state, background = null) {
   const active = document.activeElement;
   const focus = state.layer?.element.contains(active)
@@ -37,7 +52,11 @@ export function replaceSocialLayer(state, background = null) {
   state.layer = state.panel.layer(`${state.panel.name} content`);
   state.buttons = [];
   state.panel.root.setChildIndex(state.layer.root, 0);
-  if (background) state.layer.image(background, 0, 0);
+  if (background) {
+    state.layer.image(background, 0, 0);
+    // 台版繁中：backgrnd 頂部標題帶／標頭帶疊在 v83 背景之上（UserList 專屬，其餘社交視窗無鍵→略過）。
+    overlaySocialBands(state, background);
+  }
   state.restoreFocus = () => {
     if (!focus) return;
     for (const button of state.layer.element.querySelectorAll("button")) {
@@ -215,12 +234,10 @@ function nativeSocialTabs(state, config) {
       last ? 4 : 8,
     );
     showTabPart(edge, selected ? 1 : index + 1 === config.selected ? 2 : 0);
-    tabLabel(
-      state.layer,
-      `${config.path}/${selected ? "enabled" : "disabled"}/${index}`,
-      x,
-      size,
-    );
+    const tabPath = `${config.path}/${selected ? "enabled" : "disabled"}/${index}`;
+    const tabImage = tabLabel(state.layer, tabPath, x, size);
+    // 台版繁中分頁標籤（好友/組隊/公會/公會聯盟/黑名單）：置中吸收尺寸差；缺鍵→保留英文。
+    swapSocialArt(state.panel, state.layer, tabImage, tabPath);
     const hit = state.layer.hit(
       config.labels[index],
       {
@@ -340,7 +357,11 @@ export function socialMemberRow(state, layer, row, options) {
     typeof options.background === "function"
       ? options.background(row)
       : options.background;
-  if (background) layer.image(background, options.x, options.y);
+  if (background) {
+    // 台版繁中區段標頭（組隊 隊伍開放/關閉、名稱/職業/等級、黑名單）：同尺寸乾淨換；缺鍵→保留英文。
+    const backgroundImage = layer.image(background, options.x, options.y);
+    swapSocialArt(state.panel, layer, backgroundImage, background);
+  }
   if (row.passive) {
     options.render?.(layer, row, options);
     return;
