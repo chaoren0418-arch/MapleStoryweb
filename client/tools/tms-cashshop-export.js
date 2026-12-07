@@ -46,6 +46,9 @@ const IMAGE_PATHS = [
   "CSTab/Tab/9",
   "CSList/Base",
   "PicturePlate/NoItem",
+  // 主分頁「現金道具使用方法」整頁說明圖（台版全繁中）。台版 406x401 vs v83 406x404（高差 3px，
+  // swapImageArt 置中吸收 ~1-2px，可忽略）。HowToGift 台版缺，故送禮子頁仍保留 v83 英文。
+  "PicturePlate/HowTo",
 ];
 
 // swapButtonArt 目標（逐狀態鈕圖）。幾何不符者由 runtime 嚴格閘門自動略過。

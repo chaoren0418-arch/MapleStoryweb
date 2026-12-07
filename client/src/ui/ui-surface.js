@@ -99,8 +99,10 @@ export class UISurface {
    * 命中區、座標、狀態切換邏輯皆不變；只換精靈貼圖。回傳成功替換的狀態數。
    * @param {UIControl} control panel.button(...) 回傳的控制。
    * @param {Record<string, {image: CanvasImageSource, w: number, h: number}>} images state→解碼圖。
+   * @param {{allowResize?: boolean}} [options] allowResize：允許寬不同（台版把同一鈕重繪成不同寬度、
+   *   仍為同功能繁中圖，如 CSChar 預覽鈕 36px vs v83 55/84px）。高仍需 ≤1px，位置/命中區不變、不置中。
    */
-  swapButtonArt(control, images) {
+  swapButtonArt(control, images, { allowResize = false } = {}) {
     let swapped = 0;
     for (const state in control.states) {
       const art = images[state];
@@ -108,7 +110,8 @@ export class UISurface {
       if (!art || !sprite?.texture) continue;
       const width = Math.round(sprite.texture.width);
       const height = Math.round(sprite.texture.height);
-      if (art.w !== width || Math.abs(art.h - height) > 1) continue;
+      if (Math.abs(art.h - height) > 1) continue;
+      if (art.w !== width && !allowResize) continue;
       const source = new ImageSource({
         resource: art.image,
         scaleMode: "nearest",

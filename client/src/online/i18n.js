@@ -691,6 +691,12 @@ export const t = {
       "套裝",
       "願望清單",
     ],
+    // 主分頁下方子分頁藍條（來自 catalog 分類名，英文）。台版原字：使用方法 / 送禮說明。
+    // 以 entry.name 對照，未知者保留原字（見 refreshCashTabs）。
+    subtabs: {
+      "How to Use the Cashshop": "使用方法",
+      "How to Gift": "送禮說明",
+    },
     // 背包/倉庫分頁與擴充（Set-Up→安裝、Cash→現金，與台版現金商城一致）。
     bagLabels: ["裝備", "消耗", "安裝", "其他", "現金"],
     // 預覽區操作鈕（aria）。
@@ -774,6 +780,23 @@ export const t = {
     maxPrice: "最高價格",
     searchAction: "搜尋",
     cancelSearch: "取消搜尋",
+    // 操作鈕工具提示（原為 catalog 英文 Title/Desc；此處覆蓋為台版風格繁中，見 help()）。
+    // 每項 title 為標題、desc 為說明；某些另於呼叫端附上「本地未連接」前提說明。
+    help: {
+      BuyAvatar: {
+        title: "購買試穿商品",
+        desc: "購買目前在預覽中試穿的造型道具。",
+      },
+      DefaultAvatar: { title: "復原", desc: "將預覽還原為原本的角色造型。" },
+      TakeoffAvatar: { title: "脫除", desc: "脫下所有正在試穿的預覽道具。" },
+      Charge: { title: "儲值", desc: "儲值點數以購買現金道具。" },
+      Check: { title: "查詢點數餘額", desc: "查詢目前持有的點數餘額。" },
+      Coupon: { title: "使用序號", desc: "將道具序號兌換成道具。" },
+      ExEquip: { title: "擴充裝備欄位", desc: "擴充裝備背包的欄位格數。" },
+      ExConsume: { title: "擴充消耗欄位", desc: "擴充消耗背包的欄位格數。" },
+      ExInstall: { title: "擴充安裝欄位", desc: "擴充安裝背包的欄位格數。" },
+      ExEtc: { title: "擴充其他欄位", desc: "擴充其他背包的欄位格數。" },
+    },
   },
 
   // 邀請 / 請求視窗 (ui-trade-invitation.js)

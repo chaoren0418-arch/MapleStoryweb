@@ -125,10 +125,22 @@ function swapCashImage(panel, surface, sprite, path) {
   if (art && sprite) surface.swapImageArt(sprite, art);
 }
 
+// 台版把這三顆預覽鈕重繪成 36px（購買試穿商品 85px、復原/脫除 36px；v83 為 83/84/55px 英文），
+// 仍為同功能繁中圖，故放寬寬度閘門（allowResize）置換，不然會因寬不符退回 v83 英文（REMOVE ALL…）。
+const LOOSE_CASH_BUTTONS = new Set([
+  "CSChar/BtBuyAvatar",
+  "CSChar/BtDefaultAvatar",
+  "CSChar/BtTakeoffAvatar",
+]);
+
 /** 以台版繁中逐狀態鈕圖置換（swapButtonArt 嚴格幾何閘門；幾何不符者自動略過、保留英文）。 */
 function swapCashButton(panel, surface, control, path) {
   const art = cashButtons(panel)?.[path];
-  if (art && control) surface.swapButtonArt(control, art);
+  if (art && control) {
+    surface.swapButtonArt(control, art, {
+      allowResize: LOOSE_CASH_BUTTONS.has(path),
+    });
+  }
 }
 
 /** 記錄一顆固定燒字鈕 [path, control]，供覆蓋載入後 swapButtonArt（回傳 control 供鏈式使用）。 */
@@ -197,10 +209,15 @@ function exitCashShop(panel) {
 }
 
 function help(panel, name, prerequisite = "") {
+  // 台版繁中覆蓋優先（t.cashShop.help）；無覆蓋時退回 catalog 英文 Title/Desc。
+  const localized = t.cashShop.help[name];
   const record = panel.cashService.catalog.ui.cashShop.help[name];
-  const text = record
-    ? `${record.Title}\n${record.Desc.replaceAll("\\n", "\n")}`
-    : "";
+  let text = "";
+  if (localized) {
+    text = `${localized.title}\n${localized.desc}`;
+  } else if (record) {
+    text = `${record.Title}\n${record.Desc.replaceAll("\\n", "\n")}`;
+  }
   return prerequisite ? `${text}\n${prerequisite}` : text;
 }
 
@@ -653,13 +670,15 @@ function refreshCashTabs(panel) {
   const width = Math.floor(506 / Math.max(1, categories.length));
   categories.forEach((entry, index) => {
     const rect = { x: 274 + index * width, y: 75, width, height: 18 };
+    // 子分頁名來自 catalog（英文），以台版原字對照（使用方法/送禮說明）；未知者保留原字。
+    const label = t.cashShop.subtabs[entry.name] ?? entry.name;
     cashText(
       layer,
-      entry.name,
+      label,
       rect,
       panel.cashSubcategory === entry.subcategory ? "#ffff00" : "#fff",
     );
-    layer.hit(entry.name, rect, {
+    layer.hit(label, rect, {
       click: () => {
         panel.cashSubcategory = entry.subcategory;
         panel.owner.rememberTab("CashShop.subcategory", entry.subcategory);
