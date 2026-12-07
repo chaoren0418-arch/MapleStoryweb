@@ -614,7 +614,28 @@ function initializeInterfaces() {
     audio: ui.audio,
     hooks: { report, releaseField },
   });
-  if (import.meta.OPENMS_DEVELOPMENT !== false) initializeInspection();
+  if (import.meta.OPENMS_DEVELOPMENT !== false) {
+    initializeInspection();
+    exposeWindowOpener();
+  }
+}
+
+/**
+ * Development-only console helper for browser verification: deterministically open/close any native
+ * UI window by name — e.g. `__mapleOpenWindow("Title")` — without relying on key bindings. Gameplay
+ * keys route through the agent-control / trusted-input adapter, so a raw `dispatchEvent` keydown does
+ * not drive them; this calls `toggleWindow` directly (the same thing a bound key ultimately does).
+ * Returns a short diagnostic string. Never attached in production bundles
+ * (import.meta.OPENMS_DEVELOPMENT === false strips the whole branch above).
+ */
+function exposeWindowOpener() {
+  window.__mapleOpenWindow = (name) => {
+    if (!ui?.ui) return "UI not ready";
+    const accepted = ui.ui.toggleWindow(name);
+    return accepted
+      ? `toggleWindow(${name}) accepted (if nothing appears, open() rejected — check console)`
+      : `toggleWindow(${name}) refused (unknown window, or a modal window is open — close it first)`;
+  };
 }
 
 function initializeInspection() {
