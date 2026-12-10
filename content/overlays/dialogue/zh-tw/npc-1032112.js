@@ -1,8 +1,10 @@
 /**
- * 繁體中文 (zh-TW) authored-dialogue overlay for NPC 1032112 — Talking Tree
- * (說話的樹), a 魔法森林 (Ellinia) curiosity. Scriptless default-talk NPC; source is
- * the GMS v83 String.wz Npc.img/1032112/d0,d1 (identical d0/d1 → single node),
- * reconciled to the Taiwan v113 wording.
+ * 繁體中文 (zh-TW) authored-dialogue overlay for NPC 1032112 — Talking Tree 說話的樹, a
+ * 魔法森林 (Ellinia) scriptless default-talk NPC.
+ *
+ * Text is copied verbatim from the Taiwan v113 String.wz Npc.img/1032112/d0,d1
+ * (台版原文照抄); dependency tokens are inlined to the v113 繁中 name and only
+ * #b/#r/#k highlights kept. 台版 source typos, if any, are reproduced as-is.
  */
 export default {
   target: { source: "original", kind: "npc", id: 1032112 },
@@ -10,7 +12,7 @@ export default {
   nodes: [
     {
       id: 0,
-      text: "雖然我會說話是事實,但別這樣一直跟我交談。因為覺得神奇而不斷跟我講話這種事,我已經感到厭煩了。",
+      text: "雖然我會說話是事實，但不要這樣一直跟我交談。因為覺得神奇而不斷跟我講話的這種事，我已經感到厭煩。",
       options: [],
     },
   ],

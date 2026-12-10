@@ -1,7 +1,10 @@
 /**
- * 繁體中文 (zh-TW) authored-dialogue overlay for NPC 1012111 — Bruce (布魯斯), a
- * 弓箭手村 (Henesys) villager. Scriptless default-talk NPC; source is the GMS v83
- * String.wz Npc.img/1012111/d0,d1, reconciled to the Taiwan v113 wording.
+ * 繁體中文 (zh-TW) authored-dialogue overlay for NPC 1012111 — Bruce 布魯斯, a
+ * 弓箭手村 (Henesys) scriptless default-talk NPC.
+ *
+ * Text is copied verbatim from the Taiwan v113 String.wz Npc.img/1012111/d0,d1
+ * (台版原文照抄); dependency tokens are inlined to the v113 繁中 name and only
+ * #b/#r/#k highlights kept. 台版 source typos, if any, are reproduced as-is.
  */
 export default {
   target: { source: "original", kind: "npc", id: 1012111 },
@@ -14,7 +17,7 @@ export default {
     },
     {
       id: 1,
-      text: "這不是上次幫過我的勇者嗎?最近過得好嗎?",
+      text: "這不是上次幫過我的勇者嗎？最近過得好嗎？",
       options: [],
     },
   ],

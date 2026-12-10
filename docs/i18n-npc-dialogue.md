@@ -406,13 +406,22 @@ dropped.
 
 ### Translation source and proper nouns
 
-Lines are the GMS v83 `d0/d1` reconciled to the Taiwan v113 `String.wz` wording
-where v113 ships matching `d0/d1`; where v113 is absent or a `...` placeholder
-(e.g. Olaf/1002101, Wing/1032106) the v83 line is translated directly. Embedded
-dependency tokens are inlined to the v113 繁中 name and the token markup dropped,
-keeping only `#b/#r/#k` highlights: `#p1012100#`→赫麗娜, `#p1012101#`→瑪亞,
-`#p1012102#`→皮亞, `#t4031006#`→奇怪的藥水, `#t4031004#`→閃耀的石頭,
-`#o2220100#`→藍菇菇, `#o4230101#`→天使猴, `#m100000000#`→弓箭手村.
+**Source priority (user ruling, 2026-12-10): the Taiwan v113 `String.wz`
+`Npc.img/<id>/d0,d1` line is the *first* source and is copied verbatim
+(台版原文照抄) — on-screen text must be what Taiwan already ships, never a
+self-made translation.** Translating the GMS v83 English line is only a fallback
+for an id the v113 `String.wz` has **no** `d0/d1` for (in this batch only
+坤/1002101). Where v113 ships a bare `...` placeholder (Wing/1032106) that
+placeholder is reproduced verbatim rather than invented around. Taiwan source
+typos (e.g. 1010100 「營建地」「就可以以去見」, 1020000 「整修一翻」, 1022002
+「不在叫」, 1022100 「希望你的好好利用」) are kept as-is under the verbatim rule.
+
+Proper nouns and embedded dependency tokens use the v113 name: tokens are inlined
+to the v113 繁中 name and the token markup dropped, keeping only `#b/#r/#k`
+highlights — `#p1012100#`→赫麗娜, `#p1012101#`→瑪亞, `#p1012102#`→皮亞,
+`#t4031006#`→奇怪的藥水, `#t4031004#`→閃耀的石頭, `#o2220100#`→藍菇菇,
+`#o4230101#`→天使猴, `#m100000000#`→弓箭手村. Taiwan fullwidth punctuation is
+preserved; only separator whitespace is stripped.
 
 ### Localized this batch (28 NPCs, by town)
 
