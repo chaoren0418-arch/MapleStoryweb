@@ -49,6 +49,7 @@ function contentView(dialogues) {
 
 function fixture(dialogues = { [NPC_ID]: PROGRAM }, npcId = NPC_ID) {
   const events = [];
+  const warps = [];
   const field = { epoch: crypto.randomUUID(), characters: new Map() };
   const actor = {
     id: crypto.randomUUID(),
@@ -67,8 +68,21 @@ function fixture(dialogues = { [NPC_ID]: PROGRAM }, npcId = NPC_ID) {
     npc: () => npc,
     publish: (recipient, message) =>
       events.push({ recipient: recipient.id, ...message }),
+    // Stand-in for the real field-transition authority; records what the
+    // authored warp hands it. A real transition closes the conversation.
+    transition(traveller, destination, operation) {
+      const outcome = operation.mutate
+        ? operation.mutate(traveller.profile)
+        : {};
+      warps.push({ traveller, destination, operation });
+      return {
+        status: "committed",
+        code: "OK",
+        domainRevision: outcome.domainRevision ?? operation.domainRevision,
+      };
+    },
   };
-  return { actor, world, events };
+  return { actor, world, events, warps };
 }
 
 function open(probe) {
@@ -118,6 +132,8 @@ function routeFor(dialogue, reference = null) {
     { templateId: NPC_ID },
     {
       dialogues: dialogue,
+      // The live catalog's admitted maps gate every authored warp target.
+      maps: content.catalog.maps,
       quests: { strings: { npc: { [NPC_ID]: "Rina" } } },
     },
   );
@@ -408,4 +424,147 @@ test("formatting markup is admitted while link and dependency markup is refused"
       ],
     }),
   ).toBe("CONTENT_MISMATCH");
+});
+
+// 維多利亞港 / Lith Harbor — the warp pilot's destination (NPC 2007).
+const WARP_MAP = 104000000;
+const WARP_PROGRAM = {
+  start: 0,
+  nodes: [
+    {
+      id: 0,
+      text: "Board?",
+      options: [
+        {
+          label: "Go",
+          next: null,
+          effect: { kind: "warp", mapId: WARP_MAP, portal: 0 },
+        },
+        { label: "Stay", next: 1 },
+      ],
+    },
+    { id: 1, text: "Safe travels.", options: [] },
+  ],
+};
+
+test("an authored warp option commits through the field-transition authority", async () => {
+  expect(Object.hasOwn(content.catalog.maps, String(WARP_MAP))).toBe(true);
+  const probe = fixture({ [NPC_ID]: WARP_PROGRAM });
+  await open(probe);
+  const receipt = await answer(probe, { kind: "choice", choiceId: 0 });
+  expect(receipt.status).toBe("committed");
+  expect(probe.warps).toHaveLength(1);
+  expect(probe.warps[0].traveller).toBe(probe.actor);
+  // The destination is byte-identical to the numeric cm.warp(104000000, 0) path
+  // (client/src/npc/npc-script-authority.js warpEffect), never a trusted jump.
+  expect(probe.warps[0].destination).toEqual({
+    kind: "warp",
+    mapId: WARP_MAP,
+    portal: 0,
+  });
+  // Optimistic lock on the current step; the committed revision advances past it.
+  expect(probe.warps[0].operation.domainRevision).toBe(1);
+  expect(receipt.domainRevision).toBe(2);
+});
+
+test("an authored warp without a portal travels to a random spawn", async () => {
+  const probe = fixture({
+    [NPC_ID]: {
+      start: 0,
+      nodes: [
+        {
+          id: 0,
+          text: "Away?",
+          options: [
+            {
+              label: "Go",
+              next: null,
+              effect: { kind: "warp", mapId: WARP_MAP },
+            },
+          ],
+        },
+      ],
+    },
+  });
+  await open(probe);
+  expect((await answer(probe, { kind: "choice", choiceId: 0 })).status).toBe(
+    "committed",
+  );
+  expect(probe.warps[0].destination).toEqual({
+    kind: "warp",
+    mapId: WARP_MAP,
+    randomSpawn: true,
+  });
+});
+
+test("a non-warp option in an effect graph still walks the graph", async () => {
+  const probe = fixture({ [NPC_ID]: WARP_PROGRAM });
+  await open(probe);
+  expect((await answer(probe, { kind: "choice", choiceId: 1 })).status).toBe(
+    "committed",
+  );
+  expect(probe.warps).toHaveLength(0);
+  expect(nodeText(probe)).toBe("Safe travels.");
+});
+
+test("an illegal warp map id is refused at admission", () => {
+  const absent = 999999998;
+  expect(Object.hasOwn(content.catalog.maps, String(absent))).toBe(false);
+  expect(
+    codeFor(() =>
+      routeFor({
+        [NPC_ID]: {
+          start: 0,
+          nodes: [
+            {
+              id: 0,
+              text: "Board?",
+              options: [
+                {
+                  label: "Go",
+                  next: null,
+                  effect: { kind: "warp", mapId: absent },
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    ),
+  ).toBe("CONTENT_MISMATCH");
+  // The legal destination is admitted.
+  expect(routeFor({ [NPC_ID]: WARP_PROGRAM })).toMatchObject({
+    precedence: "authored-dialogue",
+  });
+});
+
+test("a malformed or non-terminal warp effect is refused at admission", () => {
+  const warp = (effect, next = null) => ({
+    [NPC_ID]: {
+      start: 0,
+      nodes: [
+        { id: 0, text: "Board?", options: [{ label: "Go", next, effect }] },
+        { id: 1, text: "Stay.", options: [] },
+      ],
+    },
+  });
+  const cases = [
+    ["string effect", warp("warp")],
+    ["unknown kind", warp({ kind: "gainMeso", mapId: WARP_MAP })],
+    ["missing map id", warp({ kind: "warp" })],
+    ["extra key", warp({ kind: "warp", mapId: WARP_MAP, amount: 1 })],
+    ["out-of-range map id", warp({ kind: "warp", mapId: 1000000000 })],
+    ["negative portal", warp({ kind: "warp", mapId: WARP_MAP, portal: -1 })],
+    ["empty portal", warp({ kind: "warp", mapId: WARP_MAP, portal: "" })],
+    [
+      "non-terminal effect",
+      warp({ kind: "warp", mapId: WARP_MAP, portal: 0 }, 1),
+    ],
+  ];
+  for (const [label, dialogue] of cases) {
+    expect([label, codeFor(() => routeFor(dialogue))]).toEqual([
+      label,
+      "CONTENT_MISMATCH",
+    ]);
+  }
 });

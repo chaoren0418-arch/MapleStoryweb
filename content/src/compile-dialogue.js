@@ -18,6 +18,9 @@ export function compileDialogue(row, registry) {
       options: node.options.map((option) => ({
         label: option.label,
         next: option.next,
+        // An admitted effect (warp) is carried verbatim; the runtime admitter
+        // (server/src/interaction-npc-authored.js) re-validates it whole.
+        ...(Object.hasOwn(option, "effect") ? { effect: option.effect } : {}),
       })),
     })),
   };

@@ -69,7 +69,13 @@ export function resolveNpcRoute(references, npc, catalog) {
     requireInteraction(named, "CONTENT_MISMATCH");
     return named;
   }
-  const dialogue = admitAuthoredDialogue(catalog.dialogues?.[npc.templateId]);
+  const maps = catalog.maps ?? {};
+  const dialogue = admitAuthoredDialogue(
+    catalog.dialogues?.[npc.templateId],
+    // Every authored warp target is re-validated against the live catalog's
+    // admitted maps; the transition authority re-checks it again before travel.
+    (mapId) => Object.hasOwn(maps, String(mapId).padStart(9, "0")),
+  );
   if (dialogue) {
     return {
       status: "supported",

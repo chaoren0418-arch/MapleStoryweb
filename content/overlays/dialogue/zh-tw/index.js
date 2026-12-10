@@ -127,6 +127,7 @@ import npc20000 from "./npc-20000.js";
 import npc20001 from "./npc-20001.js";
 import npc20002 from "./npc-20002.js";
 import npc20100 from "./npc-20100.js";
+import npc2007 from "./npc-2007.js";
 
 export const PROJECT_ID = "zh-tw-dialogue";
 
@@ -249,4 +250,5 @@ export const DIALOGUE_OVERLAYS = [
   { id: "npc-20001", name: "白瑞德", definition: npc20001 },
   { id: "npc-20002", name: "比格斯", definition: npc20002 },
   { id: "npc-20100", name: "尤娜", definition: npc20100 },
+  { id: "npc-2007", name: "楓之谷管理者(傳送:維多利亞港)", definition: npc2007 },
 ];
