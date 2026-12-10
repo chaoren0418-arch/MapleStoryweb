@@ -626,3 +626,59 @@ This raises the total authored overlay count to **145**. Validated by
 `validateDialogueDefinition`, re-admitted by `admitAuthoredDialogue`, and the
 content/server dialogue test suites (`content/test/dialogue.test.js`,
 `server/test/npc-authored-dialogue.test.js`) pass against the live extraction.
+
+## Ambient speech — tooled batch (楓之谷島/菇菇村訓練營)
+
+The ambient floating-bubble overlays (`npc-speech`) above started with a single
+hand-authored pilot (2101). This batch replaces per-NPC hand authoring with a
+deterministic generator so the whole early cohort is produced from the Taiwan
+source verbatim.
+
+### Tooling
+
+- **`client/tools/tms-strings.js`** — extended so each `Npc.img/<id>` record also
+  carries a nested `speak` object of the ambient speak-bubble leaves (idle
+  `n0/n1…`, per-action `s0/f0/w0/h0…`, default-talk `d0/d1`) copied verbatim from
+  the Taiwan v113 String.wz. The object is non-string, so the `extract.js` String
+  overlay consumer ignores it (it overlays only `name`/`func` string leaves); only
+  this generator reads it. Key count is bounded (`MAX_SPEAK_KEYS`).
+- **`client/tools/npc-speech-overlays.js`** — reads the authoritative speech
+  **structure** from the generated catalog's per-map
+  `life.templates["npc:*"].speech` (built by `client/tools/life-data.js` from the
+  GMS v83 `Npc.wz` `info/speak` + `<action>/speak` references) and overlays the
+  Taiwan text per key. A key the Taiwan table lacks stays `null` (keeps the
+  original English); an NPC the Taiwan table localizes nothing for is skipped.
+  Because the structure comes from the same manifest the client resolves bubbles
+  against, the positional override is index-aligned by construction. Explicit
+  flags: `--catalog --tms-strings --maps --out-dir [--report] [--force]`. Writing
+  is idempotent (existing `npc-speech-<id>.js` kept unless `--force`).
+
+### Localized this batch (11 NPCs, maps 0/1/2/3/10000/20000/30000/30001/40000/50000)
+
+All text is Taiwan v113 `String.wz Npc.img/<id>` speak keys, verbatim.
+
+| NPC id  | 繁中 name | Keys localized (idle / per action)              |
+| ------- | --------- | ----------------------------------------------- |
+| 2000    | 羅傑      | n0–n2 / finger f0–f2, wink w0–w2                |
+| 2001    | 桑        | n0–n1                                           |
+| 2002    | 彼特      | n0–n2 / finger, wink, heart                     |
+| 2003    | 羅賓      | n0–n3 / finger f0–f2, wink w0–w1, heart h0      |
+| 2004    | 扥德      | n0–n3 / finger f0–f2, wink w0–w1, heart h0      |
+| 2005    | 桑姆      | n0–n3 / finger f0–f2, wink w0–w1, heart h0      |
+| 2100    | 莎麗      | n0–n3 / angry a0, smile s0, image i0, alert l0, hair h0 |
+| 2102    | 妮娜      | n0 / shy s0                                     |
+| 9101001 | 彼特      | n0–n2 / finger f0–f1, wink w0–w2                |
+| 9101002 | 扥德      | n0–n3 / finger f0, wink w0, heart h0            |
+| 9101003 | 彼特      | n0–n1 / wink w0–w2, heart h0–h1                 |
+
+2101 (希娜) keeps its earlier hand-authored pilot. 2007 (楓之谷管理者) is skipped —
+the Taiwan `Npc.img/2007` has a name only, no ambient speak keys.
+
+Note on **2100 / 9101001 click dialogue**: left English on purpose, not pending.
+2100 has no Taiwan click script and no v113 `d0`; 9101001's Taiwan click script is
+itself English (`cm.warp(40000)+gainExp(3)`). Per the 台版-verbatim policy there is
+nothing to localize for the click — only their ambient bubbles, now covered here.
+
+Validated by `content/test/npc-speech-overlays.test.js` (every row schema-valid,
+unpadded numeric ids, verbatim spot-checks) and the generator unit test
+`client/test/npc-speech-overlays.test.js`.

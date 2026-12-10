@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { withWzIV } from "../src/assets/crypto.js";
-import { parseImage, value } from "../src/assets/image.js";
+import { parseImage, resolveNode, value } from "../src/assets/image.js";
 import { WzArchive } from "../src/assets/wz.js";
 import { parseFlags } from "./source-options.js";
 
@@ -46,14 +46,47 @@ const IMAGE_FIELDS = {
 };
 const IMAGE_NAMES = Object.keys(IMAGE_FIELDS);
 
+// Images whose numeric-id nodes also carry ambient speak-bubble lines, gathered
+// under a nested `speak` object. Npc.img keys these as single-letter+digit leaves
+// (idle n0/n1…, per-action s0/f0/w0/h0…, default-talk d0/d1), the same keys the
+// original Npc.wz info/speak and <action>/speak references resolve against. The
+// nested object is non-string, so the extract.js String overlay consumer ignores
+// it (only string leaves overlay the client's own String.wz); the npc-speech
+// overlay generator reads it. See docs/i18n-npc-dialogue.md.
+const SPEAK_IMAGES = new Set(["Npc.img"]);
+const SPEAK_KEY = /^[a-z]\d+$/;
+const MAX_SPEAK_KEYS = 64;
+
+/** Gather an NPC node's ambient speak-bubble leaves (n0/s0/d0…) verbatim. */
+function collectSpeakKeys(node) {
+  const speak = Object.create(null);
+  let seen = 0;
+  for (const [key, child] of Object.entries(resolveNode(node).children || {})) {
+    if (!SPEAK_KEY.test(key)) continue;
+    if (++seen > MAX_SPEAK_KEYS) {
+      throw new Error("TMS NPC speak key count exceeds policy");
+    }
+    const text = resolveNode(child).value;
+    if (typeof text === "string" && text.length) speak[key] = text;
+  }
+  return Object.keys(speak).length ? speak : null;
+}
+
 /** Collect the wanted display-string leaves from one numeric-id node. */
-function collectFields(node, fields) {
+function collectFields(node, fields, collectSpeak) {
   const record = Object.create(null);
   let count = 0;
   for (const field of fields) {
     const text = value(node, field, null);
     if (typeof text === "string" && text.length) {
       record[field] = text;
+      count++;
+    }
+  }
+  if (collectSpeak) {
+    const speak = collectSpeakKeys(node);
+    if (speak) {
+      record.speak = speak;
       count++;
     }
   }
@@ -76,7 +109,7 @@ function mergeEntry(entries, key, record) {
 /** Depth-first walk gathering every numeric-id node bearing a display string.
  * Numeric-id nodes are treated as leaves; non-numeric nodes (regions, categories)
  * are descended into. Deterministic and bounded by node count. */
-function collectImage(root, fields) {
+function collectImage(root, fields, collectSpeak) {
   const entries = Object.create(null);
   const stack = [{ node: root, key: "" }];
   let visited = 0;
@@ -86,7 +119,7 @@ function collectImage(root, fields) {
     }
     const { node, key } = stack.pop();
     if (/^\d+$/.test(key)) {
-      const record = collectFields(node, fields);
+      const record = collectFields(node, fields, collectSpeak);
       if (record) {
         mergeEntry(entries, key, record);
         continue;
@@ -124,7 +157,11 @@ export function extractTmsStrings({
       for (const imageName of IMAGE_NAMES) {
         if (!archive.entries.has(imageName)) continue;
         const root = parseImage(archive.imageReader(imageName));
-        const entries = collectImage(root, IMAGE_FIELDS[imageName]);
+        const entries = collectImage(
+          root,
+          IMAGE_FIELDS[imageName],
+          SPEAK_IMAGES.has(imageName),
+        );
         const count = Object.keys(entries).length;
         if (count) {
           images[imageName] = entries;
@@ -159,6 +196,8 @@ async function main() {
     console.log(
       "bun client/tools/tms-strings.js --source DIR --out FILE [--version 113] [--iv b97d63e9]\n" +
         "Reads a Taiwan (TMS) String.wz and writes an ID→繁中 override table.\n" +
+        "Npc.img records also carry a nested `speak` object of ambient speak-bubble\n" +
+        "lines (n0/s0/d0…) for the npc-speech overlay generator.\n" +
         "--source: client directory containing String.wz (or the .wz path itself).\n" +
         "--out: output JSON path (keep outside docs/validation; use a scratch/ignored path).",
     );
