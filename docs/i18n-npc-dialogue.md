@@ -106,11 +106,11 @@ rooms, taxis, Free Market entrances). Other effects (`gainItem`, `gainMeso`,
 { label: "好,送我過去", next: null, effect: { kind: "warp", mapId: 104000000, portal: 0 } }
 ```
 
-| Field    | Bound                                                   | Note                                            |
-| -------- | ------------------------------------------------------- | ----------------------------------------------- |
-| kind     | `"warp"`                                                | the only admitted effect                        |
-| mapId    | int `0..999999999`                                      | a catalog map id                                |
-| portal   | optional: int `0..2147483647`, or string ≤ 128          | portal id / authored name; absent = random spawn |
+| Field  | Bound                                          | Note                                             |
+| ------ | ---------------------------------------------- | ------------------------------------------------ |
+| kind   | `"warp"`                                       | the only admitted effect                         |
+| mapId  | int `0..999999999`                             | a catalog map id                                 |
+| portal | optional: int `0..2147483647`, or string ≤ 128 | portal id / authored name; absent = random spawn |
 
 An option carrying an effect is **terminal** (`next: null`): choosing it hands
 the player to the warp authority and the conversation ends. This mirrors the
@@ -187,11 +187,11 @@ drives the bubble by index, no packet changes.
 }
 ```
 
-| Field   | Bound                        | Note                                        |
-| ------- | ---------------------------- | ------------------------------------------- |
-| lines   | array ≤ 32; each `{text}` or `null` | idle lines; `null` keeps the original |
-| actions | array ≤ 16; each `{ lines }` | per-action lines, same bounds, same order   |
-| text    | string 1..256, well-formed   | the 繁中 replacement line                    |
+| Field   | Bound                               | Note                                      |
+| ------- | ----------------------------------- | ----------------------------------------- |
+| lines   | array ≤ 32; each `{text}` or `null` | idle lines; `null` keeps the original     |
+| actions | array ≤ 16; each `{ lines }`        | per-action lines, same bounds, same order |
+| text    | string 1..256, well-formed          | the 繁中 replacement line                 |
 
 **Security — same three-layer model as warp.** The overlay is untrusted:
 
@@ -250,8 +250,7 @@ The one effect the overlay **can** now carry is **warp**: an NPC whose only
 effect is `cm.warp` is localizable through the [Effects schema](#effects-schema-warp)
 above. NPC 2101 (希娜) on Maple Road is the warp pilot; NPC 2007 was the blocked
 example but its v113 script is empty, so 希娜 (intact v113 lines) was chosen.
-NPCs with any other effect (or warp *plus* a grant/quest, e.g. 22000, 9101001,
-1012112) still keep their numeric script until that effect enters the schema.
+NPCs with any other effect (or warp _plus_ a grant/quest, e.g. 22000, 9101001, 1012112) still keep their numeric script until that effect enters the schema.
 
 ### Deterministic eligibility scan
 
@@ -377,52 +376,52 @@ below was screened by reading its upstream script for non-dialogue effects.
 
 ### Ineligible (keep numeric script) — effect the overlay cannot carry
 
-| NPC id  | 繁中 name        | Effect                        |
-| ------- | ---------------- | ----------------------------- |
-| 2007    | 楓之谷管理者     | warp — v113 script empty (no 台版 text) |
-| 2100    | 莎麗             | warp (eligible for the warp schema) |
+| NPC id  | 繁中 name        | Effect                                                                                   |
+| ------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| 2007    | 楓之谷管理者     | warp — v113 script empty (no 台版 text)                                                  |
+| 2100    | 莎麗             | warp (eligible for the warp schema)                                                      |
 | 2101    | 希娜             | warp — **now localized** (warp-effect pilot, see [Effects schema](#effects-schema-warp)) |
-| 10200   | 赫麗娜           | warp (job instructor)         |
-| 10201   | 漢斯             | warp (job instructor)         |
-| 10202   | 武術教練         | warp (job instructor)         |
-| 10203   | 達克魯           | warp (job instructor)         |
-| 10204   | 卡伊琳           | warp (job instructor)         |
-| 11000   | 賽德             | shop                          |
-| 22000   | 桑克斯           | warp + item/meso grant        |
-| 9101001 | 彼特             | warp + gainExp                |
-| 1012000 | 弓手村計程車     | warp (transport)              |
-| 1012002 | 比休斯           | item maker (gainItem/meso)    |
-| 1012005 | 科洛伊           | gainItem (pet master)         |
-| 1012006 | 寵物訓練師巴特斯 | gainItem (pet)                |
-| 1012007 | 寵物訓練師巴羅德 | gainItem / gainTameness       |
-| 1012008 | 凱茜             | gainItem (minigame)           |
-| 1012009 | 倉庫李老闆       | storage                       |
-| 1012100 | 赫麗娜           | job change + startQuest       |
-| 1012103 | 美髮師娜塔麗     | setHair                       |
-| 1012104 | 伯麗特           | setHair                       |
-| 1012105 | 沃美妮           | setSkin                       |
-| 1012112 | 達爾利           | warp + gainItem (party quest) |
-| 1012115 | 弓箭手村草叢     | forceCompleteQuest            |
-| 1012117 | 大頭沃爾德       | setHair                       |
-| 1012119 | 王年海           | warp (training entrance)      |
-| 1022101 | 露妮             | warp                          |
-| 1032114 | 王年海           | warp (Ellinia entrance)       |
-| 1052004 | 黛瑪院長         | setFace                       |
-| 1052005 | 差不多醫生       | setFace                       |
-| 1061009 | 次元之門         | starts party-quest instance   |
-| 9000017 | 可可             | shop (sendDefault)            |
-| 9000020 | 史匹奈爾         | warp + gainMeso (world tour)  |
-| 9000021 | 加加             | warp                          |
-| 9000036 | 幹員 E           | shop (sendDefault)            |
-| 9010022 | 次元之鏡         | warp (dimensional mirror)     |
-| 9102100 | —                | gainItem (quest)              |
-| 9102101 | —                | gainItem (quest)              |
-| 9200100 | Dr. Lenu         | setFace (lens)                |
-| 9201001 | Nana             | quest start/complete + grants |
-| 9201022 | 湯瑪斯           | warp (wedding)                |
-| 9201132 | —                | warp                          |
-| 9209000 | 亞都蘭           | dynamic skill-book listing    |
-| 9209001 | 美美             | warp (Free Market entrance)   |
+| 10200   | 赫麗娜           | warp (job instructor)                                                                    |
+| 10201   | 漢斯             | warp (job instructor)                                                                    |
+| 10202   | 武術教練         | warp (job instructor)                                                                    |
+| 10203   | 達克魯           | warp (job instructor)                                                                    |
+| 10204   | 卡伊琳           | warp (job instructor)                                                                    |
+| 11000   | 賽德             | shop                                                                                     |
+| 22000   | 桑克斯           | warp + item/meso grant                                                                   |
+| 9101001 | 彼特             | warp + gainExp                                                                           |
+| 1012000 | 弓手村計程車     | warp (transport)                                                                         |
+| 1012002 | 比休斯           | item maker (gainItem/meso)                                                               |
+| 1012005 | 科洛伊           | gainItem (pet master)                                                                    |
+| 1012006 | 寵物訓練師巴特斯 | gainItem (pet)                                                                           |
+| 1012007 | 寵物訓練師巴羅德 | gainItem / gainTameness                                                                  |
+| 1012008 | 凱茜             | gainItem (minigame)                                                                      |
+| 1012009 | 倉庫李老闆       | storage                                                                                  |
+| 1012100 | 赫麗娜           | job change + startQuest                                                                  |
+| 1012103 | 美髮師娜塔麗     | setHair                                                                                  |
+| 1012104 | 伯麗特           | setHair                                                                                  |
+| 1012105 | 沃美妮           | setSkin                                                                                  |
+| 1012112 | 達爾利           | warp + gainItem (party quest)                                                            |
+| 1012115 | 弓箭手村草叢     | forceCompleteQuest                                                                       |
+| 1012117 | 大頭沃爾德       | setHair                                                                                  |
+| 1012119 | 王年海           | warp (training entrance)                                                                 |
+| 1022101 | 露妮             | warp                                                                                     |
+| 1032114 | 王年海           | warp (Ellinia entrance)                                                                  |
+| 1052004 | 黛瑪院長         | setFace                                                                                  |
+| 1052005 | 差不多醫生       | setFace                                                                                  |
+| 1061009 | 次元之門         | starts party-quest instance                                                              |
+| 9000017 | 可可             | shop (sendDefault)                                                                       |
+| 9000020 | 史匹奈爾         | warp + gainMeso (world tour)                                                             |
+| 9000021 | 加加             | warp                                                                                     |
+| 9000036 | 幹員 E           | shop (sendDefault)                                                                       |
+| 9010022 | 次元之鏡         | warp (dimensional mirror)                                                                |
+| 9102100 | —                | gainItem (quest)                                                                         |
+| 9102101 | —                | gainItem (quest)                                                                         |
+| 9200100 | Dr. Lenu         | setFace (lens)                                                                           |
+| 9201001 | Nana             | quest start/complete + grants                                                            |
+| 9201022 | 湯瑪斯           | warp (wedding)                                                                           |
+| 9201132 | —                | warp                                                                                     |
+| 9209000 | 亞都蘭           | dynamic skill-book listing                                                               |
+| 9209001 | 美美             | warp (Free Market entrance)                                                              |
 
 Henesys-proper resident NPCs are almost all service NPCs (job / shop / storage /
 hair / skin / cab / party-quest), so this seam localizes little there; the
@@ -557,7 +556,7 @@ dropped.
 ### Translation source and proper nouns
 
 **Source priority (user ruling, 2026-12-10): the Taiwan v113 `String.wz`
-`Npc.img/<id>/d0,d1` line is the *first* source and is copied verbatim
+`Npc.img/<id>/d0,d1` line is the _first_ source and is copied verbatim
 (台版原文照抄) — on-screen text must be what Taiwan already ships, never a
 self-made translation.** Translating the GMS v83 English line is only a fallback
 for an id the v113 `String.wz` has **no** `d0/d1` for (in this batch only
@@ -608,19 +607,19 @@ transport NPC be localized without dropping its field transition.
 
 ### Localized this batch (3)
 
-| NPC id  | 繁中 name       | Source / note                                                        |
-| ------- | --------------- | -------------------------------------------------------------------- |
-| 2007    | 楓之谷管理者    | warp → 維多利亞港 (104000000); 台版 script is a BB no-op + no v113 d0, so v83 translated |
-| 9101002 | 扥德            | scriptless; node1 = v113 `d1` verbatim, node0 = v83 `d0` translated  |
-| 9101003 | 彼特            | scriptless twin of 9101001; node1 = v113 `d1` verbatim, node0 = v83 `d0` translated |
+| NPC id  | 繁中 name    | Source / note                                                                            |
+| ------- | ------------ | ---------------------------------------------------------------------------------------- |
+| 2007    | 楓之谷管理者 | warp → 維多利亞港 (104000000); 台版 script is a BB no-op + no v113 d0, so v83 translated |
+| 9101002 | 扥德         | scriptless; node1 = v113 `d1` verbatim, node0 = v83 `d0` translated                      |
+| 9101003 | 彼特         | scriptless twin of 9101001; node1 = v113 `d1` verbatim, node0 = v83 `d0` translated      |
 
 ### Deferred / excluded this batch (3)
 
-| NPC id  | 繁中 name     | Why not overlaid                                                        |
-| ------- | ------------- | ----------------------------------------------------------------------- |
-| 2002    | 彼特          | No script, no `d0` in either region — there is no conversation to localize |
-| 9101001 | 彼特          | Scripted `cm.warp(40000,0)` **+ `cm.gainExp(3)`** — the warp effect cannot carry the EXP grant; defer until an EXP-grant effect exists |
-| 2100    | 莎麗 (Sera)   | Click-script branches on `getMapId()` (maps 0/3 greeter with two warp targets vs the map-1 image room) and 台版 ships no script and no v113 `d0`; a single static graph can't reproduce the map branch without inventing text. Its ambient `d0` bubble is a separate (speech-bubble) workstream |
+| NPC id  | 繁中 name   | Why not overlaid                                                                                                                                                                                                                                                                                |
+| ------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2002    | 彼特        | No script, no `d0` in either region — there is no conversation to localize                                                                                                                                                                                                                      |
+| 9101001 | 彼特        | Scripted `cm.warp(40000,0)` **+ `cm.gainExp(3)`** — the warp effect cannot carry the EXP grant; defer until an EXP-grant effect exists                                                                                                                                                          |
+| 2100    | 莎麗 (Sera) | Click-script branches on `getMapId()` (maps 0/3 greeter with two warp targets vs the map-1 image room) and 台版 ships no script and no v113 `d0`; a single static graph can't reproduce the map branch without inventing text. Its ambient `d0` bubble is a separate (speech-bubble) workstream |
 
 This raises the total authored overlay count to **145**. Validated by
 `validateDialogueDefinition`, re-admitted by `admitAuthoredDialogue`, and the
@@ -650,26 +649,30 @@ source verbatim.
   original English); an NPC the Taiwan table localizes nothing for is skipped.
   Because the structure comes from the same manifest the client resolves bubbles
   against, the positional override is index-aligned by construction. Explicit
-  flags: `--catalog --tms-strings --maps --out-dir [--report] [--force]`. Writing
-  is idempotent (existing `npc-speech-<id>.js` kept unless `--force`).
+  flags: `--catalog --tms-strings (--maps | --all-maps) --out-dir [--report]
+[--force] [--update-index] [--label]`. `--all-maps` scans every map in the
+  catalog (whole world) instead of an explicit `--maps` list; `--update-index`
+  appends the newly-written rows to `index.js`, preserving every existing import
+  and registration. Writing is idempotent (existing `npc-speech-<id>.js` kept
+  unless `--force`).
 
 ### Localized this batch (11 NPCs, maps 0/1/2/3/10000/20000/30000/30001/40000/50000)
 
 All text is Taiwan v113 `String.wz Npc.img/<id>` speak keys, verbatim.
 
-| NPC id  | 繁中 name | Keys localized (idle / per action)              |
-| ------- | --------- | ----------------------------------------------- |
-| 2000    | 羅傑      | n0–n2 / finger f0–f2, wink w0–w2                |
-| 2001    | 桑        | n0–n1                                           |
-| 2002    | 彼特      | n0–n2 / finger, wink, heart                     |
-| 2003    | 羅賓      | n0–n3 / finger f0–f2, wink w0–w1, heart h0      |
-| 2004    | 扥德      | n0–n3 / finger f0–f2, wink w0–w1, heart h0      |
-| 2005    | 桑姆      | n0–n3 / finger f0–f2, wink w0–w1, heart h0      |
+| NPC id  | 繁中 name | Keys localized (idle / per action)                      |
+| ------- | --------- | ------------------------------------------------------- |
+| 2000    | 羅傑      | n0–n2 / finger f0–f2, wink w0–w2                        |
+| 2001    | 桑        | n0–n1                                                   |
+| 2002    | 彼特      | n0–n2 / finger, wink, heart                             |
+| 2003    | 羅賓      | n0–n3 / finger f0–f2, wink w0–w1, heart h0              |
+| 2004    | 扥德      | n0–n3 / finger f0–f2, wink w0–w1, heart h0              |
+| 2005    | 桑姆      | n0–n3 / finger f0–f2, wink w0–w1, heart h0              |
 | 2100    | 莎麗      | n0–n3 / angry a0, smile s0, image i0, alert l0, hair h0 |
-| 2102    | 妮娜      | n0 / shy s0                                     |
-| 9101001 | 彼特      | n0–n2 / finger f0–f1, wink w0–w2                |
-| 9101002 | 扥德      | n0–n3 / finger f0, wink w0, heart h0            |
-| 9101003 | 彼特      | n0–n1 / wink w0–w2, heart h0–h1                 |
+| 2102    | 妮娜      | n0 / shy s0                                             |
+| 9101001 | 彼特      | n0–n2 / finger f0–f1, wink w0–w2                        |
+| 9101002 | 扥德      | n0–n3 / finger f0, wink w0, heart h0                    |
+| 9101003 | 彼特      | n0–n1 / wink w0–w2, heart h0–h1                         |
 
 2101 (希娜) keeps its earlier hand-authored pilot. 2007 (楓之谷管理者) is skipped —
 the Taiwan `Npc.img/2007` has a name only, no ambient speak keys.
@@ -682,6 +685,26 @@ nothing to localize for the click — only their ambient bubbles, now covered he
 Validated by `content/test/npc-speech-overlays.test.js` (every row schema-valid,
 unpadded numeric ids, verbatim spot-checks) and the generator unit test
 `client/test/npc-speech-overlays.test.js`.
+
+### Ambient speech — all-world sweep (全區)
+
+A single `--all-maps --update-index` run enumerates every placed NPC across all
+~1005 catalog maps and localizes every one that (a) carries a `template.speech`
+structure in the generated catalog and (b) has matching speak keys in the Taiwan
+v113 `String.wz Npc.img/<id>` table. This covers the remaining continents past
+楓之谷島/維多利亞島: 奧爾比斯/天空之城, 冰原雪域/艾納斯, 水世界, 武陵桃園,
+娜希沙漠, 魯塔比斯, 時間神殿, 玩具城, 各獵場有對話的 NPC, and shared/功能 NPCs.
+
+- **479 new** overlays this sweep → **608 npc-speech overlays total** registered
+  in `content/overlays/npc-speech/zh-tw/index.js`.
+- **Skipped — 台版無字 (~252 ids)**: the Taiwan speak table carries no key for
+  these NPCs, so their original English bubbles stay (not pending work). These
+  are mostly mob-announcer / functional NPCs (e.g. `2007`, a run of `9201xxx`,
+  `9250xxx`, `1063xxx`, `2111xxx`); the full id list is the generator's
+  `skipped (台版無字)` report line.
+- Text is Taiwan `String.wz` speak verbatim; nothing invented or translated.
+  `--all-maps` dedups an NPC that appears on several maps and rejects a divergent
+  speech structure across maps (none occurred in the full sweep).
 
 ### Localized next — 維多利亞島五大城鎮 (117 NPCs)
 
