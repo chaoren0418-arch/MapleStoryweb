@@ -36,9 +36,10 @@ test("withWzIV rejects a malformed IV seed", () => {
   expect(() => withWzIV("b97d63e", () => 0)).toThrow(/Invalid WZ string IV/);
 });
 
-// Taiwan (TMS) v113 String.wz lives outside the repo on the integration machine.
-// Skip cleanly where it is absent so the suite stays portable.
-const TMS_SOURCE = "D:/楓之谷web/v113";
+// Taiwan (TMS) v113 String.wz lives outside the repo on the integration machine
+// (see docs/inputs.md and the reference-assets layout). Skip cleanly where it is
+// absent so the suite stays portable.
+const TMS_SOURCE = "D:/楓之谷web/參考資源/v113";
 const HAS_TMS = existsSync(`${TMS_SOURCE}/String.wz`);
 
 test.skipIf(!HAS_TMS)(
@@ -51,6 +52,16 @@ test.skipIf(!HAS_TMS)(
     expect(report.images["Consume.img"]["2000000"].name).toBe("紅色藥水");
     expect(report.images["Eqp.img"]["1302000"].name).toBe("劍");
     expect(report.images["Skill.img"]["1001004"].name).toBe("魔天一擊");
+    // Npc.img records carry a nested `speak` object of ambient speak-bubble lines
+    // (idle n0…, per-action s0/f0/w0…, default-talk d0/d1) for the overlay generator.
+    const sera = report.images["Npc.img"]["2100"];
+    expect(sera.name).toBe("莎麗");
+    expect(sera.speak.n0).toBe("要晒的衣服怎麼這麼多呀～");
+    expect(sera.speak.a0).toBe("希娜為什麼不幫我晒衣服呢？");
+    const peter = report.images["Npc.img"]["9101001"];
+    expect(peter.speak.w2).toBe(
+      "我們兄弟都是教官，大哥羅傑，老三洛賓和我一起工作。",
+    );
     // Schema-shape and coverage invariants.
     expect(report.coverage.total).toBe(
       Object.keys(report.images).reduce(
@@ -63,7 +74,7 @@ test.skipIf(!HAS_TMS)(
 );
 
 // GMS v83 regression: the default keystream still decrypts the openms reference WZ.
-const GMS_WZ = "D:/楓之谷web/Maplestory-Client/String.wz";
+const GMS_WZ = "D:/楓之谷web/參考資源/Maplestory-Client/String.wz";
 test.skipIf(!existsSync(GMS_WZ))(
   "default GMS keystream still decrypts the reference v83 String.wz",
   async () => {
