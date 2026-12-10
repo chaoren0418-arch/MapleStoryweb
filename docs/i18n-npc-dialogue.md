@@ -682,3 +682,25 @@ nothing to localize for the click — only their ambient bubbles, now covered he
 Validated by `content/test/npc-speech-overlays.test.js` (every row schema-valid,
 unpadded numeric ids, verbatim spot-checks) and the generator unit test
 `client/test/npc-speech-overlays.test.js`.
+
+### Localized next — 維多利亞島五大城鎮 (117 NPCs)
+
+Same generator, same policy. Scope = every placed NPC bearing a speak record
+across the five Victoria-island main towns and their sub-maps: 維多利亞港
+(`104000xxx`), 弓箭手村 (`100000xxx`), 魔法森林/艾麗妮亞 (`101000xxx`), 勇士之村
+(`102000xxx`), 墮落城市 (`103000xxx`). 117 overlays written (ids 2006, 20000,
+1001000–1052106 town residents, plus shared town NPCs 9000001/9000008/9000017/
+9000020/9000021/9000036/9000040/9000069, 9010000–9010014, 9020000, 9200000,
+9201022/9201023/9201057, 9209000/9209001/9209008, 9250052, 9270041, 2041017,
+2042002). All text verbatim from Taiwan v113 `String.wz Npc.img/<id>` speak keys;
+50 placed NPCs skipped because the Taiwan table localizes none of their speak
+keys (kept English). The same `--report` scan drives the exact set.
+
+Click dialogue for these towns needed **no additions**: every pure-text scripted
+town NPC already carries an authored-dialogue overlay (batch 6), and the
+remaining scripted candidates are all ineligible for a static text graph —
+storage/shops/job-instructors/boat-and-subway warps, server-driven function NPCs
+with no overlayable script, or the dynamic skill-/mastery-book-drop announcer
+亞都蘭 (9209000), which builds its lines from runtime drop data. Classified
+deterministically with `docs/tools/classify-npc-dialogue.js`
+(`eligible-clean` ∩ Victoria-town ∩ missing-overlay = ∅).
