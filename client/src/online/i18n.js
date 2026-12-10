@@ -502,22 +502,24 @@ export const t = {
     // meso 欄位燒字：台版 v113 Trunk backgrnd 此格原字為「金幣」(非「楓幣」)，忠於台版原燒字。
     // 註：遊戲貨幣通名為「楓幣」(見下方提示/aria)，台版獨在此舊倉庫 UI 燒「金幣」，屬台版本身用詞不一。
     mesoLabel: "金幣",
-    withdrawMeso: "取出楓幣",
-    depositMeso: "存入楓幣",
+    withdrawMeso: "取出金幣",
+    depositMeso: "存入金幣",
     withdraw: "取出",
     deposit: "存入",
-    // 以下原為 npc-storage-presentation.js 的引擎硬編碼英文提示。
+    // 倉庫提示貨幣詞用「金幣」：台版 v113 String.wz Npc.img 倉庫老闆(1002005/1012009/
+    // 1022005) n0 皆為「需要保管道具或金幣嗎？」，台版倉庫域一律金幣(與 backgrnd 燒字一致)。
+    // 註：提示「句型」(要存入多少個…)係引擎硬編碼、不在台版 WZ/exe(exe 無中文),僅貨幣詞有源。
     howManyStore: "要存入多少個？",
-    howMuchSave: "要存入多少楓幣？",
-    howMuchTake: "要提領多少楓幣？",
-    storeConfirm: (fee) => `存入需花費 ${fee} 楓幣，確定要存入嗎？`,
-    recoverConfirm: (fee) => `取回需花費 ${fee} 楓幣，確定要取回嗎？`,
+    howMuchSave: "要存入多少金幣？",
+    howMuchTake: "要提領多少金幣？",
+    storeConfirm: (fee) => `存入需花費 ${fee} 金幣，確定要存入嗎？`,
+    recoverConfirm: (fee) => `取回需花費 ${fee} 金幣，確定要取回嗎？`,
     // 以 error.code 索引；未對應者於呼叫端退回英文 error.message。
     errors: {
       "storage-ownership": "此倉庫 NPC 已不再服務這個角色。",
       "storage-busy": "角色正忙碌中，請稍候。",
       "storage-level": "必須達到 15 級才能使用倉庫。",
-      "insufficient-mesos": "你的楓幣不足。",
+      "insufficient-mesos": "你的金幣不足。",
     },
   },
 
