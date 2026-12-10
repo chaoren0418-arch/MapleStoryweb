@@ -32,6 +32,17 @@ import {
   DIALOGUE_OVERLAYS,
   PROJECT_ID,
 } from "../../content/overlays/dialogue/zh-tw/index.js";
+import { NPC_SPEECH_OVERLAYS } from "../../content/overlays/npc-speech/zh-tw/index.js";
+
+/**
+ * One world release seats every zh-TW overlay kind together: activation
+ * replaces the whole selection, so dialogue and ambient speech must publish
+ * under the same project and release in a single pass.
+ */
+const OVERLAYS = [
+  ...DIALOGUE_OVERLAYS.map((row) => ({ ...row, kind: "dialogue" })),
+  ...NPC_SPEECH_OVERLAYS.map((row) => ({ ...row, kind: "npc-speech" })),
+];
 
 const OWNER = "zh-tw-dialogue-overlay";
 
@@ -43,7 +54,7 @@ async function saveAndPublish(service, buildId, projectId, row) {
   await service.save(OWNER, {
     projectId,
     id: row.id,
-    kind: "dialogue",
+    kind: row.kind,
     name: row.name,
     baseAssetBuildId: buildId,
     expectedRevision: 0,
@@ -58,14 +69,16 @@ async function saveAndPublish(service, buildId, projectId, row) {
 async function publishOverlays(service, original) {
   const projectId = `${PROJECT_ID}-${Date.now().toString(36)}`;
   say(
-    `Saving and publishing ${DIALOGUE_OVERLAYS.length} overlay(s) under project "${projectId}" on build ${original.assetBuildId}.`,
+    `Saving and publishing ${OVERLAYS.length} overlay(s) under project "${projectId}" on build ${original.assetBuildId}.`,
   );
   const refs = [];
-  for (const row of DIALOGUE_OVERLAYS) {
+  for (const row of OVERLAYS) {
     refs.push(
       await saveAndPublish(service, original.assetBuildId, projectId, row),
     );
-    say(`  published ${row.id} (${row.definition.target.id}) — ${row.name}`);
+    say(
+      `  published ${row.id} (${row.kind}:${row.definition.target.id}) — ${row.name}`,
+    );
   }
   return { projectId, refs };
 }

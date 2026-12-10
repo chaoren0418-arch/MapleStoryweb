@@ -16,9 +16,10 @@ function validateOverlay(base, overlay) {
   ]) {
     validateIndex(overlay[key]);
   }
-  for (const key of ["drops", "dialogues"]) {
+  for (const key of ["drops", "dialogues", "npcSpeech"]) {
     validateTargetIndex(overlay[key] ?? {});
   }
+  admitNpcSpeech(overlay.npcSpeech ?? {});
   for (const [key, original] of [
     ["maps", base.maps],
     ["monsters", base.monsters],
@@ -65,6 +66,66 @@ function validateTargetIndex(value) {
   }
 }
 
+/**
+ * Re-validate ambient-speech overlay records at release admission, on both the
+ * server and the client (applyWorldContent runs in both). Keep these bounds
+ * byte-identical to validateNpcSpeechDefinition in content/src/npc-speech-definition.js:
+ * the authoring validator and this admitter are the two copies of one rule, so
+ * a release can never seat text the authoring layer would have rejected.
+ */
+const NPC_SPEECH_BOUNDS = Object.freeze({ lines: 32, actions: 16, text: 256 });
+
+/** A plain object with exactly `keyCount` own keys (no prototype pollution vectors). */
+function speechRecord(value, keyCount) {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === keyCount
+  );
+}
+
+function admitNpcSpeech(index) {
+  for (const record of Object.values(index)) {
+    if (
+      !speechRecord(record, 2) ||
+      !Array.isArray(record.actions) ||
+      record.actions.length > NPC_SPEECH_BOUNDS.actions
+    ) {
+      throw new Error("Invalid NPC speech overlay record");
+    }
+    admitSpeechLines(record.lines);
+    for (const action of record.actions) {
+      if (!speechRecord(action, 1)) {
+        throw new Error("Invalid NPC speech action");
+      }
+      admitSpeechLines(action.lines);
+    }
+  }
+}
+
+function admitSpeechLines(lines) {
+  if (!Array.isArray(lines) || lines.length > NPC_SPEECH_BOUNDS.lines) {
+    throw new Error("Invalid NPC speech line table");
+  }
+  for (const line of lines) admitSpeechLine(line);
+}
+
+function admitSpeechLine(line) {
+  if (line === null) return;
+  const text = line?.text;
+  if (
+    !speechRecord(line, 1) ||
+    typeof text !== "string" ||
+    text.length < 1 ||
+    text.length > NPC_SPEECH_BOUNDS.text ||
+    !text.isWellFormed() ||
+    text.includes("\u0000")
+  ) {
+    throw new Error("Invalid NPC speech line");
+  }
+}
+
 export function applyWorldContent(base, overlay) {
   validateOverlay(base, overlay);
   const presentation = inheritedMapPresentation(base, overlay);
@@ -76,6 +137,7 @@ export function applyWorldContent(base, overlay) {
     monsters: { ...base.monsters, ...overlay.monsters },
     drops: mergedDrops(base, overlay.drops ?? {}),
     dialogues: { ...(base.dialogues ?? {}), ...overlay.dialogues },
+    npcSpeech: { ...(base.npcSpeech ?? {}), ...overlay.npcSpeech },
     quests: {
       ...base.quests,
       records: { ...base.quests.records, ...overlay.quests },

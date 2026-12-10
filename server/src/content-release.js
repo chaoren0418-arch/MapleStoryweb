@@ -122,6 +122,7 @@ async function collectOverlay(rows, { service, owner, context, assetBuildId }) {
     mobNames: {},
     drops: {},
     dialogues: {},
+    npcSpeech: {},
   };
   for (const row of rows) {
     await addReleaseRow(row, overlay, { service, owner, context });
@@ -152,6 +153,7 @@ function addReleaseRow(row, overlay, { service, owner, context }) {
   if (row.kind === "mob") overlay.mobNames[row.runtimeId] = row.name;
   if (row.kind === "drops") addDropTable(row, overlay);
   if (row.kind === "dialogue") addDialogue(row, overlay);
+  if (row.kind === "npc-speech") addNpcSpeech(row, overlay);
 }
 
 function addDropTable(row, overlay) {
@@ -174,6 +176,19 @@ function addDialogue(row, overlay) {
   overlay.dialogues[id] = {
     start: row.runtime.start,
     nodes: row.runtime.nodes,
+  };
+}
+
+function addNpcSpeech(row, overlay) {
+  const id = row.runtime.npcId;
+  requireContent(
+    !Object.hasOwn(overlay.npcSpeech, id),
+    "Release selects conflicting ambient speech for one NPC",
+    row.id,
+  );
+  overlay.npcSpeech[id] = {
+    lines: row.runtime.lines,
+    actions: row.runtime.actions,
   };
 }
 

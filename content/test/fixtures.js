@@ -104,6 +104,18 @@ export function dialogueDefinition(
   };
 }
 
+export function npcSpeechDefinition(
+  target = { source: "original", kind: "npc", id: 2101 },
+  patch = {},
+) {
+  return {
+    target,
+    lines: [{ text: "今天的天氣真不錯～" }, null],
+    actions: [{ lines: [{ text: "噗嗤～！" }] }, { lines: [] }],
+    ...patch,
+  };
+}
+
 export function draftRow(input, runtimeId = 800000000) {
   return {
     ...input,

@@ -156,6 +156,84 @@ so it has no 台版 text to copy; 希娜 was chosen because her v113 lines are i
 The remaining warp NPCs (莎麗 2100, job instructors 10200–10204, taxis, Free
 Market entrances) can follow this pattern.
 
+## Ambient floating-bubble speech (`npc-speech` overlay)
+
+The overlay above covers **click dialogue** (`catalog.dialogues`). It does **not**
+cover an NPC's **ambient floating speech** — the bubbles an idle NPC pops on its
+own. That text does not live in the catalog: it is in each map manifest at
+`life.templates["npc:<padded id>"].speech` (`lines[]` plus per-action
+`actions[].lines[]`, each `{ index, key, text }`). The server never sends the
+text; `server/src/field-npcs.js` picks an index and sends only
+`{ actionIndex, lineIndex }`, and the **client** resolves the text from its own
+manifest copy (`client/src/npc/npc-world-presentation.js` `prepareLines`).
+
+**Approach — Option C, no wire-protocol change.** A new `npc-speech` content
+kind carries a per-NPC override table into `catalog.npcSpeech[<npc id>]` through
+the same release path as dialogues (`applyWorldContent`). At bubble resolution
+the client, for an NPC that has an override, substitutes the authored text at
+the matching `(line index)` / `(action index, line index)`; otherwise it keeps
+the extracted manifest line. The override is **positional and inert**: a `null`
+entry keeps the original line, and any entry with no manifest counterpart is
+never read (iteration is driven by the manifest). Because the server still
+drives the bubble by index, no packet changes.
+
+**Shape.** The authored definition mirrors the manifest, text only:
+
+```js
+{
+  target: { source: "original", kind: "npc", id: 2101 },
+  lines: [{ text: "今天的天氣真不錯～" }, null, ...],        // positional, index-aligned
+  actions: [{ lines: [{ text: "噗嗤～！" }] }, ...],          // in manifest action order
+}
+```
+
+| Field   | Bound                        | Note                                        |
+| ------- | ---------------------------- | ------------------------------------------- |
+| lines   | array ≤ 32; each `{text}` or `null` | idle lines; `null` keeps the original |
+| actions | array ≤ 16; each `{ lines }` | per-action lines, same bounds, same order   |
+| text    | string 1..256, well-formed   | the 繁中 replacement line                    |
+
+**Security — same three-layer model as warp.** The overlay is untrusted:
+
+1. **Shape/bounds**, enforced byte-identically in the authoring validator
+   (`validateNpcSpeechDefinition`, `content/src/npc-speech-definition.js`) and
+   the release admitter (`admitNpcSpeech` in `shared/world-content.js`).
+2. **Admission on both sides**: `applyWorldContent` runs `admitNpcSpeech` on the
+   server when the release is built **and** on the client when it loads the
+   catalog, so neither trusts the other. The top-level key is re-checked as a
+   bounded target identity (`/^[1-9]\d{1,8}$/`, ≤ 1024).
+3. **No new authority**: ambient speech grants nothing (no warp/item/quest), so
+   the client only swaps display text at an index the manifest already drives;
+   the utterance budget (`MAX_UTTERANCES`) still applies.
+
+Keying note: the overlay keys by the **unpadded numeric** NPC id (e.g. `2101`),
+the same key `resolveNpcRoute` uses for `catalog.dialogues`; the client
+normalises the padded manifest `originalId` (`"0002101"`) with `Number(...)`.
+
+**Pilot — NPC 2101 (希娜 / Heena), 楓葉島 map `000000002`.** Her idle/action
+bubbles are localized by `content/overlays/npc-speech/zh-tw/npc-speech-2101.js`.
+Text is copied **verbatim** from Taiwan v113 `String.wz` `Npc.img/2101` speak
+keys (`n0`/`n1`/`n2`; `s0`/`s1`/`s2`, `b0`, `c0`) — the keys the GMS v83
+`Npc.wz` `0002101.img` `info/speak` + `<action>/speak` references resolve to —
+with action order `smile0, smile1, bewildered, cry` matching the manifest. This
+is independent of her **dialogue** overlay (`npc-2101`, warp): an NPC may carry
+both, so the ids are namespaced `npc-speech-<id>` to avoid a release collision.
+
+**Activation.** `server/tools/activate-dialogue-overlay.js` seats **both**
+kinds in one world release (activation replaces the whole selection, so they
+must publish together). The ambient catalogue is
+`content/overlays/npc-speech/zh-tw/index.js` (`NPC_SPEECH_OVERLAYS`).
+
+**Source-tool follow-up.** `client/tools/tms-strings.js` extracts only `Npc.img`
+`name`/`func`; the ambient speak keys (`n*`/`s*`/`b*`/`c*`) are not yet
+extracted by it. The pilot was authored by reading v113 `String.wz`/`Npc.wz`
+directly. Extending `tms-strings.js` to emit the speak-key table for batch
+authoring is a follow-up.
+
+Tests: `content/test/npc-speech.test.js` (validator + compile), and the
+`npcSpeech` cases in `server/test/world-content.test.js` (admission bounds and
+the full save → publish → release → catalog path).
+
 ## Eligibility: which NPCs can be overlaid
 
 Only NPCs whose upstream script is **pure dialogue and navigation** —
