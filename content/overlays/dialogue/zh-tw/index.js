@@ -155,6 +155,7 @@ import npc1032106 from "./npc-1032106.js";
 import npc1032107 from "./npc-1032107.js";
 import npc1032108 from "./npc-1032108.js";
 import npc1032112 from "./npc-1032112.js";
+import npc2101 from "./npc-2101.js";
 
 export const PROJECT_ID = "zh-tw-dialogue";
 
@@ -310,4 +311,5 @@ export const DIALOGUE_OVERLAYS = [
   { id: "npc-1032107", name: "利普(魔法森林)", definition: npc1032107 },
   { id: "npc-1032108", name: "利普(魔法森林)", definition: npc1032108 },
   { id: "npc-1032112", name: "說話的樹(魔法森林)", definition: npc1032112 },
+  { id: "npc-2101", name: "希娜(傳送:菇菇村訓練所出口)", definition: npc2101 },
 ];

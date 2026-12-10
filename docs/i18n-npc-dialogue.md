@@ -90,6 +90,72 @@ Both bounds and the markup rule are enforced identically in the authoring
 validator (`content/src/dialogue-definition.js`) and the runtime security
 boundary (`server/src/interaction-npc-authored.js`). Keep them in lockstep.
 
+## Effects schema (warp)
+
+The base overlay carries prose only, so an NPC whose upstream script has a
+gameplay effect kept its English numeric script (see Eligibility). The **effects
+schema** lets an option declare a bounded gameplay effect, localizing a
+service NPC **without dropping the effect**. The first effect is `warp` — a
+field transition — the most common one (ferry/tutorial exits, job-instructor
+rooms, taxis, Free Market entrances). Other effects (`gainItem`, `gainMeso`,
+`startQuest`, shop, job, hair) remain out of schema until warp proves the shape.
+
+**Shape (additive, optional).** An option may carry one optional `effect`:
+
+```js
+{ label: "好,送我過去", next: null, effect: { kind: "warp", mapId: 104000000, portal: 0 } }
+```
+
+| Field    | Bound                                                   | Note                                            |
+| -------- | ------------------------------------------------------- | ----------------------------------------------- |
+| kind     | `"warp"`                                                | the only admitted effect                        |
+| mapId    | int `0..999999999`                                      | a catalog map id                                |
+| portal   | optional: int `0..2147483647`, or string ≤ 128          | portal id / authored name; absent = random spawn |
+
+An option carrying an effect is **terminal** (`next: null`): choosing it hands
+the player to the warp authority and the conversation ends. This mirrors the
+numeric `cm.warp(mapId, portal)` / `cm.warp(mapId)` 1-vs-2-argument distinction
+(`client/src/npc/npc-script-authority.js` `warpEffect`). Because the schema is
+additive, the 114 existing effect-free overlays stay valid unchanged.
+
+**Security — two enforced layers, plus the authority.** The warp is never
+trusted from the overlay:
+
+1. **Shape/bounds**, enforced byte-identically in the authoring validator
+   (`validateOptionEffect`) and the runtime admitter
+   (`admittedWarpEffect` in `interaction-npc-authored.js`) — exactly the lockstep
+   the markup rule already uses.
+2. **Legal map id**, re-validated at the admission layer
+   (`admitAuthoredDialogue` via a `mapExists` predicate built from
+   `catalog.maps` in `resolveNpcRoute`) and again before travel
+   (`applyAuthoredWarp`). An illegal `mapId` is refused as `CONTENT_MISMATCH`.
+3. **Authority**, the same path the numeric script uses: the admitted warp
+   lowers to the identical destination `{ kind:"warp", mapId, portal|randomSpawn }`
+   and commits through `world.transition` → `server/src/field-transition.js`,
+   which prepares the destination field and resolves the portal (an unreachable
+   target is refused there). The overlay carries no map/XY and bypasses nothing.
+
+Tests cover both directions: an overlay warp lowers to the same authority call
+and destination shape as `cm.warp`, and an illegal `mapId` / malformed /
+non-terminal effect is refused (`content/test/dialogue.test.js`,
+`server/test/npc-authored-dialogue.test.js`).
+
+**Pilot — NPC 2101 (希娜 / Heena).** Maple Road, lower level of the training
+camp; her script asks a yes/no, then on yes shows a confirmation line and
+`cm.warp(3, 0)` to map 3 (菇菇村訓練所出口). The overlay
+(`content/overlays/dialogue/zh-tw/npc-2101.js`) is the first to carry a warp
+effect: declining reproduces her sendOk line, accepting warps via the authority.
+
+Per the dialogue-source rule (prefer the Taiwan **TWMSv113** script's actual
+繁中 wording; see [Translation source](#translation-source-decision)), 希娜's
+text is copied verbatim from `參考資源/TWMSv113/scripts/npc/2101.js`, which already
+ships her lines in 繁體中文 — only the yes/no choice labels are authored (the
+native buttons carry no script text). NPC 2007 (楓之谷管理者) was the first
+candidate, but its v113 script is an empty `cm.dispose()` (removed post-Big-Bang),
+so it has no 台版 text to copy; 希娜 was chosen because her v113 lines are intact.
+The remaining warp NPCs (莎麗 2100, job instructors 10200–10204, taxis, Free
+Market entrances) can follow this pattern.
+
 ## Eligibility: which NPCs can be overlaid
 
 Only NPCs whose upstream script is **pure dialogue and navigation** —
@@ -97,11 +163,17 @@ Only NPCs whose upstream script is **pure dialogue and navigation** —
 `sendYesNo` / `sendAcceptDecline`, branching on the player's selection.
 
 An NPC is **not** eligible if its script has gameplay effects the overlay
-cannot carry: warps (`cm.warp`), item/meso grants, quest start/complete, shops
+cannot carry: item/meso grants, quest start/complete, shops
 (`openShopNPC`), storage (`sendStorage`), job changes, etc. Overlaying such an
-NPC would silently drop the effect. Example: NPC 2007 on Maple Road warps to
-Lith Harbor, so it keeps its numeric script (English) until the overlay gains
-an effects schema. Robin (2003) is pure text, so it is overlaid in full.
+NPC would silently drop the effect. Robin (2003) is pure text, so it is
+overlaid in full.
+
+The one effect the overlay **can** now carry is **warp**: an NPC whose only
+effect is `cm.warp` is localizable through the [Effects schema](#effects-schema-warp)
+above. NPC 2101 (希娜) on Maple Road is the warp pilot; NPC 2007 was the blocked
+example but its v113 script is empty, so 希娜 (intact v113 lines) was chosen.
+NPCs with any other effect (or warp *plus* a grant/quest, e.g. 22000, 9101001,
+1012112) still keep their numeric script until that effect enters the schema.
 
 ### Deterministic eligibility scan
 
@@ -229,9 +301,9 @@ below was screened by reading its upstream script for non-dialogue effects.
 
 | NPC id  | 繁中 name        | Effect                        |
 | ------- | ---------------- | ----------------------------- |
-| 2007    | 楓之谷管理者     | warp (維多利亞港)             |
-| 2100    | 莎麗             | warp                          |
-| 2101    | 希娜             | warp                          |
+| 2007    | 楓之谷管理者     | warp — v113 script empty (no 台版 text) |
+| 2100    | 莎麗             | warp (eligible for the warp schema) |
+| 2101    | 希娜             | warp — **now localized** (warp-effect pilot, see [Effects schema](#effects-schema-warp)) |
 | 10200   | 赫麗娜           | warp (job instructor)         |
 | 10201   | 漢斯             | warp (job instructor)         |
 | 10202   | 武術教練         | warp (job instructor)         |
