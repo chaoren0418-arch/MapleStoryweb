@@ -70,7 +70,7 @@ test("migration inventory only admits bounded consecutive PostgreSQL files", asy
 test("default migration inventory matches the runtime schema requirement", async () => {
   const migrations = await readMigrations();
   expect(migrations).toHaveLength(DATABASE_SCHEMA_VERSION);
-  expect(migrations.at(-1).filename).toBe("008-item-history.sql");
+  expect(migrations.at(-1).filename).toBe("009-npc-speech-kind.sql");
 });
 
 async function withDatabase(run) {
@@ -152,7 +152,7 @@ async function checkAtomicFailure({ sql, url }) {
     ...migrations,
     {
       version: migrations.length + 1,
-      filename: "009-broken.sql",
+      filename: "010-broken.sql",
       sha256: "a".repeat(64),
       sql: "CREATE TABLE rollback_probe(id integer); SELECT * FROM missing_migration_table;",
     },
