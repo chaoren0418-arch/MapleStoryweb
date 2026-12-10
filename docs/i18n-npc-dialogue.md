@@ -507,3 +507,44 @@ validated by `validateDialogueDefinition` and re-admitted by
 `admitAuthoredDialogue` (whole-catalogue max node text 391/512, max label
 15/64; no duplicate target ids). The ~436 remaining scriptless-`d0` town NPCs
 (墮落城市/自由市場/地鐵站 and later continents) are left for future batches.
+(伊爾斯/1002102 was subsequently removed — the v83 build has no portrait for it,
+so activation rejects it; see the portrait rule in batch 7.)
+
+## Coverage — batch 7 (Maple Island / 菇菇村訓練營 click dialogue)
+
+Batch 7 finishes the click (point-and-talk) dialogue for Maple Island itself —
+the Mushroom Town Training Camp and Maple Road village (maps 0–5). The NPC roster
+was read authoritatively from GMS v83 `Map.wz` life (type `n`) for maps
+0/1/2/3/10000/20000/30000/30001/40000/50000; most were already localized in
+batches 2 and 5, so this batch covers the scripted / training-camp remainder.
+
+**Portrait gate (new activation rule).** An overlay only activates for an NPC the
+v83 build has a dialogue portrait for (`catalog.ui.npcPortraits`); a portrait-less
+NPC is rejected at admission (this is why 1002102 was pulled). Every id below was
+confirmed present in `catalog.ui.npcPortraits`.
+
+**Source priority (unchanged).** ① Taiwan `TWMSv113/scripts/npc/<id>.js` actual
+中文 → ② v113 `String.wz` `d0/d1` verbatim → ③ translate GMS v83, aligned to 台版
+wording. The warp effect (`effect:{kind:"warp",…}`, see Effects schema) now lets a
+transport NPC be localized without dropping its field transition.
+
+### Localized this batch (3)
+
+| NPC id  | 繁中 name       | Source / note                                                        |
+| ------- | --------------- | -------------------------------------------------------------------- |
+| 2007    | 楓之谷管理者    | warp → 維多利亞港 (104000000); 台版 script is a BB no-op + no v113 d0, so v83 translated |
+| 9101002 | 扥德            | scriptless; node1 = v113 `d1` verbatim, node0 = v83 `d0` translated  |
+| 9101003 | 彼特            | scriptless twin of 9101001; node1 = v113 `d1` verbatim, node0 = v83 `d0` translated |
+
+### Deferred / excluded this batch (3)
+
+| NPC id  | 繁中 name     | Why not overlaid                                                        |
+| ------- | ------------- | ----------------------------------------------------------------------- |
+| 2002    | 彼特          | No script, no `d0` in either region — there is no conversation to localize |
+| 9101001 | 彼特          | Scripted `cm.warp(40000,0)` **+ `cm.gainExp(3)`** — the warp effect cannot carry the EXP grant; defer until an EXP-grant effect exists |
+| 2100    | 莎麗 (Sera)   | Click-script branches on `getMapId()` (maps 0/3 greeter with two warp targets vs the map-1 image room) and 台版 ships no script and no v113 `d0`; a single static graph can't reproduce the map branch without inventing text. Its ambient `d0` bubble is a separate (speech-bubble) workstream |
+
+This raises the total authored overlay count to **145**. Validated by
+`validateDialogueDefinition`, re-admitted by `admitAuthoredDialogue`, and the
+content/server dialogue test suites (`content/test/dialogue.test.js`,
+`server/test/npc-authored-dialogue.test.js`) pass against the live extraction.
