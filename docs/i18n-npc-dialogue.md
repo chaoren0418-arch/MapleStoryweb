@@ -387,3 +387,42 @@ validated by `validateDialogueDefinition` and re-admitted by
 `admitAuthoredDialogue` (max node text 391/512, max label 15/64). The remaining
 466 scriptless-`d0` NPCs (ids ≥ 100000, mostly Victoria-Island and later town
 flavour) are out of scope for the beginner cohort and left for a future batch.
+
+## Coverage — batch 6 (Victoria-Island mainland town default-talk NPCs)
+
+Batch 6 extends the scriptless-`d0` seam from the sub-`100000` beginner cohort
+into the Victoria-Island mainland towns a player spends the most time in. The
+candidate pool is derived deterministically: a scan of `Npc.img/<id>/d0,d1`
+(GMS v83 IV `4d23c72b`, version 83) intersected with "no upstream script file"
+(`infra/gameplay-definitions/npc/<id>.js` absent), "not a shop"
+(`infra/sql/data/101-shops-data.sql`), and "no duey/gachapon route" — leaving
+**464** scriptless, routeable-as-talk candidates with id ≥ 100000. Adding an
+authored-dialogue overlay is non-destructive for both pure-flavour and
+quest-giver scriptless NPCs: `publishNpcMenu` appends a `#L0#` talk row beside
+any quest offers (choice 0 → the authored dialogue), so a quest-giver keeps its
+offers and simply gains a localized 閒聊 option (verified in
+`server/src/interaction-npc.js` / `interaction-npc-menu.js`). No effect is
+dropped.
+
+### Translation source and proper nouns
+
+Lines are the GMS v83 `d0/d1` reconciled to the Taiwan v113 `String.wz` wording
+where v113 ships matching `d0/d1`; where v113 is absent or a `...` placeholder
+(e.g. Olaf/1002101, Wing/1032106) the v83 line is translated directly. Embedded
+dependency tokens are inlined to the v113 繁中 name and the token markup dropped,
+keeping only `#b/#r/#k` highlights: `#p1012100#`→赫麗娜, `#p1012101#`→瑪亞,
+`#p1012102#`→皮亞, `#t4031006#`→奇怪的藥水, `#t4031004#`→閃耀的石頭,
+`#o2220100#`→藍菇菇, `#o4230101#`→天使猴, `#m100000000#`→弓箭手村.
+
+### Localized this batch (28 NPCs, by town)
+
+- **維多利亞港 (Lith Harbor):** 1002001 特奧 · 1002101 坤(v83 Olaf) · 1002102 伊爾斯 · 1002103 領袖阿爾 · 1002104 特魯
+- **弓箭手村 (Henesys):** 1010100 麗娜 · 1012003 長老斯坦 · 1012101 瑪亞 · 1012102 皮亞 · 1012106 明明夫人 · 1012107 猶塔 · 1012108 卡蜜拉 · 1012109 傑伊 · 1012110 小安 · 1012111 布魯斯
+- **勇士之村 (Perion):** 1020000 酋長 · 1022002 麥吉 · 1022006 溫斯頓 · 1022007 義安 · 1022100 索非亞 · 1022102 遺跡發掘隊佈告欄
+- **魔法森林 (Ellinia):** 1032101 妖精 羅雯 · 1032104 蓓蒂 · 1032105 艾斯達 · 1032106 妖精維英 · 1032107 利普 · 1032108 利普 · 1032112 說話的樹
+
+This raises the total authored overlay count to **142**. Each overlay is
+validated by `validateDialogueDefinition` and re-admitted by
+`admitAuthoredDialogue` (whole-catalogue max node text 391/512, max label
+15/64; no duplicate target ids). The ~436 remaining scriptless-`d0` town NPCs
+(墮落城市/自由市場/地鐵站 and later continents) are left for future batches.

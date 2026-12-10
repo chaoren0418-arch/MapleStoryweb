@@ -127,6 +127,34 @@ import npc20000 from "./npc-20000.js";
 import npc20001 from "./npc-20001.js";
 import npc20002 from "./npc-20002.js";
 import npc20100 from "./npc-20100.js";
+import npc1002001 from "./npc-1002001.js";
+import npc1002101 from "./npc-1002101.js";
+import npc1002102 from "./npc-1002102.js";
+import npc1002103 from "./npc-1002103.js";
+import npc1002104 from "./npc-1002104.js";
+import npc1010100 from "./npc-1010100.js";
+import npc1012003 from "./npc-1012003.js";
+import npc1012101 from "./npc-1012101.js";
+import npc1012102 from "./npc-1012102.js";
+import npc1012106 from "./npc-1012106.js";
+import npc1012107 from "./npc-1012107.js";
+import npc1012108 from "./npc-1012108.js";
+import npc1012109 from "./npc-1012109.js";
+import npc1012110 from "./npc-1012110.js";
+import npc1012111 from "./npc-1012111.js";
+import npc1020000 from "./npc-1020000.js";
+import npc1022002 from "./npc-1022002.js";
+import npc1022006 from "./npc-1022006.js";
+import npc1022007 from "./npc-1022007.js";
+import npc1022100 from "./npc-1022100.js";
+import npc1022102 from "./npc-1022102.js";
+import npc1032101 from "./npc-1032101.js";
+import npc1032104 from "./npc-1032104.js";
+import npc1032105 from "./npc-1032105.js";
+import npc1032106 from "./npc-1032106.js";
+import npc1032107 from "./npc-1032107.js";
+import npc1032108 from "./npc-1032108.js";
+import npc1032112 from "./npc-1032112.js";
 
 export const PROJECT_ID = "zh-tw-dialogue";
 
@@ -249,4 +277,37 @@ export const DIALOGUE_OVERLAYS = [
   { id: "npc-20001", name: "白瑞德", definition: npc20001 },
   { id: "npc-20002", name: "比格斯", definition: npc20002 },
   { id: "npc-20100", name: "尤娜", definition: npc20100 },
+  // batch 6 — 維多利亞島城鎮無腳本 default-talk NPC
+  { id: "npc-1002001", name: "特奧(維多利亞港)", definition: npc1002001 },
+  { id: "npc-1002101", name: "坤(維多利亞港)", definition: npc1002101 },
+  { id: "npc-1002102", name: "伊爾斯(維多利亞港)", definition: npc1002102 },
+  { id: "npc-1002103", name: "領袖阿爾(維多利亞港)", definition: npc1002103 },
+  { id: "npc-1002104", name: "特魯(維多利亞港)", definition: npc1002104 },
+  { id: "npc-1010100", name: "麗娜(弓箭手村)", definition: npc1010100 },
+  { id: "npc-1012003", name: "長老斯坦(弓箭手村)", definition: npc1012003 },
+  { id: "npc-1012101", name: "瑪亞(弓箭手村)", definition: npc1012101 },
+  { id: "npc-1012102", name: "皮亞(弓箭手村)", definition: npc1012102 },
+  { id: "npc-1012106", name: "明明夫人(弓箭手村)", definition: npc1012106 },
+  { id: "npc-1012107", name: "猶塔(弓箭手村)", definition: npc1012107 },
+  { id: "npc-1012108", name: "卡蜜拉(弓箭手村)", definition: npc1012108 },
+  { id: "npc-1012109", name: "傑伊(弓箭手村)", definition: npc1012109 },
+  { id: "npc-1012110", name: "小安(弓箭手村)", definition: npc1012110 },
+  { id: "npc-1012111", name: "布魯斯(弓箭手村)", definition: npc1012111 },
+  { id: "npc-1020000", name: "酋長(勇士之村)", definition: npc1020000 },
+  { id: "npc-1022002", name: "麥吉(勇士之村)", definition: npc1022002 },
+  { id: "npc-1022006", name: "溫斯頓(勇士之村)", definition: npc1022006 },
+  { id: "npc-1022007", name: "義安(勇士之村)", definition: npc1022007 },
+  { id: "npc-1022100", name: "索非亞(勇士之村)", definition: npc1022100 },
+  {
+    id: "npc-1022102",
+    name: "遺跡發掘隊佈告欄(勇士之村)",
+    definition: npc1022102,
+  },
+  { id: "npc-1032101", name: "妖精 羅雯(魔法森林)", definition: npc1032101 },
+  { id: "npc-1032104", name: "蓓蒂(魔法森林)", definition: npc1032104 },
+  { id: "npc-1032105", name: "艾斯達(魔法森林)", definition: npc1032105 },
+  { id: "npc-1032106", name: "妖精維英(魔法森林)", definition: npc1032106 },
+  { id: "npc-1032107", name: "利普(魔法森林)", definition: npc1032107 },
+  { id: "npc-1032108", name: "利普(魔法森林)", definition: npc1032108 },
+  { id: "npc-1032112", name: "說話的樹(魔法森林)", definition: npc1032112 },
 ];

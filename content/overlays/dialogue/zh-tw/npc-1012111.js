@@ -1,0 +1,21 @@
+/**
+ * 繁體中文 (zh-TW) authored-dialogue overlay for NPC 1012111 — Bruce (布魯斯), a
+ * 弓箭手村 (Henesys) villager. Scriptless default-talk NPC; source is the GMS v83
+ * String.wz Npc.img/1012111/d0,d1, reconciled to the Taiwan v113 wording.
+ */
+export default {
+  target: { source: "original", kind: "npc", id: 1012111 },
+  start: 0,
+  nodes: [
+    {
+      id: 0,
+      text: "我的名字叫布魯斯。",
+      options: [{ label: "繼續", next: 1 }],
+    },
+    {
+      id: 1,
+      text: "這不是上次幫過我的勇者嗎?最近過得好嗎?",
+      options: [],
+    },
+  ],
+};
