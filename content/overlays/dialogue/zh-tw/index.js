@@ -155,6 +155,9 @@ import npc1032107 from "./npc-1032107.js";
 import npc1032108 from "./npc-1032108.js";
 import npc1032112 from "./npc-1032112.js";
 import npc2101 from "./npc-2101.js";
+import npc2007 from "./npc-2007.js";
+import npc9101002 from "./npc-9101002.js";
+import npc9101003 from "./npc-9101003.js";
 
 export const PROJECT_ID = "zh-tw-dialogue";
 
@@ -310,4 +313,12 @@ export const DIALOGUE_OVERLAYS = [
   { id: "npc-1032108", name: "利普(魔法森林)", definition: npc1032108 },
   { id: "npc-1032112", name: "說話的樹(魔法森林)", definition: npc1032112 },
   { id: "npc-2101", name: "希娜(傳送:菇菇村訓練所出口)", definition: npc2101 },
+  // batch 7 — 楓之谷島/菇菇村訓練營 點擊對話
+  {
+    id: "npc-2007",
+    name: "楓之谷管理者(傳送:維多利亞港)",
+    definition: npc2007,
+  },
+  { id: "npc-9101002", name: "扥德(菇菇村訓練營)", definition: npc9101002 },
+  { id: "npc-9101003", name: "彼特(菇菇村訓練營)", definition: npc9101003 },
 ];
