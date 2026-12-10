@@ -624,6 +624,7 @@ function initializeInterfaces() {
   if (import.meta.OPENMS_DEVELOPMENT !== false) {
     initializeInspection();
     exposeWindowOpener();
+    exposeDevWarp();
   }
 }
 
@@ -676,6 +677,53 @@ function exposeWindowOpener() {
     // Trunk 無真實倉庫對話時，走 dev mock（chrome 驗證用），不靠白名單。
     if (target === "Trunk" && !ui.storage) return ui.openDevStorage();
     return openResolvedWindow(hud, target);
+  };
+}
+
+/**
+ * Development-only console helper for browser verification: quick-travel the
+ * logged-in character to any catalog map so NPC overlays scattered across maps
+ * can be checked without sailing there in-game. It drives the SAME audited,
+ * developer-gated server path as the inspection map switch
+ * (OnlineInspection.develop → transport.develop → /api/v1/development →
+ * world.develop → the field-transition authority), so it grants no privilege a
+ * developer session does not already have and is unreachable from a player or
+ * production session (transport refuses, and the server's admitDeveloper gate
+ * requires a development-mode world and a developer role). Never attached in
+ * production bundles (import.meta.OPENMS_DEVELOPMENT === false strips the whole
+ * branch that calls this).
+ *
+ *   await __mapleDevWarp(104000000)        // 維多利亞港 — spawn portal (id 0)
+ *   await __mapleDevWarp(104000000, 2)     // a specific portal id
+ *   await __mapleDevWarp(104000000, "west00") // a named portal
+ *   await __mapleDevWarp(104000000, null)  // a random spawn portal
+ *
+ * Returns a short diagnostic string; a refusal (not a developer, unknown map,
+ * unreachable portal) is reported, never thrown.
+ */
+function exposeDevWarp() {
+  window.__mapleDevWarp = async (mapId, portal = 0) => {
+    if (!inspection) {
+      return "inspection not ready — enter the world as a developer first";
+    }
+    const id = Number(mapId);
+    if (!Number.isSafeInteger(id) || id < 0) {
+      return `refused: mapId must be a non-negative integer (got ${mapId})`;
+    }
+    const action =
+      portal === null || portal === undefined
+        ? { kind: "warp", mapId: id }
+        : { kind: "warp", mapId: id, portal };
+    try {
+      const result = await inspection.develop(action);
+      const where =
+        action.portal === undefined
+          ? "random spawn"
+          : `portal ${action.portal}`;
+      return `warped to map ${id} (${where}) — ${result.status}`;
+    } catch (error) {
+      return `warp refused: ${error?.message || error}`;
+    }
   };
 }
 
