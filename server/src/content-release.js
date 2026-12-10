@@ -22,7 +22,7 @@ export function validateRelease(value) {
     "Invalid release operation ID",
   );
   const ids = new Set();
-  for (const ref of list(value.refs, 128)) {
+  for (const ref of list(value.refs, 1024)) {
     record(ref, ["id", "revision"]);
     validateContentRef({ projectId: value.projectId, ...ref });
     requireContent(!ids.has(ref.id), "Duplicate release selection");
@@ -72,7 +72,7 @@ async function releaseRows(service, owner, input, buildId) {
       ) {
         refs.push(dependency);
       }
-      requireContent(refs.length <= 128, "Release dependency limit exceeded");
+      requireContent(refs.length <= 1024, "Release dependency limit exceeded");
     }
   }
   for (const row of rows.values()) {
