@@ -68,6 +68,19 @@ function integer(value, low, high) {
   }
 }
 
+/** A developer warp portal selector mirrors the authored-dialogue warp bounds
+ *  (content/src/dialogue-definition.js): a non-negative portal id or a short
+ *  authored portal name the destination resolves. */
+function admitWarpPortal(portal) {
+  if (typeof portal === "number") {
+    integer(portal, 0, 2147483647);
+    return;
+  }
+  if (typeof portal !== "string" || !portal.length || portal.length > 128) {
+    throw protocolError("INVALID_MESSAGE");
+  }
+}
+
 /** One closed field set bounds explicit developer edits, alone or in a staged preset draft. */
 function admitProfilePatch(patch) {
   closedRecord(patch, [], PROFILE_FIELDS);
@@ -149,6 +162,23 @@ function admitPhysicsAction(action) {
   }
 }
 
+/** Developer quick-travel: same bounds as the authored-dialogue warp effect.
+ *  Shape/bounds only here; the live-catalog check is applied at dispatch
+ *  (developmentWarp), matching how spawn re-checks its template against the
+ *  catalog. Portal omitted = random spawn. */
+function admitWarpAction(action) {
+  closedRecord(action, ["kind", "mapId"], ["portal"]);
+  integer(action.mapId, 0, 999999999);
+  if (action.portal !== undefined) admitWarpPortal(action.portal);
+}
+
+/** A staged preset may carry the developer's explicit edits into one atomic draft. */
+function admitPresetAction(action) {
+  closedRecord(action, ["kind", "job"], ["patch"]);
+  integer(action.job, 0, 9999);
+  if (action.patch !== undefined) admitProfilePatch(action.patch);
+}
+
 /** Closed HTTP-only schema; neither arbitrary patches nor field coordinates are accepted. */
 export function developmentAction(action) {
   switch (action?.kind) {
@@ -156,11 +186,11 @@ export function developmentAction(action) {
       closedRecord(action, ["kind", "mapId"]);
       integer(action.mapId, 0, 999999998);
       break;
+    case "warp":
+      admitWarpAction(action);
+      break;
     case "preset":
-      // A staged preset may carry the developer's explicit edits into one atomic draft.
-      closedRecord(action, ["kind", "job"], ["patch"]);
-      integer(action.job, 0, 9999);
-      if (action.patch !== undefined) admitProfilePatch(action.patch);
+      admitPresetAction(action);
       break;
     case "profile":
       admitProfileAction(action);
@@ -382,6 +412,9 @@ async function dispatchDevelopment(world, actor, action, operation) {
   if (action.kind === "map") {
     return world.transition(actor, { mapId: action.mapId }, operation);
   }
+  if (action.kind === "warp") {
+    return developmentWarp(world, actor, action, operation);
+  }
   if (action.kind === "profile") {
     return profileEdit(world, actor, action, operation);
   }
@@ -412,6 +445,27 @@ async function dispatchDevelopment(world, actor, action, operation) {
     receipt,
   });
   return receipt;
+}
+
+/**
+ * Developer-only quick warp. Reuses the authored-dialogue warp lowering
+ * (interaction-npc-authored.js applyAuthoredWarp): the map id is re-validated
+ * against the live catalog — a safe refusal when it is absent — and the
+ * byte-identical { kind:"warp", mapId, portal } / randomSpawn destination
+ * commits through the same world.transition authority, which prepares the
+ * target field, resolves the portal and rejects an unreachable target. No
+ * profile field changes; only the conversation-free transition travels.
+ */
+function developmentWarp(world, actor, action, operation) {
+  const maps = world.content.catalog.maps ?? {};
+  if (!Object.hasOwn(maps, String(action.mapId).padStart(9, "0"))) {
+    throw protocolError("NOT_FOUND");
+  }
+  const destination =
+    action.portal === undefined
+      ? { kind: "warp", mapId: action.mapId, randomSpawn: true }
+      : { kind: "warp", mapId: action.mapId, portal: action.portal };
+  return world.transition(actor, destination, operation);
 }
 
 function preparePhysics(actor, action) {
