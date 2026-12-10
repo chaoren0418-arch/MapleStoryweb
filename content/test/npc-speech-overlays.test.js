@@ -52,3 +52,27 @@ test("training-camp headliners carry the verbatim Taiwan v113 lines", () => {
     "我們兄弟都是教官，大哥羅傑，老三洛賓和我一起工作。",
   );
 });
+
+test("Victoria-island town NPCs carry the verbatim Taiwan v113 lines", () => {
+  const firstText = (def) =>
+    (
+      def.lines.find((l) => l?.text) ??
+      def.actions.flatMap((a) => a.lines).find((l) => l?.text)
+    )?.text;
+  const byId = new Map(
+    NPC_SPEECH_OVERLAYS.map((row) => [
+      row.definition.target.id,
+      row.definition,
+    ]),
+  );
+  // One representative per town, copied verbatim from v113 String.wz Npc.img speak.
+  expect(firstText(byId.get(1002005))).toBe(
+    "需要保管道具或金幣嗎？那就找我吧。",
+  ); // 維多利亞港 倉庫金先生
+  expect(firstText(byId.get(1012003))).toBe("我兒子到底去哪了？！．．．"); // 弓箭手村 長老斯坦
+  expect(firstText(byId.get(1032101))).toBe("我的朋友羅妮過得還好嗎？"); // 魔法森林 妖精羅雯
+  expect(firstText(byId.get(1020000))).toBe(
+    "你是新來的吧！來到這裡，就要多小心喔！",
+  ); // 勇士之村 酋長
+  expect(firstText(byId.get(1052000))).toBe("啊~ 真沒意思~"); // 墮落城市 阿勒斯
+});
