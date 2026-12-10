@@ -1089,6 +1089,49 @@ export class OnlineUI {
     previous?.destroy();
     this.ui.close("Trunk", true);
   }
+  /**
+   * Dev-only：掛一個 mock 倉庫 session 打開 Trunk，供繁中 chrome（分頁/文字鈕/楓幣標籤）實機複驗，
+   * 免 in-world 倉庫 NPC（spawn 圖常無倉庫管理員）。chrome 是靜態的、不依賴真實倉庫內容，故 mock
+   * 即可；它繞過 server storage event 與 NativeStorage 的等級 15 admit 閘門，純供顯示驗證，不做交易。
+   * 正式打包（OPENMS_DEVELOPMENT === false）整段剝除。
+   */
+  async openDevStorage() {
+    if (import.meta.OPENMS_DEVELOPMENT === false) {
+      return "disabled in production";
+    }
+    if (this.ui.windows.get("Trunk")) return "Trunk already open";
+    this.closeStorage();
+    this.storage = this.createDevStorage();
+    await this.ui.open("Trunk");
+    return this.ui.windows.get("Trunk")
+      ? "Trunk opened (dev mock storage)"
+      : "Trunk did not mount";
+  }
+  /** 最小 mock，滿足 StorageView 的 account/snapshot/subscribe/close/execute；不觸及 server 或 admit。 */
+  createDevStorage() {
+    const owner = this;
+    const account = { items: [], slots: 24, meso: 0, revision: 0 };
+    const npc = { id: 2100, name: "Dev Storage" };
+    return {
+      account,
+      event: { storageSession: "dev-storage", account },
+      context: { npc },
+      items: this.catalog.ui.items,
+      pending: false,
+      snapshot: () => ({
+        account,
+        inventory: owner.store.profile.inventory,
+        meso: owner.store.profile.meso,
+        pending: false,
+        committing: false,
+        npc,
+      }),
+      subscribe: () => () => {},
+      close: () => ({ ok: true }),
+      execute: () => Promise.resolve({ ok: true, dev: true }),
+      destroy: () => {},
+    };
+  }
   async reward(event) {
     for (const item of event.items) {
       if (item.amount > 0) this.ui.notices.publish({ kind: "item", ...item });

@@ -649,23 +649,33 @@ async function performWindowOpen(hud, name) {
   await hud.open(name);
 }
 
+async function openResolvedWindow(hud, target) {
+  const modal = hud.modal()?.name ?? hud.pendingModal();
+  if (modal && modal !== target) {
+    return `refused: modal "${modal}" is open — close it first`;
+  }
+  try {
+    await performWindowOpen(hud, target);
+  } catch (error) {
+    return `${target} open() failed: ${error?.message || error} — likely a sub-window needing its parent context (e.g. open Skill then click 技能巨集 for SkillMacro)`;
+  }
+  return hud.windows.get(target)
+    ? `${target} opened`
+    : `${target} did not mount (its entry may need a parent window or in-world context)`;
+}
+
 function exposeWindowOpener() {
+  // Dev-only：Storage/Trunk 需要 server 倉庫對話才掛載，spawn 圖常無倉庫 NPC；提供 mock 開窗以驗 chrome。
+  window.__mapleDevOpenStorage = () =>
+    ui?.openDevStorage?.() ?? Promise.resolve("UI not ready");
   window.__mapleOpenWindow = async (name) => {
     const hud = ui?.ui;
     if (!hud) return "UI not ready";
-    if (hud.windows.get(name)) return `${name} already open`;
-    const modal = hud.modal()?.name ?? hud.pendingModal();
-    if (modal && modal !== name) {
-      return `refused: modal "${modal}" is open — close it first`;
-    }
-    try {
-      await performWindowOpen(hud, name);
-    } catch (error) {
-      return `${name} open() failed: ${error?.message || error} — likely a sub-window needing its parent context (e.g. open Skill then click 技能巨集 for SkillMacro)`;
-    }
-    return hud.windows.get(name)
-      ? `${name} opened`
-      : `${name} did not mount (its entry may need a parent window or in-world context)`;
+    const target = name === "Storage" ? "Trunk" : name;
+    if (hud.windows.get(target)) return `${target} already open`;
+    // Trunk 無真實倉庫對話時，走 dev mock（chrome 驗證用），不靠白名單。
+    if (target === "Trunk" && !ui.storage) return ui.openDevStorage();
+    return openResolvedWindow(hud, target);
   };
 }
 
