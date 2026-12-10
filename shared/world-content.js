@@ -55,7 +55,7 @@ function validateTargetIndex(value) {
     !value ||
     typeof value !== "object" ||
     Array.isArray(value) ||
-    Object.keys(value).length > 1024
+    Object.keys(value).length > 2048
   ) {
     throw new Error("World release index exceeds bounds");
   }
