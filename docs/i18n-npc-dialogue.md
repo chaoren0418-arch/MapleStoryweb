@@ -727,3 +727,73 @@ with no overlayable script, or the dynamic skill-/mastery-book-drop announcer
 亞都蘭 (9209000), which builds its lines from runtime drop data. Classified
 deterministically with `docs/tools/classify-npc-dialogue.js`
 (`eligible-clean` ∩ Victoria-town ∩ missing-overlay = ∅).
+
+## Coverage — batch 8 (全區 scriptless click dialogue, tooled)
+
+Batch 8 finishes the scriptless-`d0` seam for the **whole world**: every
+remaining scriptless NPC whose Taiwan v113 `String.wz Npc.img/<id>` carries
+Chinese default-talk pages, generated deterministically rather than hand-authored
+(batches 5–7 did Maple/Victoria by hand). This raises authored dialogue overlays
+from **145 to 384** (239 new). Projected world release selection count:
+384 dialogue + 608 `npc-speech` = **992** (cap 1024).
+
+### Tooling
+
+- **`client/tools/npc-dialogue-overlays.js`** (new) — the click-dialogue twin of
+  `npc-speech-overlays.js`. Reads the generated catalog (portraits, names,
+  shop/duey/gachapon route precedence) and the `tms-strings.js` v113 table
+  (`Npc.img/<id>` `d0,d1,…` plus the `Map.img`/`Mob.img`/item name tables), and
+  emits one verbatim 繁中 dialogue overlay per eligible scriptless NPC. Pages are
+  linked linearly (node `d_i` → 「繼續」 → `d_{i+1}`, last terminal; an identical
+  `d0===d1` collapses to one node). Dependency tokens are inlined **in place** to
+  their v113 繁中 name (`#p`→npc, `#m`→`mapName`, `#t/#i/#v/#z/#c`→item, `#o`→mob),
+  dropping the token markup and keeping only `#b/#g/#r/#d/#k/#e/#n`. Explicit
+  flags: `--catalog --tms-strings --infra-npc --out-dir [--report] [--force]
+  [--update-index] [--label]`. Writing is idempotent (existing `npc-<id>.js`
+  registrations are skipped); `--update-index` appends one dated batch block to
+  `index.js`, preserving every prior row. The d-keys were already emitted by
+  `tms-strings.js` (it collects all `/^[a-z]\d+$/` speak leaves), so no extractor
+  change was needed.
+
+### 台版原字政策 (enforced by the generator, nothing invented)
+
+Text is copied **verbatim** from the Taiwan v113 `String.wz`; no GMS-v83 English
+fallback is produced here. An NPC is skipped — never translated — when: its v113
+d-keys carry no Chinese (`台版無中文`), it has no d-keys, a dependency token's id
+cannot be resolved in the v113 tables, any non-colour markup survives inlining,
+or a node would exceed 512 chars. **Safety:** an authored-dialogue overlay
+outranks the shop fallback, so shop / duey / gachapon NPCs are excluded (an
+overlay would shadow the real route); scripted NPCs (numeric-script route or an
+infra script file) and Maple-TV name overrides are excluded too.
+
+### Result (239 new) and skip breakdown
+
+| Outcome                                   | Count | Note                                             |
+| ----------------------------------------- | ----- | ------------------------------------------------ |
+| **written**                               | 239   | scriptless, portrait-bearing, v113 Chinese d0    |
+| skipped 有腳本 (scripted)                 | 478   | numeric-script route / infra file — not this seam |
+| skipped shop/duey/gachapon (遮蔽)         | 98    | overlay would shadow the real route              |
+| skipped Maple-TV 名稱覆寫                  | 20    | name override outranks authored dialogue         |
+| skipped 台版無中文                         | 3     | `1092004 · 9001001 · 9001005` (v113 d0 non-CJK)  |
+| skipped 無 d 鍵                            | 127   | v113 table has no `d0` — nothing to localize     |
+| skipped 無法解析 token                     | 1     | `2041022` (`#t1012109#` absent from v113 tables) |
+| skipped 無頭像 / 無名稱                    | 651   | no `catalog.ui.npcPortraits` / no name entry     |
+
+The single unresolvable-token NPC (`2041022`, 玩具城輔佐官) and the 3 台版無中文
+NPCs are left English (no invention); revisit `2041022` only if item `1012109`
+gains a v113 name.
+
+### Category B (scripted pure-linear) — exhausted, nothing new
+
+Re-ran `docs/tools/classify-npc-dialogue.js`: **102 `eligible-clean`**, of which
+**100 already have an overlay**. The 2 remaining (`1052015` 比利, `9000038` 幹員昂)
+are dependency-heavy PQ reward boards (inline ~180 item names across 6 tiers) and
+stay deferred (512-char node risk, no gameplay value). The 8 `eligible-statebranch`
+NPCs (`2040052 · 2111014 · 9201100 · 9201103 · 9201104 · 9201105 · 9209000 ·
+9209100`) branch on player/world state a static graph cannot reproduce, so they
+keep their numeric script. No safe pure-linear script conversion remains.
+
+Validated by `client/test/npc-dialogue-overlays.test.js` (generator pure
+functions) and `content/test/dialogue-overlays-index.test.js` (every registered
+overlay schema-valid, unique ids, verbatim spot-checks). Activation is left to the
+coordinator session.
