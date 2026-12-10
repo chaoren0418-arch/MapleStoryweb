@@ -795,3 +795,18 @@
   color: #6a5a4a;
   background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
 }
+/* green：v83 Trunk BtExit「離開倉庫」（黃綠面、白字；像素採樣 #dddd44→#99bb11）。 */
+.maple-ui-caption-btn--green {
+  color: #ffffff;
+  background: linear-gradient(#dede55, #8faa15 55%, #c8dd3a);
+}
+.maple-ui-caption-btn--green:hover:not(:disabled) {
+  background: linear-gradient(#e8ea66, #9fba25 55%, #d6eb4a);
+}
+.maple-ui-caption-btn--green:active:not(:disabled) {
+  background: linear-gradient(#a8b82a, #778f10 55%, #99b020);
+}
+.maple-ui-caption-btn--green:disabled {
+  color: #e8e8e8;
+  background: linear-gradient(#aaaaaa, #bbbbbb 50%, #cccccc);
+}

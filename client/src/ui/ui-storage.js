@@ -4,7 +4,8 @@ import { replaceIcons, drawItemCount } from "./ui-icons.js";
 import { itemTooltip } from "./ui-tooltip.js";
 import { inventoryType } from "../items/inventory-model.js";
 import { t } from "../online/i18n.js";
-import { captionWindowTitle } from "./ui-caption.js";
+import { captionWindowTitle, drawRegionCaption } from "./ui-caption.js";
+import { captionButton } from "./ui-caption-button.js";
 
 // Original007c618e/007c77ee/007c7c56: Trunk463x318, left5/right4 rows, step40.
 const COLUMNS = Object.freeze({
@@ -49,6 +50,7 @@ class StorageView {
     this.balance = label(this.header, "", { x: 290, y: 296, width: 128 });
     this.saved = label(this.header, "", { x: 66, y: 296, width: 124 });
     this.balance.style.textAlign = this.saved.style.textAlign = "right";
+    this.mesosLabels();
     this.controls();
     this.tabs();
     this.columns = {
@@ -88,19 +90,54 @@ class StorageView {
     }
   }
 
+  // 台版繁中：backgrnd 兩個「mesos」單位燒字 → 楓幣。量 v83 bbox（左 x194-226、右 x424-456，y295-307），
+  // 白底蓋塊（欄位白區）涵蓋整段後疊灰字；文字層遷移、非貼文字寬。
+  mesosLabels() {
+    for (const x of [192, 422]) {
+      drawRegionCaption(this.header, {
+        x,
+        y: 294,
+        width: 37,
+        height: 14,
+        text: t.storage.mesoLabel,
+        bg: "#ffffff",
+        color: "#667788",
+        align: "center",
+        size: 11,
+      });
+    }
+  }
+
   controls() {
-    const rows = [
-      ["BtExit", 154, 15, t.storage.exit, null],
-      ["BtGet", 154, 35, t.storage.retrieve, "withdraw"],
-      ["BtPut", 384, 15, t.storage.store, "deposit"],
-      ["BtSort", 154, 55, t.storage.arrange, "sort"],
+    // 台版繁中文字層：4 個文字鈕改 captionButton（DOM 字框鈕疊 v83 燒字面，字自適應），
+    // 取色自 v83 Trunk 鈕面：EXIT 黃綠→green、TAKE OUT/STORE 橘→amber、ARRANGE ITEM 藍→blue。
+    const textButtons = [
+      [154, 15, 70, "green", t.storage.exit, null],
+      [154, 35, 70, "amber", t.storage.retrieve, "withdraw"],
+      [384, 15, 70, "amber", t.storage.store, "deposit"],
+      [154, 55, 71, "blue", t.storage.arrange, "sort"],
+    ];
+    for (const [x, y, width, variant, title, kind] of textButtons) {
+      const button = captionButton(this.panel, {
+        x,
+        y,
+        width,
+        height: 18,
+        variant,
+        label: title,
+        ariaLabel: title,
+        action: () => (kind ? this.execute(kind) : this.storage.close()),
+      });
+      this.buttons.push({ button, kind });
+    }
+    // 金幣圖示鈕（BtOutCoin/BtInCoin，純紅箭+金幣、無字）語言中立：維持 v83 sprite，aria 走 t.storage。
+    for (const [path, x, y, title, kind] of [
       ["BtOutCoin", 5, 294, t.storage.withdrawMeso, "withdraw-meso"],
       ["BtInCoin", 236, 294, t.storage.depositMeso, "deposit-meso"],
-    ];
-    for (const [path, x, y, title, kind] of rows) {
+    ]) {
       const button = this.panel.button(`Trunk/${path}`, x, y, {
         label: title,
-        action: () => (kind ? this.execute(kind) : this.storage.close()),
+        action: () => this.execute(kind),
       });
       this.buttons.push({ button, kind });
     }
@@ -133,22 +170,19 @@ class StorageView {
     const edges = Array.from({ length: index === 4 ? 2 : 3 }, (_, state) =>
       this.tabPart(`Tab3/${edge}${state}`, x + width, index === 4 ? 6 : 12),
     );
-    const labels = ["disabled", "enabled"].map((state) => {
-      const path = `Trunk/Tab/${state}/${index}`,
-        asset = this.panel.assets[path];
-      return this.panel.image(
-        path,
-        x + Math.trunc((width - asset.width) / 2),
-        92 + Math.trunc((21 - asset.height) / 2),
-      );
-    });
+    // 台版繁中文字層：不畫 v83 Trunk/Tab 燒字標籤（Equip/Use/…），改畫 DOM 繁中置中於分頁；
+    // active/inactive 由 drawTabs 切字色。Storage 自有分頁機制，不碰別窗。
+    const tabLabel = this.panel.text(TAB_NAMES[index], x, 92, width);
+    tabLabel.style.cssText +=
+      "height:21px;display:flex;align-items:center;justify-content:center;" +
+      "font:bold 11px Arial,sans-serif;white-space:nowrap;pointer-events:none;";
     const button = this.panel.hit(
       TAB_NAMES[index],
       { x, y: 92, width, height: 21 },
       { click: () => this.selectTab(index) },
     );
     button.setAttribute("role", "tab");
-    return { index, sprites, edges, labels, button };
+    return { index, sprites, edges, label: tabLabel, button };
   }
 
   selectTab(index) {
@@ -165,9 +199,9 @@ class StorageView {
       const active = tab.index === -1 ? this.tab === 0 : this.tab === tab.index;
       for (let state = 0; state < 2; state++) {
         tab.sprites[state].container.visible = Number(active) === state;
-        if (tab.labels) {
-          tab.labels[state].container.visible = Number(active) === state;
-        }
+      }
+      if (tab.label) {
+        tab.label.style.color = active ? "#ffffff" : "#8f9ba9";
       }
       if (tab.edges) {
         const edgeState = active ? 1 : this.tab === tab.index + 1 ? 2 : 0;

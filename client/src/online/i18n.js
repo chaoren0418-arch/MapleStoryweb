@@ -493,11 +493,13 @@ export const t = {
 
   // 倉庫 (ui-storage.js, npc-storage-presentation.js)
   storage: {
-    tabs: ["裝備", "消耗", "設置", "其他", "現金"],
+    // 分頁/按鈕可見字抽自台版 v113 Trunk 燒字（忠於台版 v113 倉庫，見 ui-localization-inventory）。
+    tabs: ["裝備", "消耗", "裝飾", "其他", "特殊"],
     exit: "離開倉庫",
-    retrieve: "取出物品",
-    store: "存放物品",
-    arrange: "整理倉庫",
+    retrieve: "領取道具",
+    store: "保管道具",
+    arrange: "道具排序",
+    mesoLabel: "楓幣",
     withdrawMeso: "取出楓幣",
     depositMeso: "存入楓幣",
     withdraw: "取出",
