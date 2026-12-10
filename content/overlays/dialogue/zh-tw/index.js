@@ -129,7 +129,6 @@ import npc20002 from "./npc-20002.js";
 import npc20100 from "./npc-20100.js";
 import npc1002001 from "./npc-1002001.js";
 import npc1002101 from "./npc-1002101.js";
-import npc1002102 from "./npc-1002102.js";
 import npc1002103 from "./npc-1002103.js";
 import npc1002104 from "./npc-1002104.js";
 import npc1010100 from "./npc-1010100.js";
@@ -281,7 +280,6 @@ export const DIALOGUE_OVERLAYS = [
   // batch 6 — 維多利亞島城鎮無腳本 default-talk NPC
   { id: "npc-1002001", name: "特奧(維多利亞港)", definition: npc1002001 },
   { id: "npc-1002101", name: "坤(維多利亞港)", definition: npc1002101 },
-  { id: "npc-1002102", name: "伊爾斯(維多利亞港)", definition: npc1002102 },
   { id: "npc-1002103", name: "領袖阿爾(維多利亞港)", definition: npc1002103 },
   { id: "npc-1002104", name: "特魯(維多利亞港)", definition: npc1002104 },
   { id: "npc-1010100", name: "麗娜(弓箭手村)", definition: npc1010100 },
