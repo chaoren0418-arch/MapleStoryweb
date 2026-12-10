@@ -76,3 +76,33 @@ test("Victoria-island town NPCs carry the verbatim Taiwan v113 lines", () => {
   ); // 勇士之村 酋長
   expect(firstText(byId.get(1052000))).toBe("啊~ 真沒意思~"); // 墮落城市 阿勒斯
 });
+
+test("all-world sweep NPCs carry the verbatim Taiwan v113 lines", () => {
+  const firstText = (def) =>
+    (
+      def.lines.find((l) => l?.text) ??
+      def.actions.flatMap((a) => a.lines).find((l) => l?.text)
+    )?.text;
+  const byId = new Map(
+    NPC_SPEECH_OVERLAYS.map((row) => [
+      row.definition.target.id,
+      row.definition,
+    ]),
+  );
+  // One representative per newly-covered region, copied verbatim from v113
+  // String.wz Npc.img speak (the generator mirrors the GMS v83 manifest keys).
+  const cases = {
+    2012000: "買了票，才能乘坐開往維多利亞的船！", // 售票員(船塢/奧爾比斯航線)
+    2030000: "你最好不要進去，這裡不是什麼人都可以進去的。", // 傑夫(冰原雪域/艾納斯)
+    2050004: "你有要托管的東西嗎？", // 倉庫之地 庫保(水世界)
+    2070000: "凡是託給我的東西我都會記錄下來，所以請你放心~", // 倉庫 魯老闆(武陵桃園)
+    2080000: "強化武器是我的專長…  可以給我試試看~", // 摩斯(娜希沙漠)
+    2101000: "讓你欣賞一下出色的舞蹈。敬請期待吧。", // 西琳
+    2060004: "我所調配的藥水是天下第一的喔！", // 安納斯
+    9201000: "處理寶石時需要格外小心~", // 慕尼(共用)
+    9270061: "椰子殼的用途廣泛，讓我們盡情利用它吧！", // 村長米列克
+  };
+  for (const [id, text] of Object.entries(cases)) {
+    expect(firstText(byId.get(Number(id)))).toBe(text);
+  }
+});

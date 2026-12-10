@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseFlags } from "./source-options.js";
 
+const MAX_ALL_MAPS = 4096;
+
 // Generate zh-TW ambient NPC-speech overlays from Taiwan v113 source strings.
 //
 // An ambient-speech overlay is a POSITIONAL override of the extracted English
@@ -62,6 +64,18 @@ export function buildSpeechOverlay(id, speech, speakText) {
     lines,
     actions: keptActions,
   };
+}
+
+/** Every map id present in the generated catalog, unpadded, ascending. */
+export function readCatalogMapIds(catalogDir) {
+  const catalog = JSON.parse(
+    readFileSync(resolve(catalogDir, "catalog.json"), "utf8"),
+  );
+  const ids = Object.keys(catalog.maps ?? {}).map((key) => String(Number(key)));
+  if (!ids.length || ids.length > MAX_ALL_MAPS) {
+    throw new Error(`Catalog map count out of range (0<n<=${MAX_ALL_MAPS})`);
+  }
+  return ids.sort((a, b) => Number(a) - Number(b));
 }
 
 /** Collect every npc template bearing a speech record across the named maps. */
@@ -159,13 +173,16 @@ export default {
 
 const USAGE =
   "bun client/tools/npc-speech-overlays.js --catalog GENERATED_DIR \\\n" +
-  "  --tms-strings TMS.json --maps 0,1,2,3 --out-dir content/overlays/npc-speech/zh-tw \\\n" +
-  "  [--report] [--force]\n" +
+  "  --tms-strings TMS.json (--maps 0,1,2,3 | --all-maps) \\\n" +
+  "  --out-dir content/overlays/npc-speech/zh-tw [--report] [--force] [--update-index]\n" +
   "Generates zh-TW ambient NPC-speech overlays from Taiwan v113 source strings.\n" +
   "--catalog: a generated extraction dir (catalog.json + maps/) for the speech structure.\n" +
   "--tms-strings: tms-strings.js output JSON (Npc.img records' speak keys).\n" +
   "--maps: comma-separated map ids to scan for placed NPCs.\n" +
+  "--all-maps: scan every map in the catalog (whole world); supersedes --maps.\n" +
   "--out-dir: overlay output dir; existing npc-speech-<id>.js files are kept unless --force.\n" +
+  "--update-index: append newly-written overlays to index.js (preserves existing rows).\n" +
+  "--label: batch comment used by --update-index (default: today + 'all-world sweep').\n" +
   "--report: scan and print only; write nothing.";
 
 /** Parse and bound the --maps list into padded-free string ids. */
@@ -216,6 +233,42 @@ async function generateOverlays(flags, mapIds) {
   return result;
 }
 
+/**
+ * Append newly-written overlays to the catalogue index.js, preserving every
+ * existing import and registration. New rows go in one dated batch block so an
+ * all-world run registers itself without hand-editing or reordering prior work.
+ * Ids already registered are skipped (idempotent). Returns the appended ids.
+ */
+export async function updateIndex(outDir, written, label) {
+  const indexPath = resolve(outDir, "index.js");
+  let source = readFileSync(indexPath, "utf8");
+  const registered = new Set(
+    [...source.matchAll(/id:\s*"npc-speech-(\d+)"/g)].map((m) => m[1]),
+  );
+  const fresh = written.filter(({ id }) => !registered.has(String(id)));
+  if (!fresh.length) return [];
+  const imports = fresh
+    .map(({ id }) => `import npcSpeech${id} from "./npc-speech-${id}.js";`)
+    .join("\n");
+  const entries = fresh
+    .map(
+      ({ id, name }) =>
+        `  { id: "npc-speech-${id}", name: "${esc(name)}(浮動對話)", definition: npcSpeech${id} },`,
+    )
+    .join("\n");
+  const importBlock = `// batch — ${label}\n${imports}\n`;
+  const entryBlock = `  // batch — ${label}\n${entries}\n`;
+  const exportAnchor = "\nexport const NPC_SPEECH_OVERLAYS = [";
+  const closeAnchor = "\n];\n";
+  if (!source.includes(exportAnchor) || !source.endsWith(closeAnchor)) {
+    throw new Error("index.js shape not recognised; refusing to edit");
+  }
+  source = source.replace(exportAnchor, `\n${importBlock}${exportAnchor}`);
+  source = source.replace(closeAnchor, `${entryBlock}];\n`);
+  await Bun.write(indexPath, source);
+  return fresh.map(({ id }) => id);
+}
+
 /** Print the coverage summary and an index.js registration snippet. */
 function printSummary(
   mapIds,
@@ -247,20 +300,43 @@ async function main() {
     catalog: { type: "string" },
     "tms-strings": { type: "string" },
     maps: { type: "string" },
+    "all-maps": { type: "boolean", default: false },
     "out-dir": { type: "string" },
     report: { type: "boolean", default: false },
     force: { type: "boolean", default: false },
+    "update-index": { type: "boolean", default: false },
+    label: { type: "string" },
     help: { type: "boolean", default: false },
   });
   const missing =
-    !flags.catalog || !flags["tms-strings"] || !flags.maps || !flags["out-dir"];
+    !flags.catalog ||
+    !flags["tms-strings"] ||
+    (!flags.maps && !flags["all-maps"]) ||
+    !flags["out-dir"];
   if (flags.help || missing) {
     console.log(USAGE);
     if (!flags.help) process.exitCode = 1;
     return;
   }
-  const mapIds = parseMapIds(flags.maps);
-  printSummary(mapIds, flags.report, await generateOverlays(flags, mapIds));
+  const mapIds = flags["all-maps"]
+    ? readCatalogMapIds(resolve(flags.catalog))
+    : parseMapIds(flags.maps);
+  const result = await generateOverlays(flags, mapIds);
+  await maybeUpdateIndex(flags, result);
+  printSummary(flags["all-maps"] ? ["<all>"] : mapIds, flags.report, result);
+}
+
+/** Register newly-written overlays in index.js when --update-index is set. */
+async function maybeUpdateIndex(flags, result) {
+  if (!flags["update-index"] || flags.report) return;
+  const label =
+    flags.label ?? `${new Date().toISOString().slice(0, 10)} all-world sweep`;
+  const appended = await updateIndex(
+    resolve(flags["out-dir"]),
+    result.written,
+    label,
+  );
+  console.log(`  index.js: registered ${appended.length} new overlays`);
 }
 
 if (import.meta.main) await main();

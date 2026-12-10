@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   buildSpeechOverlay,
+  readCatalogMapIds,
   renderOverlayModule,
+  updateIndex,
 } from "../tools/npc-speech-overlays.js";
 
 // Pure-transform coverage for the ambient-speech overlay generator: no WZ or
@@ -84,6 +89,48 @@ test("renders a valid overlay module annotated by speak key", () => {
   expect(module).toContain('{ text: "零" }, // n0');
   expect(module).toContain("// angry");
   expect(module).toContain("export default {");
+});
+
+test("readCatalogMapIds returns every map id unpadded and ascending", () => {
+  const dir = mkdtempSync(join(tmpdir(), "npc-speech-catalog-"));
+  writeFileSync(
+    join(dir, "catalog.json"),
+    JSON.stringify({
+      maps: { "000000003": 1, 100000000: 1, "000000002": 1 },
+    }),
+  );
+  expect(readCatalogMapIds(dir)).toEqual(["2", "3", "100000000"]);
+});
+
+test("updateIndex appends new rows and leaves existing ones untouched", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "npc-speech-index-"));
+  const original =
+    'import npcSpeech2101 from "./npc-speech-2101.js";\n' +
+    "\nexport const NPC_SPEECH_OVERLAYS = [\n" +
+    '  { id: "npc-speech-2101", name: "希娜(浮動對話)", definition: npcSpeech2101 },\n' +
+    "];\n";
+  const indexPath = join(dir, "index.js");
+  writeFileSync(indexPath, original);
+  // 2101 already registered → skipped; 2100 appended once.
+  const first = await updateIndex(
+    dir,
+    [
+      { id: 2101, name: "希娜" },
+      { id: 2100, name: "莎麗" },
+    ],
+    "demo",
+  );
+  expect(first).toEqual([2100]);
+  const after = readFileSync(indexPath, "utf8");
+  expect(after).toContain('{ id: "npc-speech-2101"'); // preserved
+  expect(after).toContain('import npcSpeech2100 from "./npc-speech-2100.js";');
+  expect(after).toContain('{ id: "npc-speech-2100", name: "莎麗(浮動對話)"');
+  expect(after).toContain("// batch — demo");
+  expect(after.endsWith("];\n")).toBe(true);
+  // Idempotent: re-running registers nothing new.
+  expect(await updateIndex(dir, [{ id: 2100, name: "莎麗" }], "demo")).toEqual(
+    [],
+  );
 });
 
 test("escapes quotes and backslashes in rendered text", () => {
