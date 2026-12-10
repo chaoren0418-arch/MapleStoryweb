@@ -4,6 +4,7 @@ import { compileMob } from "./compile-mob.js";
 import { compileQuest } from "./compile-quest.js";
 import { compileDrops } from "./compile-drops.js";
 import { compileDialogue } from "./compile-dialogue.js";
+import { compileNpcSpeech } from "./compile-npc-speech.js";
 import { imageAppearance } from "./appearance.js";
 import {
   definitionReferences,
@@ -107,6 +108,7 @@ export class ContentService {
       runtime = compileDrops(row, dependencies, registry);
     }
     if (row.kind === "dialogue") runtime = compileDialogue(row, registry);
+    if (row.kind === "npc-speech") runtime = compileNpcSpeech(row);
     runtime.schemaVersion = 1;
     runtime.identity = {
       projectId: row.projectId,

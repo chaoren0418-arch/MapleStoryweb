@@ -16,6 +16,7 @@ import { validateMap } from "./map-definition.js";
 import { validateQuest } from "./quest-definition.js";
 import { validateDropDefinition } from "./drop-definition.js";
 import { validateDialogueDefinition } from "./dialogue-definition.js";
+import { validateNpcSpeechDefinition } from "./npc-speech-definition.js";
 
 export const CONTENT_KINDS = Object.freeze([
   "map",
@@ -23,6 +24,7 @@ export const CONTENT_KINDS = Object.freeze([
   "quest",
   "drops",
   "dialogue",
+  "npc-speech",
 ]);
 const STATS = [
   "maxHP",
@@ -48,6 +50,7 @@ export function validateDefinition(kind, value) {
   if (kind === "quest") validateQuest(value);
   if (kind === "drops") validateDropDefinition(value);
   if (kind === "dialogue") validateDialogueDefinition(value);
+  if (kind === "npc-speech") validateNpcSpeechDefinition(value);
   return structuredClone(value);
 }
 

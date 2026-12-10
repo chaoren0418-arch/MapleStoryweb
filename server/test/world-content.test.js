@@ -18,6 +18,7 @@ import {
   originalFixture,
   dropsDefinition,
   dialogueDefinition,
+  npcSpeechDefinition,
 } from "../../content/test/fixtures.js";
 import {
   applyWorldContent,
@@ -114,13 +115,28 @@ export async function seedWorldContent(service, original) {
     name: "Snail table",
     definition: dropsDefinition(),
   });
+  const { dialogue, speech } = await seedConversations(service, original);
+  return { mob, map, quest, drops, dialogue, speech };
+}
+
+async function seedConversations(service, original) {
   const dialogue = await saveAndPublish(service, original, {
     id: "guide",
     kind: "dialogue",
     name: "Guide",
     definition: dialogueDefinition(),
   });
-  return { mob, map, quest, drops, dialogue };
+  const speech = await saveAndPublish(service, original, {
+    id: "chatter",
+    kind: "npc-speech",
+    name: "Chatter",
+    definition: npcSpeechDefinition({
+      source: "original",
+      kind: "npc",
+      id: 1012108,
+    }),
+  });
+  return { dialogue, speech };
 }
 
 function releaseInput(expectedGeneration = 0) {
@@ -131,6 +147,7 @@ function releaseInput(expectedGeneration = 0) {
       { id: "hunt", revision: 1 },
       { id: "snail-drops", revision: 1 },
       { id: "guide", revision: 1 },
+      { id: "chatter", revision: 1 },
     ],
     expectedGeneration,
     operationId: crypto.randomUUID(),
@@ -150,6 +167,11 @@ async function checkReleasedWorld(context) {
   expect(content.catalog.dialogues["1012108"]).toEqual({
     start: 0,
     nodes: dialogueDefinition().nodes,
+  });
+  const speech = npcSpeechDefinition();
+  expect(content.catalog.npcSpeech["1012108"]).toEqual({
+    lines: speech.lines,
+    actions: speech.actions,
   });
   const field = await world.fieldFor(map.runtimeId);
   expect(
@@ -193,7 +215,7 @@ test.skipIf(!process.env.OPENMS_TEST_DATABASE_URL)(
         const input = releaseInput();
         const status = await activation.activate("author", input, () => {});
         expect(status.generation).toBe(1);
-        expect(status.selection).toHaveLength(5);
+        expect(status.selection).toHaveLength(6);
         await checkReleasedWorld({
           original,
           content,
@@ -232,6 +254,7 @@ function overlayFixture() {
     mobNames: {},
     drops: {},
     dialogues: {},
+    npcSpeech: {},
   };
 }
 
@@ -307,6 +330,52 @@ test("world release replaces original conversations and retains other sections",
   expect(applyWorldContent(base, overlayFixture()).dialogues).toEqual(
     base.dialogues,
   );
+});
+
+test("world release seats ambient NPC speech and admits only bounded records", () => {
+  const base = baseCatalog();
+  const record = {
+    lines: [{ text: "今天的天氣真不錯～" }, null],
+    actions: [{ lines: [{ text: "噗嗤～！" }] }],
+  };
+  const applied = applyWorldContent(base, {
+    ...overlayFixture(),
+    npcSpeech: { 2101: record },
+  });
+  expect(applied.npcSpeech["2101"]).toEqual(record);
+  expect(base.npcSpeech).toBeUndefined();
+  expect(applyWorldContent(base, overlayFixture()).npcSpeech).toEqual({});
+  // The admitter mirrors validateNpcSpeechDefinition: reject a non-{text} line,
+  const overLong = { lines: [{ text: "x".repeat(257) }], actions: [] };
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcSpeech: { 2101: overLong },
+    }),
+  ).toThrow("Invalid NPC speech line");
+  // an oversized action table,
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcSpeech: {
+        2101: { lines: [], actions: new Array(17).fill({ lines: [] }) },
+      },
+    }),
+  ).toThrow("Invalid NPC speech overlay record");
+  // a stray field on the record,
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcSpeech: { 2101: { ...record, extra: 1 } },
+    }),
+  ).toThrow("Invalid NPC speech overlay record");
+  // and a padded (non-target) key.
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcSpeech: { "0002101": record },
+    }),
+  ).toThrow("Invalid world content target identity");
 });
 
 test("world release still rejects overriding an original map identity", () => {

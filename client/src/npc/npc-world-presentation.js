@@ -54,8 +54,11 @@ export class NpcWorldPresentation {
       if (this.destroyed) {
         throw new Error("NPC field was destroyed during preparation");
       }
+      const npcSpeech = catalog.npcSpeech ?? {};
       for (const slot of this.life.slots) {
-        if (slot.record.kind === "npc") this.createSlot(slot, record.speech);
+        if (slot.record.kind === "npc") {
+          this.createSlot(slot, record.speech, npcSpeech);
+        }
       }
       this.ready = true;
       this.refreshQuests();
@@ -70,7 +73,7 @@ export class NpcWorldPresentation {
     }
   }
 
-  createSlot(life, skin) {
+  createSlot(life, skin, npcSpeech) {
     const marker = new EntityAnimation(
       this.markers.manifest.entities[0],
       this.markers.textures,
@@ -103,32 +106,46 @@ export class NpcWorldPresentation {
     ) {
       return;
     }
+    // An ambient-speech overlay (catalog.npcSpeech) carries 繁中 text for this
+    // NPC; its lines replace the extracted manifest text at the same index. The
+    // overlay keys by the unpadded numeric NPC id (the same key resolveNpcRoute
+    // uses for catalog.dialogues), so normalise the padded manifest originalId.
+    this.prepareSpeech(
+      slot,
+      skin,
+      authored,
+      npcSpeech?.[Number(life.template.originalId)],
+    );
+  }
+
+  prepareSpeech(slot, skin, authored, override) {
     slot.actions = authored.actions.map((action) => ({ ...action, lines: [] }));
     const hasSpeech =
       authored.lines.length ||
       authored.actions.some((action) => action.lines.length);
-    if (hasSpeech) {
-      slot.speech = new SpeechBubbles(this.options.app, this.options.services);
-      slot.speech.setScene(this.scene);
-      slot.speech.prepareNpc(this.skin, skin);
-      slot.lines = this.prepareLines(slot.speech, authored.lines);
-      for (let index = 0; index < authored.actions.length; index++) {
-        slot.actions[index].lines = this.prepareLines(
-          slot.speech,
-          authored.actions[index].lines,
-        );
-      }
+    if (!hasSpeech) return;
+    slot.speech = new SpeechBubbles(this.options.app, this.options.services);
+    slot.speech.setScene(this.scene);
+    slot.speech.prepareNpc(this.skin, skin);
+    slot.lines = this.prepareLines(slot.speech, authored.lines, override?.lines);
+    for (let index = 0; index < authored.actions.length; index++) {
+      slot.actions[index].lines = this.prepareLines(
+        slot.speech,
+        authored.actions[index].lines,
+        override?.actions?.[index]?.lines,
+      );
     }
   }
 
-  prepareLines(speech, lines) {
+  prepareLines(speech, lines, overrides) {
     this.utterances += lines.length;
     if (this.utterances > MAX_UTTERANCES) {
       throw new Error("NPC utterance budget exceeded");
     }
-    return lines.map((line) =>
-      line.text ? speech.prepareUtterance(line.text) : null,
-    );
+    return lines.map((line, index) => {
+      const text = overrides?.[index]?.text ?? line.text;
+      return text ? speech.prepareUtterance(text) : null;
+    });
   }
 
   randomUint() {
