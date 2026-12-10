@@ -499,7 +499,9 @@ export const t = {
     retrieve: "領取道具",
     store: "保管道具",
     arrange: "道具排序",
-    mesoLabel: "楓幣",
+    // meso 欄位燒字：台版 v113 Trunk backgrnd 此格原字為「金幣」(非「楓幣」)，忠於台版原燒字。
+    // 註：遊戲貨幣通名為「楓幣」(見下方提示/aria)，台版獨在此舊倉庫 UI 燒「金幣」，屬台版本身用詞不一。
+    mesoLabel: "金幣",
     withdrawMeso: "取出楓幣",
     depositMeso: "存入楓幣",
     withdraw: "取出",
