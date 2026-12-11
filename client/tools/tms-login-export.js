@@ -64,6 +64,39 @@ const CHARINFO = {
   h: 115,
 };
 
+// ── 創建角色畫面的燒字標籤（NewChar，需 --gms 以 v83 為合成底，輸出與 v83 同尺寸）──
+// swapImageArt 以尺寸差置中吸收；輸出與 v83 原圖同尺寸 → 零位移、就地換貼圖，版面不動。
+// 台版 v113 NewChar 與 v83 同為 pre-BB 結構（實測 Login.img/NewChar 同在），但部分子元素
+// 尺寸不同：charName 201x224 兩版全等（整張換）；charSet 面板框尺寸不同（只合成標題帶）；
+// avatarSel 行寬 200(v83) vs 160(v113)（只合成左側標籤框）。台版缺的標籤保留英文。
+const CHARNAME = { path: "NewChar/charName", key: "charName", w: 201, h: 224 };
+// charSet 標題帶「設定角色」：v83 225x377、v113 201x320。以 v83 為底，只覆蓋頂部棕色
+// 標題帶（v113 比 v83 高 2px，故來源 y43→放到 v83 y45）；不碰較窄的 v113 內框與內裝。
+const CHARSET = {
+  path: "NewChar/charSet",
+  key: "charSet",
+  w: 225,
+  h: 377,
+  tmsW: 201,
+  tmsH: 320,
+  bandX: 6,
+  srcY: 43,
+  srcH: 46,
+  dstY: 45,
+  tmsRightFrame: 13, // 去掉 v113 右側框釘
+};
+// avatarSel 行：v83 索引 → v113 索引（台版只有 6 行；髮色/膚色/性別 v113 無 → 保留英文）。
+// 以 v83 行為底，只貼 v113 左側標籤框（x0..66，涵蓋 v113 中文字 + 標籤框，不進 v83 數值區 x72）。
+const AVATAR_ROW_MAP = [
+  [0, 0], // 臉部
+  [1, 1], // 髮型
+  [4, 2], // 上衣
+  [5, 3], // 褲裙
+  [6, 4], // 鞋子
+  [7, 5], // 武器
+];
+const AVATAR_ROW = { w: 200, h: 17, tmsW: 160, boxW: 66 };
+
 // ── PNG 編碼（RGBA → 8-bit RGBA PNG，無過濾、zlib）。無相依、確定性。 ──
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -223,16 +256,174 @@ function exportCharInfo(root, images, report) {
   report.exported.push(`${CHARINFO.path} → images.${CHARINFO.key} (${w}x${h})`);
 }
 
+/** Decode a Canvas leaf to RGBA; null when the path is absent or not a Canvas. */
+function decodeAt(root, path) {
+  const node = canvasAt(root, path);
+  return node ? decodeCanvas(node) : null;
+}
+
+/** Overwrite dst with src's rect {sx,sy,w,h} placed at {dx,dy}; clips to dst bounds. */
+export function blit(dst, src, { sx, sy, w, h, dx, dy }) {
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const tx = dx + x;
+      const ty = dy + y;
+      if (tx < 0 || ty < 0 || tx >= dst.width || ty >= dst.height) continue;
+      const si = ((sy + y) * src.width + (sx + x)) * 4;
+      const di = (ty * dst.width + tx) * 4;
+      dst.rgba[di] = src.rgba[si];
+      dst.rgba[di + 1] = src.rgba[si + 1];
+      dst.rgba[di + 2] = src.rgba[si + 2];
+      dst.rgba[di + 3] = src.rgba[si + 3];
+    }
+  }
+}
+
+export function cloneDecoded(d) {
+  return {
+    width: d.width,
+    height: d.height,
+    rgba: new Uint8ClampedArray(d.rgba),
+  };
+}
+
+function imageEntry(decoded) {
+  const png = encodePng(decoded.width, decoded.height, decoded.rgba);
+  return {
+    w: decoded.width,
+    h: decoded.height,
+    png: `data:image/png;base64,${png.toString("base64")}`,
+  };
+}
+
+/** 台版 charName「角色名稱」整張（v113 201x224 與 v83 全等 → 零位移換整張）。 */
+function exportCharName(tmsRoot, images, report) {
+  const d = decodeAt(tmsRoot, CHARNAME.path);
+  if (!d) {
+    report.missing.push(CHARNAME.path);
+    return;
+  }
+  if (d.width !== CHARNAME.w || d.height !== CHARNAME.h) {
+    report.skipped.push(
+      `${CHARNAME.path} (v113 ${d.width}x${d.height} != v83 ${CHARNAME.w}x${CHARNAME.h})`,
+    );
+    return;
+  }
+  images[CHARNAME.key] = imageEntry(d);
+  report.exported.push(`${CHARNAME.path} → images.${CHARNAME.key} (整張)`);
+}
+
+/** charSet：v83 為底，只覆蓋頂部標題帶（台版「設定角色」），輸出 v83 尺寸。需 --gms。
+ * base 為已在預設 IV 下解碼的 v83 RGBA（v83 canvas 用 GMS keystream，不可在 v113 scope 解）。 */
+function exportCharSet(base, tmsRoot, images, report) {
+  const tms = decodeAt(tmsRoot, CHARSET.path);
+  if (!base || !tms) {
+    report.missing.push(CHARSET.path);
+    return;
+  }
+  if (
+    base.width !== CHARSET.w ||
+    base.height !== CHARSET.h ||
+    tms.width !== CHARSET.tmsW ||
+    tms.height !== CHARSET.tmsH
+  ) {
+    report.skipped.push(
+      `${CHARSET.path} (v83 ${base.width}x${base.height} / v113 ${tms.width}x${tms.height} 與預期不符)`,
+    );
+    return;
+  }
+  const out = cloneDecoded(base);
+  blit(out, tms, {
+    sx: CHARSET.bandX,
+    sy: CHARSET.srcY,
+    w: tms.width - CHARSET.bandX - CHARSET.tmsRightFrame,
+    h: CHARSET.srcH,
+    dx: CHARSET.bandX,
+    dy: CHARSET.dstY,
+  });
+  images[CHARSET.key] = imageEntry(out);
+  report.exported.push(`${CHARSET.path} → images.${CHARSET.key} (標題帶合成)`);
+}
+
+/** avatarSel：v83 行為底，貼 v113 左側標籤框。鍵為 v83 行索引。需 --gms。
+ * gmsBases 為已在預設 IV 下解碼的 v83 行 RGBA（對應 AVATAR_ROW_MAP 順序）。 */
+function exportAvatarRows(gmsBases, tmsRoot, images, report) {
+  const rows = Object.create(null);
+  for (let i = 0; i < AVATAR_ROW_MAP.length; i++) {
+    const [v83Index, tmsIndex] = AVATAR_ROW_MAP[i];
+    const base = gmsBases[i];
+    const tms = decodeAt(tmsRoot, `NewChar/avatarSel/${tmsIndex}/normal`);
+    const path = `NewChar/avatarSel/${v83Index}`;
+    if (!base || !tms) {
+      report.missing.push(path);
+      continue;
+    }
+    if (
+      base.width !== AVATAR_ROW.w ||
+      base.height !== AVATAR_ROW.h ||
+      tms.width !== AVATAR_ROW.tmsW ||
+      tms.height !== AVATAR_ROW.h
+    ) {
+      report.skipped.push(
+        `${path} (v83 ${base.width}x${base.height} / v113 ${tms.width}x${tms.height} 與預期不符)`,
+      );
+      continue;
+    }
+    const out = cloneDecoded(base);
+    blit(out, tms, {
+      sx: 0,
+      sy: 0,
+      w: AVATAR_ROW.boxW,
+      h: AVATAR_ROW.h,
+      dx: 0,
+      dy: 0,
+    });
+    rows[String(v83Index)] = imageEntry(out);
+    report.exported.push(
+      `${path} → images.avatarRows.${v83Index} (標籤框合成)`,
+    );
+  }
+  if (Object.keys(rows).length) images.avatarRows = rows;
+}
+
+/**
+ * 合成並輸出創建角色畫面標籤覆蓋（charName/charSet/avatarSel）。
+ * v83 canvas 以 GMS keystream 解碼，須在預設 IV（非 v113 scope）下先解好 base，再進
+ * v113 scope 解台版並合成；合成本身是純陣列運算、與 IV 無關。
+ */
+function exportCreateScreens({ uiWz, gmsWz, version, iv, images, report }) {
+  const gmsRoot = openImage(gmsWz, 83, null, "Login.img");
+  const tmsRoot = withWzIV(iv, () => openImage(uiWz, version, iv, "Login.img"));
+  if (!tmsRoot || !gmsRoot) {
+    report.missing.push("Login.img for create-screen composite");
+    return;
+  }
+  const gmsCharSet = decodeAt(gmsRoot, CHARSET.path);
+  const gmsRows = AVATAR_ROW_MAP.map(([v83Index]) =>
+    decodeAt(gmsRoot, `NewChar/avatarSel/${v83Index}/normal`),
+  );
+  withWzIV(iv, () => {
+    exportCharName(tmsRoot, images, report);
+    exportCharSet(gmsCharSet, tmsRoot, images, report);
+    exportAvatarRows(gmsRows, tmsRoot, images, report);
+  });
+}
+
 export function exportTmsLogin({
   source,
+  gms = null,
   version = DEFAULT_VERSION,
   iv = DEFAULT_IV,
 }) {
   const uiWz = resolveUiWz(source);
   if (!existsSync(uiWz)) throw new Error(`TMS UI.wz not found at ${uiWz}`);
+  const gmsWz = gms ? resolveUiWz(gms) : null;
+  if (gmsWz && !existsSync(gmsWz)) {
+    throw new Error(`GMS UI.wz not found at ${gmsWz}`);
+  }
   const buttons = Object.create(null);
   const images = Object.create(null);
-  const report = { exported: [], missing: [] };
+  const report = { exported: [], missing: [], skipped: [] };
 
   for (const [imageName, spec] of [
     ["Login.img", LOGIN_BUTTONS],
@@ -252,11 +443,18 @@ export function exportTmsLogin({
     });
   }
 
+  // 創建角色畫面標籤（charName/charSet/avatarSel）需同時讀 v83（合成底）→ 要 --gms。
+  if (gmsWz) {
+    exportCreateScreens({ uiWz, gmsWz, version, iv, images, report });
+  }
+
   report.exported.sort();
   report.missing.sort();
+  report.skipped.sort();
   return {
     schemaVersion: 2,
     source: `${source} (TMS v${version})`,
+    gms: gms ?? null,
     iv,
     version,
     buttons,
@@ -268,6 +466,7 @@ export function exportTmsLogin({
 async function main() {
   const flags = parseFlags(process.argv.slice(2), {
     source: { type: "string" },
+    gms: { type: "string" },
     out: { type: "string" },
     version: { type: "string", default: String(DEFAULT_VERSION) },
     iv: { type: "string", default: DEFAULT_IV },
@@ -275,10 +474,12 @@ async function main() {
   });
   if (flags.help || !flags.source || !flags.out) {
     console.log(
-      "bun client/tools/tms-login-export.js --source DIR --out FILE [--version 113] [--iv b97d63e9]\n" +
+      "bun client/tools/tms-login-export.js --source DIR --out FILE [--gms DIR] [--version 113] [--iv b97d63e9]\n" +
         "Reads a Taiwan (TMS) UI.wz and writes a繁中 login-button sprite overlay\n" +
         "(inline PNG data URIs) for the runtime DOM overlay (login-tms-overlay.js).\n" +
         "--source: Taiwan client dir containing UI.wz (or the .wz path itself).\n" +
+        "--gms: GMS v83 client dir containing UI.wz; enables the create-screen label\n" +
+        "       overlays (charName/charSet/avatarSel), composited onto the v83 base.\n" +
         "--out: output JSON path (client/public/generated/tms-login.json to serve it in dev).",
     );
     if (!flags.help) process.exitCode = 1;
@@ -293,17 +494,25 @@ async function main() {
   }
   const result = exportTmsLogin({
     source: flags.source,
+    gms: flags.gms ?? null,
     version,
     iv: flags.iv.toLowerCase(),
   });
   await Bun.write(resolve(flags.out), JSON.stringify(result) + "\n");
   console.log(`TMS login sprites → ${resolve(flags.out)}`);
-  console.log(`  exported ${result.report.exported.length} button(s):`);
-  for (const line of result.report.exported) console.log(`    ${line}`);
-  if (result.report.missing.length) {
-    console.log(`  missing ${result.report.missing.length}:`);
-    for (const line of result.report.missing) console.log(`    ${line}`);
-  }
+  printReport(result.report);
+}
+
+/** Print the exported/skipped/missing summary lines. */
+function printReport(report) {
+  const section = (label, lines) => {
+    if (!lines?.length) return;
+    console.log(`  ${label} ${lines.length}:`);
+    for (const line of lines) console.log(`    ${line}`);
+  };
+  section("exported", report.exported);
+  section("skipped (geometry)", report.skipped);
+  section("missing", report.missing);
 }
 
 if (import.meta.main) await main();

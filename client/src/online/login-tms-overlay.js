@@ -37,10 +37,39 @@ async function decodeCharInfo(images) {
   }
 }
 
+/** 解碼一張 {w,h,png} 覆蓋圖為 {image,w,h}；缺/失敗回 null（該圖退回英文）。 */
+async function decodeEntry(entry) {
+  if (!entry?.png) return null;
+  try {
+    return { image: await decodeImage(entry.png), w: entry.w, h: entry.h };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 解碼創建角色畫面的燒字標籤覆蓋（charName/charSet/avatarSel）。皆已於匯出端合成成
+ * v83 原尺寸 → runtime swapImageArt 零位移換整張。鍵 rows 以 v83 行索引（台版缺的行不含）。
+ * 任一張缺/解碼失敗僅該元素退回英文，不影響其餘。
+ */
+async function decodeCreate(images) {
+  if (!images) return null;
+  const rowEntries = images.avatarRows ?? {};
+  const rows = Object.create(null);
+  for (const key of Object.keys(rowEntries)) {
+    const decoded = await decodeEntry(rowEntries[key]);
+    if (decoded) rows[key] = decoded;
+  }
+  const charName = await decodeEntry(images.charName);
+  const charSet = await decodeEntry(images.charSet);
+  if (!charName && !charSet && !Object.keys(rows).length) return null;
+  return { charName, charSet, rows };
+}
+
 /**
  * Fetch the繁中 login overlay, or null to fall back to English. Returns
- * `{ buttons, charInfo }`: buttons keyed by WZ path (DOM <img> src), charInfo the
- * decoded選角卷軸 image for GPU swap (null when absent).
+ * `{ buttons, charInfo, create }`: buttons keyed by WZ path (DOM <img> src), charInfo the
+ * decoded選角卷軸 image for GPU swap, create the創建畫面標籤覆蓋 (each null when absent).
  */
 export async function loadLoginTmsOverlay(signal) {
   try {
@@ -51,6 +80,7 @@ export async function loadLoginTmsOverlay(signal) {
     return {
       buttons: data.buttons,
       charInfo: await decodeCharInfo(data.images),
+      create: await decodeCreate(data.images),
     };
   } catch {
     return null; // 缺檔 / 網路 / 解析失敗：退回英文，絕不破壞登入

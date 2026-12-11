@@ -41,6 +41,7 @@ export class LoginBackdrop {
     this.destroyed = false;
     this.tmsOverlay = null;
     this.tmsCharInfo = null;
+    this.tmsCreate = null;
     this.tmsNodes = [];
   }
 
@@ -95,10 +96,11 @@ export class LoginBackdrop {
     this.login.host.dataset.artwork = "ready";
   }
 
-  /** Split the繁中 overlay into the button skin table and the選角卷軸 image. */
+  /** Split the繁中 overlay into the button skin table, the選角卷軸, and the創建畫面標籤. */
   applyTmsOverlay(overlay) {
     this.tmsOverlay = overlay?.buttons ?? null;
     this.tmsCharInfo = overlay?.charInfo ?? null;
+    this.tmsCreate = overlay?.create ?? null;
   }
 
   surface(host, name, size, resource = this.resource) {
@@ -222,15 +224,25 @@ export class LoginBackdrop {
     const create = this.stage("create");
     this.createSettings = create.image("NewChar/charSet", 509, 95);
     this.createName = create.image("NewChar/charName", 509, 95);
+    // 創建畫面燒字標籤繁中：台版 v113 UI.wz 標籤已於匯出端合成成 v83 原尺寸（charSet 只換
+    // 標題帶、charName 整張、avatarSel 只換左側標籤框）→ swapImageArt 零位移換整張。缺台版
+    // 來源者（髮色/膚色/性別 v113 無）不含於覆蓋表 → 保留英文。
+    if (this.tmsCreate?.charSet) {
+      create.swapImageArt(this.createSettings, this.tmsCreate.charSet);
+    }
+    if (this.tmsCreate?.charName) {
+      create.swapImageArt(this.createName, this.tmsCreate.charName);
+    }
     this.createRows = [];
     for (let index = 0; index < 9; index++) {
-      this.createRows.push(
-        create.image(
-          `NewChar/avatarSel/${index}/normal`,
-          520,
-          200 + 18 * index,
-        ),
+      const row = create.image(
+        `NewChar/avatarSel/${index}/normal`,
+        520,
+        200 + 18 * index,
       );
+      const rowArt = this.tmsCreate?.rows?.[String(index)];
+      if (rowArt) create.swapImageArt(row, rowArt);
+      this.createRows.push(row);
     }
     // Retained legacy artwork; browser placement documented separately from v83.
     this.statsScroll = create.image("NewChar/scroll/0/3", 493, 150);
