@@ -11,8 +11,12 @@ import { parseFlags } from "./source-options.js";
 // QuestInfo display strings (name + description paragraphs); it never touches
 // Check/Act authority, requirements, rewards or any gameplay value. The output is
 // a display-only override table consumed at runtime (catalog-localization.js),
-// scoped to the medal quests openms's compiled catalog actually uses. See AGENTS.md
-// and docs/inputs.md for provenance.
+// scoped to every quest openms's compiled catalog actually carries — the Title
+// medal detail (localizeMedalEntries over the frozen server presentation) and the
+// Quest window (localizeQuestRecords patching the unfrozen client catalog records)
+// both read this one table by quest id. Medal records additionally fall back to
+// their already-繁中 badge item name when Quest.wz has no authored name. See
+// AGENTS.md and docs/inputs.md for provenance.
 
 const DEFAULT_VERSION = 113;
 const DEFAULT_IV = "b97d63e9";
@@ -41,10 +45,11 @@ function medalTarget(id, record, items) {
   };
 }
 
-/** Medal quest targets, read from openms's compiled catalog: the quest id, its
- * badge item id, and the already-localized item name (from the committed String.wz
- * extraction overlay) used as a name fallback when Quest.wz has no entry. */
-function medalTargets(catalogPath) {
+/** Every quest in openms's compiled catalog, each as a harvest target: the quest
+ * id, and — for medal records only — the badge item id plus its already-localized
+ * item name (from the committed String.wz extraction overlay) used as a name
+ * fallback when Quest.wz has no authored name. Non-medal quests carry no fallback. */
+function questTargets(catalogPath) {
   const path = resolve(catalogPath);
   if (!existsSync(path)) {
     throw new Error(`Catalog not found at ${path}; build assets first.`);
@@ -55,8 +60,13 @@ function medalTargets(catalogPath) {
   if (!records) throw new Error("Catalog has no quests.records");
   const targets = [];
   for (const [id, record] of Object.entries(records)) {
-    const target = medalTarget(id, record, items);
-    if (target) targets.push(target);
+    targets.push(
+      medalTarget(id, record, items) ?? {
+        id,
+        viewMedalItem: null,
+        itemName: null,
+      },
+    );
   }
   return targets;
 }
@@ -112,10 +122,11 @@ export function extractQuestStrings({
   if (!existsSync(wzPath)) {
     throw new Error(`Quest.wz not found at ${wzPath}`);
   }
-  const targets = medalTargets(catalog);
+  const targets = questTargets(catalog);
   const quests = Object.create(null);
   const coverage = {
-    medalQuests: targets.length,
+    totalQuests: targets.length,
+    medalQuests: targets.filter((target) => target.viewMedalItem).length,
     questName: 0,
     questDesc: 0,
     itemFallbackName: 0,
@@ -127,7 +138,9 @@ export function extractQuestStrings({
       if (!archive.entries.has("QuestInfo.img")) {
         throw new Error("QuestInfo.img missing from Quest.wz");
       }
-      const root = resolveNode(parseImage(archive.imageReader("QuestInfo.img")));
+      const root = resolveNode(
+        parseImage(archive.imageReader("QuestInfo.img")),
+      );
       if (Object.keys(root.children || {}).length > MAX_QUEST_NODES) {
         throw new Error("QuestInfo exceeds node budget");
       }
@@ -164,9 +177,9 @@ async function main() {
     console.log(
       "bun client/tools/tms-quest-strings.js --source DIR --out FILE [--catalog PATH] [--version 113] [--iv b97d63e9]\n" +
         "Reads a Taiwan (TMS) Quest.wz and writes an ID→繁中 quest display override table,\n" +
-        "scoped to the medal quests present in openms's compiled catalog.\n" +
+        "scoped to every quest present in openms's compiled catalog.\n" +
         "--source: directory containing Quest.wz (or the .wz path itself).\n" +
-        "--catalog: compiled catalog.json used to scope medal quest ids (default client/public/generated/catalog.json).\n" +
+        "--catalog: compiled catalog.json used to scope quest ids (default client/public/generated/catalog.json).\n" +
         "--out: output JSON path (keep outside docs/validation; use a generated/ignored path).",
     );
     if (!flags.help) process.exitCode = 1;
@@ -187,6 +200,7 @@ async function main() {
   });
   await Bun.write(resolve(flags.out), JSON.stringify(report, null, 2) + "\n");
   console.log(`TMS quest strings → ${resolve(flags.out)}`);
+  console.log(`  total quests       ${report.coverage.totalQuests}`);
   console.log(`  medal quests       ${report.coverage.medalQuests}`);
   console.log(`  with 台版 name      ${report.coverage.questName}`);
   console.log(`  with 台版 desc      ${report.coverage.questDesc}`);

@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import {
   localizeMedalEntries,
+  localizeQuestRecords,
   loadQuestStringOverlay,
 } from "../src/online/catalog-localization.js";
 
@@ -136,4 +137,100 @@ test("missing or malformed overlays return the input unchanged", () => {
   expect(localizeMedalEntries(list, { quests: {} })[0]).toBe(list[0]);
   expect(localizeMedalEntries(null, OVERLAY)).toBe(null);
   expect(localizeMedalEntries(undefined, OVERLAY)).toBe(undefined);
+});
+
+// The Quest window reads the client catalog records directly; these are the
+// unfrozen compiled catalog, so localizeQuestRecords mutates them in place.
+function records() {
+  return {
+    1000: {
+      id: 1000,
+      name: "Borrowing Sera's Mirror",
+      info: {
+        0: "Let's go to Heena.",
+        1: "I ran into Heena.",
+        2: "Heena asked me.",
+        parent: 0,
+        area: 1,
+        order: 5,
+      },
+    },
+    // English-only overlay name must not overwrite; also carries a medal field.
+    2000: {
+      id: 2000,
+      name: "Ghost Quest",
+      info: { 0: "x", medalCategory: 2, viewMedalItem: 1142000 },
+    },
+  };
+}
+
+const QUEST_OVERLAY = {
+  quests: {
+    1000: {
+      name: "借來莎麗的鏡子",
+      info: {
+        0: "去找希娜。",
+        1: "在菇菇村見到了希娜。",
+        2: "受到希娜的請求。",
+      },
+    },
+    // non-CJK overlay name (should be ignored); info with one localized field
+    2000: { name: "Ghost Quest EN", info: { 0: "去抓鬼。" } },
+  },
+};
+
+test("patches matched quest records in place with 繁中 name and info paragraphs", () => {
+  const data = records();
+  const count = localizeQuestRecords(data, QUEST_OVERLAY);
+  expect(count).toBe(1); // only 1000's name is CJK
+  expect(data[1000].name).toBe("借來莎麗的鏡子");
+  expect(data[1000].info[0]).toBe("去找希娜。");
+  expect(data[1000].info[1]).toBe("在菇菇村見到了希娜。");
+  expect(data[1000].info[2]).toBe("受到希娜的請求。");
+});
+
+test("never touches gameplay/structure metadata or unlisted info keys", () => {
+  const data = records();
+  localizeQuestRecords(data, QUEST_OVERLAY);
+  expect(data[1000].info.parent).toBe(0);
+  expect(data[1000].info.area).toBe(1);
+  expect(data[1000].info.order).toBe(5);
+  expect(data[1000].id).toBe(1000);
+  expect(data[2000].info.medalCategory).toBe(2);
+  expect(data[2000].info.viewMedalItem).toBe(1142000);
+});
+
+test("English overlay name is ignored (有繁中才換); localized info still applies", () => {
+  const data = records();
+  localizeQuestRecords(data, QUEST_OVERLAY);
+  expect(data[2000].name).toBe("Ghost Quest"); // non-CJK overlay name not applied
+  expect(data[2000].info[0]).toBe("去抓鬼。"); // localized info field still patched
+});
+
+test("records absent from the overlay keep their English text", () => {
+  const data = records();
+  // Overlay covers 1000 only; 2000 has no entry.
+  localizeQuestRecords(data, { quests: { 1000: QUEST_OVERLAY.quests[1000] } });
+  expect(data[2000].name).toBe("Ghost Quest");
+  expect(data[2000].info[0]).toBe("x");
+});
+
+test("a missing info field keeps the original paragraph", () => {
+  const data = records();
+  const count = localizeQuestRecords(data, {
+    quests: { 1000: { name: "借來莎麗的鏡子", info: { 0: "去找希娜。" } } },
+  });
+  expect(count).toBe(1);
+  expect(data[1000].info[0]).toBe("去找希娜。");
+  expect(data[1000].info[1]).toBe("I ran into Heena."); // untouched
+  expect(data[1000].info[2]).toBe("Heena asked me."); // untouched
+});
+
+test("missing or malformed quest overlays are a no-op", () => {
+  const data = records();
+  expect(localizeQuestRecords(data, null)).toBe(0);
+  expect(localizeQuestRecords(data, {})).toBe(0);
+  expect(localizeQuestRecords(data, { quests: {} })).toBe(0);
+  expect(localizeQuestRecords(null, QUEST_OVERLAY)).toBe(0);
+  expect(data[1000].name).toBe("Borrowing Sera's Mirror"); // untouched throughout
 });

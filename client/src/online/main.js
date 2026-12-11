@@ -35,7 +35,10 @@ import { setProjectPing } from "../browser/project-ping.js";
 import { NativeOperationRefusal } from "./native-source.js";
 import { portalEntryContains } from "../world/portal-presentation.js";
 import { applyWorldContent } from "../../../shared/world-content.js";
-import { loadQuestStringOverlay } from "./catalog-localization.js";
+import {
+  loadQuestStringOverlay,
+  localizeQuestRecords,
+} from "./catalog-localization.js";
 import { CommunityMaps } from "./community-maps.js";
 import { RegionDownloads } from "./region-downloads.js";
 
@@ -598,9 +601,14 @@ async function loadCatalog() {
         ),
       )
     : value;
-  // Display-only 繁中 overlay for server-published medal text; applied per presentation
-  // update in the native model. A missing overlay file leaves names/descriptions English.
+  // Display-only 繁中 overlay for quest text (name + description paragraphs) sourced
+  // from Taiwan Quest.wz, which extraction never localizes. The medal detail reads it
+  // per presentation update in the native model (frozen server projection → copy); the
+  // Quest window reads the client catalog records directly, so patch those in place
+  // here. A missing overlay file or id leaves names/descriptions English; buildId is
+  // untouched (runtime overlay, catalog bytes and sha unchanged).
   base.questStrings = await loadQuestStringOverlay(controller.signal);
+  localizeQuestRecords(base.quests?.records, base.questStrings);
   return base;
 }
 

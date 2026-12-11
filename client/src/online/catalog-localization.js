@@ -14,9 +14,26 @@
  *
  * Item and mob display names are already 繁中 in the compiled catalog (localized at
  * extraction time by the String.wz overlay), so only quest-sourced text needs this.
+ * Quest name/description come from Quest.wz, which extraction never localizes, so the
+ * same overlay also localizes two separate display surfaces by quest id: the frozen
+ * server medal presentation (localizeMedalEntries, copy) and the unfrozen client quest
+ * catalog records that the Quest window reads (localizeQuestRecords, in-place patch of
+ * display text only).
  */
 
 const OVERLAY_URL = "/generated/tms-quest-strings.json";
+
+// The only quest-record fields that are display text. The Quest window shows
+// record.name in its list and record.info[partition] (0/1/2) as the detail
+// narrative; the medal detail also uses info.summary. Every other info key
+// (parent, area, order, medalCategory, viewMedalItem, …) is gameplay/structure
+// metadata and is never touched.
+const QUEST_INFO_FIELDS = ["0", "1", "2", "summary"];
+const CJK = /[㐀-鿿豈-﫿]/;
+
+function hasCjk(text) {
+  return typeof text === "string" && CJK.test(text);
+}
 
 /** Fetch the overlay, treating absence as "no localization" rather than an error.
  * Uses a plain fetch (like the other generated UI overlays), not network.json —
@@ -49,6 +66,38 @@ export function localizeMedalEntries(medals, overlay) {
   const quests = overlay?.quests;
   if (!Array.isArray(medals) || !quests) return medals;
   return medals.map((entry) => localizeMedalEntry(entry, quests));
+}
+
+/** Patch the Quest window's client catalog records in place with 繁中 display text
+ * from the overlay, keyed by quest id. Unlike the frozen medal presentation, these
+ * records are the unfrozen client catalog, so they are mutated directly. Only the
+ * display name and the display info paragraphs are touched — a quest with no overlay
+ * match, an absent/English overlay name, or a missing info field keeps its original
+ * (English) value, and no gameplay/structure field is ever changed. Returns the
+ * number of records whose name was localized (for coverage logging/tests). */
+/** Overwrite only the display info paragraphs the overlay carries, in place. */
+function patchQuestInfo(recordInfo, overlayInfo) {
+  if (!overlayInfo || !recordInfo || typeof recordInfo !== "object") return;
+  for (const field of QUEST_INFO_FIELDS) {
+    const text = overlayInfo[field];
+    if (typeof text === "string" && text) recordInfo[field] = text;
+  }
+}
+
+export function localizeQuestRecords(records, overlay) {
+  const quests = overlay?.quests;
+  if (!records || !quests) return 0;
+  let localizedNames = 0;
+  for (const [id, record] of Object.entries(records)) {
+    const localized = quests[id];
+    if (!localized || !record) continue;
+    if (hasCjk(localized.name)) {
+      record.name = localized.name;
+      localizedNames++;
+    }
+    patchQuestInfo(record.info, localized.info);
+  }
+  return localizedNames;
 }
 
 function localizeMedalEntry(entry, quests) {
