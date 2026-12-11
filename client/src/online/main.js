@@ -5,6 +5,7 @@ import { AtlasStore } from "../rendering/stream-atlas.js";
 import {
   initializeBrowserSurface,
   resizeBrowserSurface,
+  viewportZoom,
 } from "../rendering/browser-surface.js";
 import {
   catalog as validateCatalog,
@@ -342,7 +343,13 @@ async function loadScene(snapshot, descriptor, loadingOwner, signal) {
     manifest,
     services,
     catalog,
-    viewport: app.screen,
+    // Private logical viewport (world pixels the camera shows): the zoomed stage magnifies the
+    // drawn world, so the field spans app.screen / zoom. Never alias app.screen — scene.resize
+    // mutates viewport.width/height and would otherwise corrupt the renderer's screen rectangle.
+    viewport: {
+      width: app.screen.width / app.stage.scale.x,
+      height: app.screen.height / app.stage.scale.y,
+    },
     intent,
   });
   const cancel = () => candidate.controller.abort(signal.reason);
@@ -466,8 +473,16 @@ function inspect() {
 function resize() {
   if (destroyed) return;
   resizeBrowserSurface(app, viewport);
-  current?.resize(app.screen.width, app.screen.height);
-  ui?.resize(app.screen.width, app.screen.height);
+  // Whole-screen magnification: scale the world + HUD through the stage transform (crisp, into the
+  // full-resolution backing buffer) and feed the game a correspondingly smaller logical viewport so
+  // the camera, streaming and the DOM 繁中 overlays all follow the zoom (see browser-surface.js).
+  const zoom = viewportZoom(app.screen.width, app.screen.height);
+  app.stage.scale.set(zoom);
+  const logicalWidth = app.screen.width / zoom;
+  const logicalHeight = app.screen.height / zoom;
+  current?.resize(logicalWidth, logicalHeight);
+  ui?.resize(logicalWidth, logicalHeight);
+  // Login is a DOM-rastered overlay outside the stage transform; it keeps native 1:1 metrics.
   login?.resize(app.screen.width, app.screen.height);
 }
 

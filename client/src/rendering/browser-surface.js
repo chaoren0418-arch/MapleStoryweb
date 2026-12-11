@@ -4,6 +4,43 @@ const MAX_DISPLAY_DENSITY = 4;
 const MAX_WIDTH = 2560;
 const MAX_HEIGHT = 1440;
 
+/**
+ * Whole-screen magnification for the world and the UI so the native 2D pixel art is not drawn
+ * 1:1-tiny on large displays. The world and HUD are scaled by this factor through the Pixi
+ * stage transform (crisp nearest-neighbour, drawn into the full-resolution backing buffer — not
+ * a low-res canvas stretched with CSS), and the game camera / streaming are fed a correspondingly
+ * smaller logical viewport so a higher zoom shows less of the field, as expected.
+ *
+ * 2 is the crispest for pixel art (integer upscale). Adjust to taste — 1.5 / 2 / 2.5. The value is
+ * clamped per window by {@link viewportZoom}: a window whose drawable size cannot keep the visible
+ * field at least {@link MIN_ZOOM_LOGICAL_WIDTH}×{@link MIN_ZOOM_LOGICAL_HEIGHT} world pixels gets a
+ * smaller factor, so an 800×600 minimum window falls back to 1× and stays fully playable.
+ */
+export const WORLD_ZOOM = 2;
+// Smallest logical viewport (world pixels) the zoom may leave visible. Width 800 keeps the
+// original minimum window at 1×; height 540 lets a 1920×1080 window reach an exact 2×
+// (1080 / 540 = 2). Lower these to let WORLD_ZOOM apply on smaller windows.
+const MIN_ZOOM_LOGICAL_WIDTH = 800;
+const MIN_ZOOM_LOGICAL_HEIGHT = 540;
+
+/** Effective whole-screen zoom for a drawable size: WORLD_ZOOM, clamped down toward 1 on small
+ * windows so the visible field never shrinks below the minimum logical viewport. Never below 1. */
+export function viewportZoom(width, height) {
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    throw new RangeError("Viewport zoom requires a positive drawable size.");
+  }
+  const ceiling = Math.min(
+    width / MIN_ZOOM_LOGICAL_WIDTH,
+    height / MIN_ZOOM_LOGICAL_HEIGHT,
+  );
+  return Math.max(1, Math.min(WORLD_ZOOM, ceiling));
+}
+
 /** Backing density changes pixels, never logical field or native-window coordinates.
  * The backing store is snapped to an INTEGER multiple of the logical plane. The camera
  * advances in whole logical pixels (camera.js trunc), so an integer resolution maps every

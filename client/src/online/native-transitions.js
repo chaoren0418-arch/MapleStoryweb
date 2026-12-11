@@ -140,12 +140,18 @@ export class NativeTransitions {
     );
     this.owner.hooks.loading.includeMap(loadingOwner, manifest);
     signal.throwIfAborted();
+    const app = this.owner.app;
     const candidate = new OnlineScene({
-      app: this.owner.app,
+      app,
       manifest,
       services: this.owner.services,
       catalog: this.owner.catalog,
-      viewport: this.owner.app.screen,
+      // Private logical viewport (world pixels under the zoomed stage); never alias app.screen,
+      // which scene.resize would mutate. Install re-resizes this to the live logical size.
+      viewport: {
+        width: app.screen.width / app.stage.scale.x,
+        height: app.screen.height / app.stage.scale.y,
+      },
       intent: (action) => this.owner.request(action),
     });
     try {
