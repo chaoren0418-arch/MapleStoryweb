@@ -728,6 +728,8 @@ export class OnlineLogin {
     this.optionRows = {};
     for (const [field, label] of CREATE_ROWS) {
       const row = element("div", "online-login-option");
+      // 供 online.css 針對台版無燒字圖的 3 行（髮色/膚色/性別）顯示 DOM 標籤繁中。
+      row.dataset.field = field;
       const previous = element(
         "button",
         "online-login-button online-login-option-previous",

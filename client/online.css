@@ -479,6 +479,29 @@
 .online-login-option .online-login-label {
   display: none;
 }
+/* 外觀左欄 3 行無台版燒字圖（髮色/膚色/性別，台版 v113 NewChar/avatarSel 只有 6 行）：
+   顯示既有 i18n DOM 標籤顯示繁中，疊標籤框 tan 蓋掉燒字英文，字色/字級/位置對齊隔壁台版
+   燒字標籤。tan 用 #eeddbb 對齊台版 6 行合成後的標籤框色（v113 238,221,187），而非 v83
+   原英文框的 255，使 9 行底色一致。棕字 #996655、字起 x4、約 11px 皆實測自台版 avatarSel。
+   絕對定位 → 不改版面流動；箭頭/數值為後出同層子元素，疊於其上不受影響。 */
+.online-login-option[data-field="hairColor"] .online-login-label,
+.online-login-option[data-field="skin"] .online-login-label,
+.online-login-option[data-field="gender"] .online-login-label {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 58px;
+  height: 17px;
+  padding-left: 4px;
+  box-sizing: border-box;
+  background: #eeddbb;
+  color: #996655;
+  font-size: 11px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+}
 .online-login-option-value {
   position: absolute;
   left: 72px;
