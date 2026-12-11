@@ -100,6 +100,77 @@ export function localizeQuestRecords(records, overlay) {
   return localizedNames;
 }
 
+/** Group quest records into chains keyed by area + current (English) parent. Records
+ * without a parent (standalone quests) are omitted. */
+function groupQuestChains(records) {
+  const groups = new Map();
+  for (const [id, record] of Object.entries(records)) {
+    const parent = record?.info?.parent;
+    if (typeof parent !== "string" || !parent) continue;
+    const key = `${String(record.info.area ?? "")}\u0000${parent}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ id, record });
+  }
+  return groups;
+}
+
+/** How many of a chain's members have a 繁中 overlay parent, and the distinct values. */
+function chainTranslations(members, quests) {
+  const targets = new Set();
+  let have = 0;
+  for (const { id } of members) {
+    const translated = quests[id]?.parent;
+    if (hasCjk(translated)) {
+      have++;
+      targets.add(translated);
+    }
+  }
+  return { have, targets };
+}
+
+/** Localize the Quest window's chain-group headers (record.info.parent) in place,
+ * all-or-nothing per chain so a chain never splits into a 繁中 group and an English
+ * group. Records are grouped by their current (English) parent within an area; a group
+ * is localized only when every member has a 繁中 overlay parent and they all agree on
+ * one value. A chain with no overlay parent keeps English silently; a chain with only
+ * partial or conflicting 繁中 is left English and counted inconsistent. Returns
+ * {localized, inconsistent} chain counts (for coverage logging/tests). */
+export function localizeQuestChainHeaders(records, overlay) {
+  const quests = overlay?.quests;
+  if (!records || !quests) return { localized: 0, inconsistent: 0 };
+  let localized = 0;
+  let inconsistent = 0;
+  for (const members of groupQuestChains(records).values()) {
+    const { have, targets } = chainTranslations(members, quests);
+    if (have === members.length && targets.size === 1) {
+      const [translated] = targets;
+      for (const { record } of members) record.info.parent = translated;
+      localized++;
+    } else if (have > 0) {
+      inconsistent++;
+    }
+  }
+  return { localized, inconsistent };
+}
+
+/** Localize the Quest window's area headers (catalog.quests.categories.labels[area])
+ * in place from the overlay's category map, keyed by category id. Only 繁中 labels
+ * replace an existing English label; a missing or "empty" placeholder label keeps the
+ * English header. Returns the count of localized area labels. */
+export function localizeQuestCategories(categories, overlay) {
+  const labels = categories?.labels;
+  const source = overlay?.categories;
+  if (!labels || !source) return 0;
+  let localized = 0;
+  for (const [id, label] of Object.entries(source)) {
+    if (hasCjk(label) && typeof labels[id] === "string") {
+      labels[id] = label;
+      localized++;
+    }
+  }
+  return localized;
+}
+
 function localizeMedalEntry(entry, quests) {
   const localized = quests[entry?.questId ?? entry?.id];
   if (!localized) return entry;

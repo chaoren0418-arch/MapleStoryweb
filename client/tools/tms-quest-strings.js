@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { withWzIV } from "../src/assets/crypto.js";
 import { parseImage, resolveNode, value } from "../src/assets/image.js";
 import { WzArchive } from "../src/assets/wz.js";
@@ -7,15 +7,16 @@ import { parseFlags } from "./source-options.js";
 
 // Classic (pre-Big-Bang) quest IDs are shared across regions, so a Taiwan v113
 // Quest.wz keyed by its own IV yields 繁中 quest display text addressable by the
-// same numeric IDs openms already extracts from GMS v83. This tool reads only the
-// QuestInfo display strings (name + description paragraphs); it never touches
-// Check/Act authority, requirements, rewards or any gameplay value. The output is
-// a display-only override table consumed at runtime (catalog-localization.js),
-// scoped to every quest openms's compiled catalog actually carries — the Title
-// medal detail (localizeMedalEntries over the frozen server presentation) and the
-// Quest window (localizeQuestRecords patching the unfrozen client catalog records)
-// both read this one table by quest id. Medal records additionally fall back to
-// their already-繁中 badge item name when Quest.wz has no authored name. See
+// same numeric IDs openms already extracts from GMS v83. This tool reads only
+// display strings — QuestInfo name, chain-parent header and description paragraphs,
+// plus the Etc.wz:QuestCategory.img area headers — never Check/Act authority,
+// requirements, rewards or any gameplay value. The output is a display-only override
+// table consumed at runtime (catalog-localization.js), scoped to every quest openms's
+// compiled catalog actually carries — the Title medal detail (localizeMedalEntries
+// over the frozen server presentation) and the Quest window (localizeQuestRecords /
+// localizeQuestChainHeaders / localizeQuestCategories patching the unfrozen client
+// catalog) read this one table by quest/category id. Medal records additionally fall
+// back to their already-繁中 badge item name when Quest.wz has no authored name. See
 // AGENTS.md and docs/inputs.md for provenance.
 
 const DEFAULT_VERSION = 113;
@@ -71,10 +72,13 @@ function questTargets(catalogPath) {
   return targets;
 }
 
-/** Read one QuestInfo quest node's display name and description paragraphs. */
+/** Read one QuestInfo quest node's display name, chain-parent header and
+ * description paragraphs. `parent` is the quest-chain group header the Quest
+ * window shows above a chain's members (ui-quest-window collectQuestChains). */
 function collectQuestInfo(questNode) {
   const node = resolveNode(questNode);
   const name = value(node, "name", null);
+  const parent = value(node, "parent", null);
   const info = Object.create(null);
   for (const field of INFO_FIELDS) {
     const text = value(node, field, null);
@@ -82,6 +86,7 @@ function collectQuestInfo(questNode) {
   }
   return {
     name: typeof name === "string" && name.length ? name : null,
+    parent: typeof parent === "string" && parent.length ? parent : null,
     info,
   };
 }
@@ -89,10 +94,14 @@ function collectQuestInfo(questNode) {
 function buildEntry(questNode, target, coverage) {
   const entry = Object.create(null);
   if (questNode) {
-    const { name, info } = collectQuestInfo(questNode);
+    const { name, parent, info } = collectQuestInfo(questNode);
     if (name) {
       entry.name = name;
       coverage.questName++;
+    }
+    if (parent) {
+      entry.parent = parent;
+      coverage.questParent++;
     }
     if (Object.keys(info).length) {
       entry.info = info;
@@ -106,6 +115,38 @@ function buildEntry(questNode, target, coverage) {
     coverage.itemFallbackName++;
   }
   return entry;
+}
+
+/** The Quest window groups quests under area headers read from
+ * Etc.wz:QuestCategory.img (catalog.quests.categories.labels[area]). Harvest the
+ * 繁中 area names by category id from a Taiwan Etc.wz alongside Quest.wz. Best-effort:
+ * a missing Etc.wz or non-CJK ("empty") label simply keeps the English header. */
+function extractCategoryLabels(source, version, iv, coverage) {
+  const sourceDir = basename(source).toLowerCase().endsWith(".wz")
+    ? dirname(resolve(source))
+    : resolve(source);
+  const etcPath = resolve(sourceDir, "Etc.wz");
+  const labels = Object.create(null);
+  if (!existsSync(etcPath)) return labels;
+  withWzIV(iv, () => {
+    const archive = new WzArchive(etcPath, version);
+    try {
+      if (!archive.entries.has("QuestCategory.img")) return;
+      const root = resolveNode(
+        parseImage(archive.imageReader("QuestCategory.img")),
+      );
+      for (const [id, child] of Object.entries(root.children || {})) {
+        const label = resolveNode(child).value;
+        if (hasCjk(label)) {
+          labels[id] = label;
+          coverage.categoryLabels++;
+        }
+      }
+    } finally {
+      archive.close();
+    }
+  });
+  return labels;
 }
 
 /** @param {{source:string, catalog:string, version?:number, iv?:string}} options */
@@ -128,10 +169,13 @@ export function extractQuestStrings({
     totalQuests: targets.length,
     medalQuests: targets.filter((target) => target.viewMedalItem).length,
     questName: 0,
+    questParent: 0,
     questDesc: 0,
     itemFallbackName: 0,
+    categoryLabels: 0,
     unmapped: [],
   };
+  const categories = extractCategoryLabels(source, version, iv, coverage);
   withWzIV(iv, () => {
     const archive = new WzArchive(wzPath, version);
     try {
@@ -160,6 +204,7 @@ export function extractQuestStrings({
     iv,
     version,
     quests,
+    categories,
     coverage,
   };
 }
@@ -203,8 +248,10 @@ async function main() {
   console.log(`  total quests       ${report.coverage.totalQuests}`);
   console.log(`  medal quests       ${report.coverage.medalQuests}`);
   console.log(`  with 台版 name      ${report.coverage.questName}`);
+  console.log(`  with 台版 parent    ${report.coverage.questParent}`);
   console.log(`  with 台版 desc      ${report.coverage.questDesc}`);
   console.log(`  item-name fallback ${report.coverage.itemFallbackName}`);
+  console.log(`  area labels (繁中)  ${report.coverage.categoryLabels}`);
   console.log(`  unmapped (English) ${report.coverage.unmapped.length}`);
 }
 

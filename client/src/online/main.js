@@ -38,6 +38,8 @@ import { applyWorldContent } from "../../../shared/world-content.js";
 import {
   loadQuestStringOverlay,
   localizeQuestRecords,
+  localizeQuestChainHeaders,
+  localizeQuestCategories,
 } from "./catalog-localization.js";
 import { CommunityMaps } from "./community-maps.js";
 import { RegionDownloads } from "./region-downloads.js";
@@ -609,6 +611,10 @@ async function loadCatalog() {
   // untouched (runtime overlay, catalog bytes and sha unchanged).
   base.questStrings = await loadQuestStringOverlay(controller.signal);
   localizeQuestRecords(base.quests?.records, base.questStrings);
+  // Quest window group headers: area labels (Etc.wz) and chain-parent headers
+  // (Quest.wz). Chain headers are all-or-nothing per chain so a chain never splits.
+  localizeQuestChainHeaders(base.quests?.records, base.questStrings);
+  localizeQuestCategories(base.quests?.categories, base.questStrings);
   return base;
 }
 

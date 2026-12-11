@@ -2,6 +2,8 @@ import { afterEach, expect, test } from "bun:test";
 import {
   localizeMedalEntries,
   localizeQuestRecords,
+  localizeQuestChainHeaders,
+  localizeQuestCategories,
   loadQuestStringOverlay,
 } from "../src/online/catalog-localization.js";
 
@@ -233,4 +235,118 @@ test("missing or malformed quest overlays are a no-op", () => {
   expect(localizeQuestRecords(data, { quests: {} })).toBe(0);
   expect(localizeQuestRecords(null, QUEST_OVERLAY)).toBe(0);
   expect(data[1000].name).toBe("Borrowing Sera's Mirror"); // untouched throughout
+});
+
+// Chain headers (record.info.parent) localize all-or-nothing per chain.
+function chain() {
+  return {
+    10: { info: { area: 20, parent: "Sera's Mirror" } },
+    11: { info: { area: 20, parent: "Sera's Mirror" } },
+    // a second chain in the same area
+    20: { info: { area: 20, parent: "Dinner Menu" } },
+    21: { info: { area: 20, parent: "Dinner Menu" } },
+    // standalone quest (no parent)
+    30: { info: { area: 20 } },
+  };
+}
+
+test("localizes a chain header when every member has the same 繁中 parent", () => {
+  const data = chain();
+  const res = localizeQuestChainHeaders(data, {
+    quests: {
+      10: { parent: "莎麗的鏡子" },
+      11: { parent: "莎麗的鏡子" },
+      20: { parent: "妮娜和桑的晚餐" },
+      21: { parent: "妮娜和桑的晚餐" },
+    },
+  });
+  expect(res).toEqual({ localized: 2, inconsistent: 0 });
+  expect(data[10].info.parent).toBe("莎麗的鏡子");
+  expect(data[11].info.parent).toBe("莎麗的鏡子");
+  expect(data[20].info.parent).toBe("妮娜和桑的晚餐");
+});
+
+test("a chain with only partial 繁中 coverage is left English (never split)", () => {
+  const data = chain();
+  const res = localizeQuestChainHeaders(data, {
+    quests: { 10: { parent: "莎麗的鏡子" } }, // 11 has no overlay parent
+  });
+  expect(res).toEqual({ localized: 0, inconsistent: 1 });
+  expect(data[10].info.parent).toBe("Sera's Mirror"); // both kept English
+  expect(data[11].info.parent).toBe("Sera's Mirror");
+});
+
+test("a chain with conflicting 繁中 parents is left English", () => {
+  const data = chain();
+  const res = localizeQuestChainHeaders(data, {
+    quests: { 10: { parent: "甲" }, 11: { parent: "乙" } },
+  });
+  expect(res).toEqual({ localized: 0, inconsistent: 1 });
+  expect(data[10].info.parent).toBe("Sera's Mirror");
+});
+
+test("a chain with no 繁中 source keeps English and is not counted inconsistent", () => {
+  const data = chain();
+  const res = localizeQuestChainHeaders(data, { quests: {} });
+  expect(res).toEqual({ localized: 0, inconsistent: 0 });
+  expect(data[10].info.parent).toBe("Sera's Mirror");
+});
+
+test("two English chain names mapping to one 繁中 name merge (台版 verbatim)", () => {
+  const data = {
+    10: { info: { area: 30, parent: "Research on Plants" } },
+    11: { info: { area: 30, parent: "Research on Fossils" } },
+  };
+  const res = localizeQuestChainHeaders(data, {
+    quests: {
+      10: { parent: "蓓蒂博士的化石研究" },
+      11: { parent: "蓓蒂博士的化石研究" },
+    },
+  });
+  expect(res).toEqual({ localized: 2, inconsistent: 0 });
+  expect(data[10].info.parent).toBe("蓓蒂博士的化石研究");
+  expect(data[11].info.parent).toBe("蓓蒂博士的化石研究");
+});
+
+test("standalone quests (no parent) and malformed input are untouched", () => {
+  const data = chain();
+  localizeQuestChainHeaders(data, { quests: { 10: { parent: "莎麗的鏡子" } } });
+  expect(data[30].info.parent).toBeUndefined(); // standalone never gains a parent
+  expect(localizeQuestChainHeaders(null, { quests: {} })).toEqual({
+    localized: 0,
+    inconsistent: 0,
+  });
+  expect(localizeQuestChainHeaders(chain(), null)).toEqual({
+    localized: 0,
+    inconsistent: 0,
+  });
+});
+
+// Area headers (catalog.quests.categories.labels[area]) localize by category id.
+test("localizes area labels, keeping English where 台版 has only a placeholder", () => {
+  const categories = {
+    labels: { 20: "Maple Island", 30: "Victoria Island", 48: "World Tour" },
+  };
+  const count = localizeQuestCategories(categories, {
+    categories: { 20: "楓之島", 30: "維多利亞島", 48: "empty" },
+  });
+  expect(count).toBe(2);
+  expect(categories.labels[20]).toBe("楓之島");
+  expect(categories.labels[30]).toBe("維多利亞島");
+  expect(categories.labels[48]).toBe("World Tour"); // non-CJK placeholder ignored
+});
+
+test("area-label overlay ignores ids absent from the catalog labels", () => {
+  const categories = { labels: { 20: "Maple Island" } };
+  const count = localizeQuestCategories(categories, {
+    categories: { 20: "楓之島", 99: "不存在" },
+  });
+  expect(count).toBe(1);
+  expect(categories.labels[99]).toBeUndefined();
+});
+
+test("malformed area-label inputs are a no-op", () => {
+  expect(localizeQuestCategories(null, { categories: {} })).toBe(0);
+  expect(localizeQuestCategories({ labels: {} }, null)).toBe(0);
+  expect(localizeQuestCategories({}, {})).toBe(0);
 });
