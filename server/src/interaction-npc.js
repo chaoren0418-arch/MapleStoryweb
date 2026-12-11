@@ -284,6 +284,22 @@ export function scriptProfile(profile) {
   return snapshot;
 }
 
+/**
+ * Localize a numeric script's rendered dialogue text just before it is stored
+ * for display, leaving the script, its effects and `lease.view.text` (the
+ * canonical value the commit-replay comparison uses) untouched. The override is
+ * exact-source-keyed and inert: an unmatched text — including any line carrying
+ * a runtime-interpolated value — passes through in its original language. See
+ * content/src/npc-script-text-definition.js and the authored-dialogue overlay
+ * (which replaces the script wholesale and so carries no effect but warp).
+ */
+function localizeScriptText(world, lease, text) {
+  const table = world.content.catalog.npcScriptText?.[lease.npcTemplateId];
+  if (!table) return text;
+  const hit = table.strings.find((entry) => entry.from === text);
+  return hit ? hit.to : text;
+}
+
 async function admitView(actor, world, lease, view) {
   if (view.kind === "closed") return;
   if (view.kind === "shop") {
@@ -313,7 +329,12 @@ async function admitView(actor, world, lease, view) {
     view.kind !== "text" || view.minLength <= 256,
     "CONTENT_MISMATCH",
   );
-  storeDialogue(world, actor, lease, view.text);
+  storeDialogue(
+    world,
+    actor,
+    lease,
+    localizeScriptText(world, lease, view.text),
+  );
 }
 
 function sameDestination(first, second) {
@@ -513,7 +534,12 @@ export async function publishNpcView(actor, world, lease = actor.conversation) {
   const choices =
     view.kind === "choice" ? view.choices.map((choice) => choice.id) : [];
   requireInteraction(choices.length <= 128, "CONTENT_MISMATCH");
-  const contentId = storeDialogue(world, actor, lease, view.text);
+  const contentId = storeDialogue(
+    world,
+    actor,
+    lease,
+    localizeScriptText(world, lease, view.text),
+  );
   publishInteraction(world, actor, {
     kind: "dialogue",
     conversationId: lease.id,

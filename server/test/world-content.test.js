@@ -378,6 +378,62 @@ test("world release seats ambient NPC speech and admits only bounded records", (
   ).toThrow("Invalid world content target identity");
 });
 
+test("world release seats script-text overlays and admits only bounded records", () => {
+  const base = baseCatalog();
+  const record = { strings: [{ from: "Hello.", to: "你好。" }] };
+  const applied = applyWorldContent(base, {
+    ...overlayFixture(),
+    npcScriptText: { 9201099: record },
+  });
+  expect(applied.npcScriptText["9201099"]).toEqual(record);
+  expect(base.npcScriptText).toBeUndefined();
+  expect(applyWorldContent(base, overlayFixture()).npcScriptText).toEqual({});
+  // The admitter mirrors validateNpcScriptTextDefinition: reject oversized text,
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcScriptText: {
+        9201099: { strings: [{ from: "x".repeat(4097), to: "y" }] },
+      },
+    }),
+  ).toThrow("Invalid NPC script-text string");
+  // a duplicate source string,
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcScriptText: {
+        9201099: {
+          strings: [
+            { from: "same", to: "一" },
+            { from: "same", to: "二" },
+          ],
+        },
+      },
+    }),
+  ).toThrow("Duplicate source string");
+  // a replacement that changes the #L link-row structure,
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcScriptText: { 9201099: { strings: [{ from: "#L0#A#l", to: "甲" }] } },
+    }),
+  ).toThrow("changes #L link rows");
+  // a stray field on the record,
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcScriptText: { 9201099: { ...record, extra: 1 } },
+    }),
+  ).toThrow("Invalid NPC script-text overlay record");
+  // and a padded (non-target) key.
+  expect(() =>
+    applyWorldContent(base, {
+      ...overlayFixture(),
+      npcScriptText: { "009201099": record },
+    }),
+  ).toThrow("Invalid world content target identity");
+});
+
 test("world release still rejects overriding an original map identity", () => {
   const base = {
     ...baseCatalog(),

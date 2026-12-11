@@ -16,10 +16,11 @@ function validateOverlay(base, overlay) {
   ]) {
     validateIndex(overlay[key]);
   }
-  for (const key of ["drops", "dialogues", "npcSpeech"]) {
+  for (const key of ["drops", "dialogues", "npcSpeech", "npcScriptText"]) {
     validateTargetIndex(overlay[key] ?? {});
   }
   admitNpcSpeech(overlay.npcSpeech ?? {});
+  admitNpcScriptText(overlay.npcScriptText ?? {});
   for (const [key, original] of [
     ["maps", base.maps],
     ["monsters", base.monsters],
@@ -126,6 +127,57 @@ function admitSpeechLine(line) {
   }
 }
 
+/**
+ * Re-validate script-text overlay records at release admission, on both server
+ * and client. Keep byte-identical to validateNpcScriptTextDefinition in
+ * content/src/npc-script-text-definition.js: the authoring validator and this
+ * admitter are the two copies of one rule.
+ */
+const NPC_SCRIPT_TEXT_BOUNDS = Object.freeze({ entries: 64, text: 4096 });
+const LINK_ROW = /#L\d+#/g;
+
+function admitNpcScriptText(index) {
+  for (const record of Object.values(index)) {
+    if (
+      !speechRecord(record, 1) ||
+      !Array.isArray(record.strings) ||
+      record.strings.length < 1 ||
+      record.strings.length > NPC_SCRIPT_TEXT_BOUNDS.entries
+    ) {
+      throw new Error("Invalid NPC script-text overlay record");
+    }
+    const seen = new Set();
+    for (const entry of record.strings) {
+      admitScriptTextString(entry);
+      if (seen.has(entry.from)) {
+        throw new Error("Duplicate source string in script-text overlay");
+      }
+      seen.add(entry.from);
+    }
+  }
+}
+
+function admitScriptTextString(entry) {
+  if (!speechRecord(entry, 2)) {
+    throw new Error("Invalid NPC script-text entry");
+  }
+  for (const value of [entry.from, entry.to]) {
+    if (
+      typeof value !== "string" ||
+      value.length < 1 ||
+      value.length > NPC_SCRIPT_TEXT_BOUNDS.text ||
+      !value.isWellFormed() ||
+      value.includes("\u0000")
+    ) {
+      throw new Error("Invalid NPC script-text string");
+    }
+  }
+  const links = (value) => value.match(LINK_ROW)?.length ?? 0;
+  if (links(entry.from) !== links(entry.to)) {
+    throw new Error("Script-text replacement changes #L link rows");
+  }
+}
+
 export function applyWorldContent(base, overlay) {
   validateOverlay(base, overlay);
   const presentation = inheritedMapPresentation(base, overlay);
@@ -138,6 +190,10 @@ export function applyWorldContent(base, overlay) {
     drops: mergedDrops(base, overlay.drops ?? {}),
     dialogues: { ...(base.dialogues ?? {}), ...overlay.dialogues },
     npcSpeech: { ...(base.npcSpeech ?? {}), ...overlay.npcSpeech },
+    npcScriptText: {
+      ...(base.npcScriptText ?? {}),
+      ...overlay.npcScriptText,
+    },
     quests: {
       ...base.quests,
       records: { ...base.quests.records, ...overlay.quests },

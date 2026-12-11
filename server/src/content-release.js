@@ -123,6 +123,7 @@ async function collectOverlay(rows, { service, owner, context, assetBuildId }) {
     drops: {},
     dialogues: {},
     npcSpeech: {},
+    npcScriptText: {},
   };
   for (const row of rows) {
     await addReleaseRow(row, overlay, { service, owner, context });
@@ -154,6 +155,7 @@ function addReleaseRow(row, overlay, { service, owner, context }) {
   if (row.kind === "drops") addDropTable(row, overlay);
   if (row.kind === "dialogue") addDialogue(row, overlay);
   if (row.kind === "npc-speech") addNpcSpeech(row, overlay);
+  if (row.kind === "npc-script-text") addNpcScriptText(row, overlay);
 }
 
 function addDropTable(row, overlay) {
@@ -190,6 +192,16 @@ function addNpcSpeech(row, overlay) {
     lines: row.runtime.lines,
     actions: row.runtime.actions,
   };
+}
+
+function addNpcScriptText(row, overlay) {
+  const id = row.runtime.npcId;
+  requireContent(
+    !Object.hasOwn(overlay.npcScriptText, id),
+    "Release selects conflicting script text for one NPC",
+    row.id,
+  );
+  overlay.npcScriptText[id] = { strings: row.runtime.strings };
 }
 
 async function releaseMap(row, service, owner, { context, overlay }) {

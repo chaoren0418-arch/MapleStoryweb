@@ -33,15 +33,20 @@ import {
   PROJECT_ID,
 } from "../../content/overlays/dialogue/zh-tw/index.js";
 import { NPC_SPEECH_OVERLAYS } from "../../content/overlays/npc-speech/zh-tw/index.js";
+import { NPC_SCRIPT_TEXT_OVERLAYS } from "../../content/overlays/npc-script-text/zh-tw/index.js";
 
 /**
  * One world release seats every zh-TW overlay kind together: activation
- * replaces the whole selection, so dialogue and ambient speech must publish
- * under the same project and release in a single pass.
+ * replaces the whole selection, so dialogue, ambient speech and script-text
+ * must publish under the same project and release in a single pass.
  */
 const OVERLAYS = [
   ...DIALOGUE_OVERLAYS.map((row) => ({ ...row, kind: "dialogue" })),
   ...NPC_SPEECH_OVERLAYS.map((row) => ({ ...row, kind: "npc-speech" })),
+  ...NPC_SCRIPT_TEXT_OVERLAYS.map((row) => ({
+    ...row,
+    kind: "npc-script-text",
+  })),
 ];
 
 const OWNER = "zh-tw-dialogue-overlay";
