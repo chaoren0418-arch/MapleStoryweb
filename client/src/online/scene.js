@@ -710,8 +710,19 @@ export class OnlineScene {
     native.life.refresh();
     return native;
   }
-  isInteractive(x, y) {
-    return this.native?.isInteractive(x, y) ?? false;
+  /** Cursor-shape hint for a window-space pointer. Map client pixels onto the zoomed stage's
+   * local plane (the space native NPC rectangles live in, before the camera offset) so the
+   * interactive-hand cursor tracks NPCs correctly under whole-screen zoom. */
+  isInteractive(clientX, clientY) {
+    if (!this.native) return false;
+    const rect = this.app.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    const zoom = this.app.stage.scale.x || 1;
+    const x =
+      ((clientX - rect.left) * this.app.screen.width) / rect.width / zoom;
+    const y =
+      ((clientY - rect.top) * this.app.screen.height) / rect.height / zoom;
+    return this.native.isInteractive(x, y);
   }
   event(message) {
     if (!message.event || message.fieldEpoch !== this.fieldEpoch) {
