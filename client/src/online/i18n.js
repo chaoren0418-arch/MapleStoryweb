@@ -1054,8 +1054,18 @@ export const t = {
   startingStats: "初始能力值",
   rollTheDice: "擲骰子",
   rollDiceHint: "擲骰子來決定你的初始能力值。",
+  keepStatsHint: "保留目前能力值，或再擲一次骰子。",
   rollingStats: "正在擲初始能力值…",
   rolling: "擲骰中…",
+  nextStep: "下一步",
+  genderMale: "男",
+  genderFemale: "女",
+  preparingOption: "準備中…",
+  // 外觀選項無台版命名時的位置計數（本程式自訂字串，非遊戲內容）。
+  optionPosition: (title, index, total) => `${title} ${index}／${total}`,
+  preparingChoicesNote: "正在從伺服器內容讀取原始的初始選擇…",
+  createChoicesNote: (faces, hairs, colours, skins) =>
+    `${faces} 種臉型、${hairs} 種髮型搭配 ${colours} 種髮色，以及 ${skins} 種膚色，是原始的初始選擇。`,
   preparingCharacterChoices: "仍在從伺服器內容準備角色選項。",
   checkingName: "正在檢查角色名稱…",
   requestingChallenge: "正在請求工作量證明挑戰…",

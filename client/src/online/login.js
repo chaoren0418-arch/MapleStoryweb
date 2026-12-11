@@ -817,9 +817,7 @@ export class OnlineLogin {
     }
     this.rollButton.disabled = this.pending;
     if (!this.rollingStats) {
-      this.rollNote.textContent = stats
-        ? "Keep these stats, or roll the dice again."
-        : "Roll the dice to choose your starting stats.";
+      this.rollNote.textContent = stats ? t.keepStatsHint : t.rollDiceHint;
     }
   }
 
@@ -896,14 +894,14 @@ export class OnlineLogin {
 
   /** Authored label when the original names the value, otherwise its position. */
   createLabel(field, value) {
-    if (field === "gender") return value === 0 ? "Male" : "Female";
+    if (field === "gender") return value === 0 ? t.genderMale : t.genderFemale;
     if (CREATE_GEAR.includes(field)) return this.itemLabel(value);
     const set = this.createSet();
     const authored = set.names?.[field]?.[String(value)];
     if (typeof authored === "string" && authored) return authored;
     const values = set[field];
     const index = values.indexOf(value);
-    return `${optionTitle(field)} ${index + 1} of ${values.length}`;
+    return t.optionPosition(optionTitle(field), index + 1, values.length);
   }
 
   /** An item row shows the catalog's own name; the profile is never invented. */
@@ -983,20 +981,19 @@ export class OnlineLogin {
     this.nameStep.hidden = !naming;
     this.createOptions.hidden = this.creationPhase !== "appearance";
     this.statsStep.hidden = !stats;
-    this.submitCreate.setAttribute("aria-label", stats ? "Create" : "Next");
-    this.submitCreate.title = stats ? "Create" : "Next";
+    this.submitCreate.setAttribute("aria-label", stats ? t.create : t.nextStep);
+    this.submitCreate.title = stats ? t.create : t.nextStep;
     this.renderStats();
     this.backdrop?.renderCreate();
     // The catalog streams after the account form is usable, so the create screen
     // renders a preparing state instead of failing the sign-in path.
     if (!this.prepared) {
       for (const row of Object.values(this.optionRows)) {
-        row.value.textContent = "Preparing…";
+        row.value.textContent = t.preparingOption;
         row.previous.disabled = true;
         row.next.disabled = true;
       }
-      this.previewNote.textContent =
-        "Reading the original starting choices from the server content…";
+      this.previewNote.textContent = t.preparingChoicesNote;
       this.backButton.hidden = false;
       this.submitCreate.disabled = true;
       return;
@@ -1009,7 +1006,12 @@ export class OnlineLogin {
     }
     this.publishOptions();
     const set = this.createSet();
-    this.previewNote.textContent = `${set.face.length} faces, ${set.hairBase.length} hairs with ${set.hairColor.length} colours and ${set.skin.length} skin tones are the original starting choices.`;
+    this.previewNote.textContent = t.createChoicesNote(
+      set.face.length,
+      set.hairBase.length,
+      set.hairColor.length,
+      set.skin.length,
+    );
     this.backButton.hidden = false;
     this.submitCreate.disabled = this.pending || (stats && !this.creationRoll);
   }
