@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { withWzIV } from "../src/assets/crypto.js";
 import { parseImage, resolveNode, value } from "../src/assets/image.js";
@@ -22,6 +22,17 @@ import { parseFlags } from "./source-options.js";
 const DEFAULT_VERSION = 113;
 const DEFAULT_IV = "b97d63e9";
 const DEFAULT_CATALOG = "client/public/generated/catalog.json";
+// Audited 繁中 self-translations for quest names GMS carries but 台版 v113 has no
+// source for (English name → 繁中 name), one JSON per region. Verbatim 台版 always
+// wins; a self-translation only fills a name the Quest.wz join left English. Event
+// (area 50) is intentionally excluded by simply not authoring Event names here.
+const DEFAULT_SELFTRANSLATE = resolve(
+  import.meta.dir,
+  "quest-strings-selftranslate",
+);
+// A quest name should never carry a resolving reference token (#t1234# …); the guard
+// below rejects a self-translation whose reference-token multiset differs from English.
+const REFERENCE_TOKEN = /#[A-Za-z]\d+#/g;
 // QuestInfo display paragraphs shown by the Title medal detail (info[state]/summary).
 // demandSummary/rewardSummary are deliberately left English this batch (not shown
 // in the medal detail; keeps the pilot scoped to name + description).
@@ -31,6 +42,32 @@ const CJK = /[㐀-鿿豈-﫿]/;
 
 function hasCjk(text) {
   return typeof text === "string" && CJK.test(text);
+}
+
+/** The sorted multiset of resolving reference tokens in a string, for parity checks. */
+export function tokenSignature(text) {
+  return (String(text).match(REFERENCE_TOKEN) ?? []).sort().join("\u0001");
+}
+
+/** Merge every quest-strings-selftranslate/*.json (English name → 繁中 name) into one
+ * map. A key repeated across files with a different value is a hard error, so the
+ * authored set stays single-sourced. A missing directory yields an empty map. */
+function loadSelfTranslations(dir) {
+  const merged = Object.create(null);
+  if (!dir || !existsSync(dir)) return merged;
+  for (const file of readdirSync(dir).sort()) {
+    if (!file.endsWith(".json")) continue;
+    const data = JSON.parse(readFileSync(resolve(dir, file), "utf8"));
+    for (const [english, zh] of Object.entries(data)) {
+      if (Object.hasOwn(merged, english) && merged[english] !== zh) {
+        throw new Error(
+          `Conflicting self-translation for ${JSON.stringify(english)} across quest-strings-selftranslate/*.json`,
+        );
+      }
+      merged[english] = zh;
+    }
+  }
+  return merged;
 }
 
 /** A medal quest record exposes a 0..3 category and a badge item to view. */
@@ -61,13 +98,13 @@ function questTargets(catalogPath) {
   if (!records) throw new Error("Catalog has no quests.records");
   const targets = [];
   for (const [id, record] of Object.entries(records)) {
-    targets.push(
-      medalTarget(id, record, items) ?? {
-        id,
-        viewMedalItem: null,
-        itemName: null,
-      },
-    );
+    const target = medalTarget(id, record, items) ?? {
+      id,
+      viewMedalItem: null,
+      itemName: null,
+    };
+    target.englishName = typeof record.name === "string" ? record.name : null;
+    targets.push(target);
   }
   return targets;
 }
@@ -91,7 +128,7 @@ function collectQuestInfo(questNode) {
   };
 }
 
-function buildEntry(questNode, target, coverage) {
+function buildEntry(questNode, target, coverage, selfTranslations) {
   const entry = Object.create(null);
   if (questNode) {
     const { name, parent, info } = collectQuestInfo(questNode);
@@ -114,7 +151,27 @@ function buildEntry(questNode, target, coverage) {
     entry.name = target.itemName;
     coverage.itemFallbackName++;
   }
+  applySelfTranslatedName(entry, target, coverage, selfTranslations);
   return entry;
+}
+
+/** Fill a still-English quest name from the audited self-translation set, guarding
+ * that its reference-token multiset matches the English (names should carry none). */
+export function applySelfTranslatedName(
+  entry,
+  target,
+  coverage,
+  selfTranslations,
+) {
+  if (entry.name || !target.englishName) return;
+  const zh = selfTranslations[target.englishName];
+  if (!hasCjk(zh)) return;
+  if (tokenSignature(zh) !== tokenSignature(target.englishName)) {
+    coverage.tokenMismatches.push(Number(target.id));
+    return;
+  }
+  entry.name = zh;
+  coverage.selfTranslatedName++;
 }
 
 /** The Quest window groups quests under area headers read from
@@ -149,33 +206,11 @@ function extractCategoryLabels(source, version, iv, coverage) {
   return labels;
 }
 
-/** @param {{source:string, catalog:string, version?:number, iv?:string}} options */
-export function extractQuestStrings({
-  source,
-  catalog,
-  version = DEFAULT_VERSION,
-  iv = DEFAULT_IV,
-}) {
-  const wzPath =
-    basename(source).toLowerCase() === "quest.wz"
-      ? resolve(source)
-      : resolve(source, "Quest.wz");
-  if (!existsSync(wzPath)) {
-    throw new Error(`Quest.wz not found at ${wzPath}`);
-  }
-  const targets = questTargets(catalog);
-  const quests = Object.create(null);
-  const coverage = {
-    totalQuests: targets.length,
-    medalQuests: targets.filter((target) => target.viewMedalItem).length,
-    questName: 0,
-    questParent: 0,
-    questDesc: 0,
-    itemFallbackName: 0,
-    categoryLabels: 0,
-    unmapped: [],
-  };
-  const categories = extractCategoryLabels(source, version, iv, coverage);
+/** Open the Taiwan Quest.wz under its IV and harvest every target's QuestInfo entry
+ * into `quests`, accumulating `coverage`. Side-effecting over the passed objects. */
+function harvestQuestNodes(opts) {
+  const { wzPath, version, iv, targets, coverage, selfTranslations, quests } =
+    opts;
   withWzIV(iv, () => {
     const archive = new WzArchive(wzPath, version);
     try {
@@ -189,7 +224,12 @@ export function extractQuestStrings({
         throw new Error("QuestInfo exceeds node budget");
       }
       for (const target of targets) {
-        const entry = buildEntry(root.children[target.id], target, coverage);
+        const entry = buildEntry(
+          root.children[target.id],
+          target,
+          coverage,
+          selfTranslations,
+        );
         if (Object.keys(entry).length) quests[target.id] = entry;
         else coverage.unmapped.push(Number(target.id));
       }
@@ -197,6 +237,53 @@ export function extractQuestStrings({
       archive.close();
     }
   });
+}
+
+/** @param {{source:string, catalog:string, version?:number, iv?:string}} options */
+export function extractQuestStrings({
+  source,
+  catalog,
+  version = DEFAULT_VERSION,
+  iv = DEFAULT_IV,
+  selfTranslate = DEFAULT_SELFTRANSLATE,
+}) {
+  const wzPath =
+    basename(source).toLowerCase() === "quest.wz"
+      ? resolve(source)
+      : resolve(source, "Quest.wz");
+  if (!existsSync(wzPath)) {
+    throw new Error(`Quest.wz not found at ${wzPath}`);
+  }
+  const targets = questTargets(catalog);
+  const selfTranslations = loadSelfTranslations(selfTranslate);
+  const quests = Object.create(null);
+  const coverage = {
+    totalQuests: targets.length,
+    medalQuests: targets.filter((target) => target.viewMedalItem).length,
+    questName: 0,
+    questParent: 0,
+    questDesc: 0,
+    itemFallbackName: 0,
+    selfTranslatedName: 0,
+    categoryLabels: 0,
+    tokenMismatches: [],
+    unmapped: [],
+  };
+  const categories = extractCategoryLabels(source, version, iv, coverage);
+  harvestQuestNodes({
+    wzPath,
+    version,
+    iv,
+    targets,
+    coverage,
+    selfTranslations,
+    quests,
+  });
+  if (coverage.tokenMismatches.length) {
+    throw new Error(
+      `Self-translated quest name reference-token mismatch (#t…# dropped or changed) at quest id: ${coverage.tokenMismatches.join(", ")}`,
+    );
+  }
   coverage.unmapped.sort((a, b) => a - b);
   return {
     schemaVersion: 1,
@@ -216,6 +303,7 @@ async function main() {
     catalog: { type: "string", default: DEFAULT_CATALOG },
     version: { type: "string", default: String(DEFAULT_VERSION) },
     iv: { type: "string", default: DEFAULT_IV },
+    selftranslate: { type: "string", default: DEFAULT_SELFTRANSLATE },
     help: { type: "boolean" },
   });
   if (flags.help || !flags.source || !flags.out) {
@@ -242,6 +330,7 @@ async function main() {
     catalog: flags.catalog,
     version,
     iv: flags.iv.toLowerCase(),
+    selfTranslate: flags.selftranslate,
   });
   await Bun.write(resolve(flags.out), JSON.stringify(report, null, 2) + "\n");
   console.log(`TMS quest strings → ${resolve(flags.out)}`);
@@ -251,6 +340,7 @@ async function main() {
   console.log(`  with 台版 parent    ${report.coverage.questParent}`);
   console.log(`  with 台版 desc      ${report.coverage.questDesc}`);
   console.log(`  item-name fallback ${report.coverage.itemFallbackName}`);
+  console.log(`  self-translated name ${report.coverage.selfTranslatedName}`);
   console.log(`  area labels (繁中)  ${report.coverage.categoryLabels}`);
   console.log(`  unmapped (English) ${report.coverage.unmapped.length}`);
 }
