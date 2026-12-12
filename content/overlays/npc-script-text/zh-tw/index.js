@@ -326,6 +326,14 @@ import npc2111026 from "./npc-2111026.js";
 import npc2112003 from "./npc-2112003.js";
 import npc2112004 from "./npc-2112004.js";
 
+// batch — 2026-12-12 亞泰爾營地 region batch 23
+import npc2131001 from "./npc-2131001.js";
+import npc2131003 from "./npc-2131003.js";
+import npc2131005 from "./npc-2131005.js";
+import npc2131006 from "./npc-2131006.js";
+import npc2131007 from "./npc-2131007.js";
+import npc2133000 from "./npc-2133000.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1618,5 +1626,35 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2112004",
     name: "羅密歐與茱麗葉PQ (傑努美斯)",
     definition: npc2112004,
+  }, // batch — 2026-12-12 亞泰爾營地 region batch 23
+  {
+    id: "npc-script-text-2131001",
+    name: "營地魔法師 (碎石)",
+    definition: npc2131001,
+  },
+  {
+    id: "npc-script-text-2131003",
+    name: "營地醫護 (黑色孢子)",
+    definition: npc2131003,
+  },
+  {
+    id: "npc-script-text-2131005",
+    name: "營地取水 (蝸牛殼)",
+    definition: npc2131005,
+  },
+  {
+    id: "npc-script-text-2131006",
+    name: "營地傷兵 (野豬皮)",
+    definition: npc2131006,
+  },
+  {
+    id: "npc-script-text-2131007",
+    name: "營地劍士 (樹幹)",
+    definition: npc2131007,
+  },
+  {
+    id: "npc-script-text-2133000",
+    name: "艾琳森林PQ (毒霧森林)",
+    definition: npc2133000,
   },
 ];
