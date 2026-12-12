@@ -147,6 +147,24 @@ import npc9201057 from "./npc-9201057.js";
 import npc9201130 from "./npc-9201130.js";
 import npc9270041 from "./npc-9270041.js";
 
+// batch — 2026-12-12 鯨魚號碼頭 region batch 9
+import npc1090000 from "./npc-1090000.js";
+import npc1091003 from "./npc-1091003.js";
+import npc1092000 from "./npc-1092000.js";
+import npc1092007 from "./npc-1092007.js";
+import npc1092008 from "./npc-1092008.js";
+import npc1092010 from "./npc-1092010.js";
+import npc1092014 from "./npc-1092014.js";
+import npc1092016 from "./npc-1092016.js";
+import npc1092018 from "./npc-1092018.js";
+import npc1092019 from "./npc-1092019.js";
+import npc1094002 from "./npc-1094002.js";
+import npc1094003 from "./npc-1094003.js";
+import npc1094004 from "./npc-1094004.js";
+import npc1094005 from "./npc-1094005.js";
+import npc1094006 from "./npc-1094006.js";
+import npc1095002 from "./npc-1095002.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -724,5 +742,85 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9270041",
     name: "新加坡機場 艾琳 Irene",
     definition: npc9270041,
+  }, // batch — 2026-12-12 鯨魚號碼頭 region batch 9
+  {
+    id: "npc-script-text-1090000",
+    name: "海盜轉職官(鯨魚號)",
+    definition: npc1090000,
+  },
+  {
+    id: "npc-script-text-1091003",
+    name: "製作道具 NPC(鯨魚號)",
+    definition: npc1091003,
+  },
+  {
+    id: "npc-script-text-1092000",
+    name: "擠牛奶任務 NPC(鯨魚號)",
+    definition: npc1092000,
+  },
+  {
+    id: "npc-script-text-1092007",
+    name: "凱林的提示 NPC(鯨魚號)",
+    definition: npc1092007,
+  },
+  {
+    id: "npc-script-text-1092008",
+    name: "鯨魚號船員(救援)",
+    definition: npc1092008,
+  },
+  {
+    id: "npc-script-text-1092010",
+    name: "藏寶圖船員(鯨魚號)",
+    definition: npc1092010,
+  },
+  {
+    id: "npc-script-text-1092014",
+    name: "中型計程車司機(鯨魚號)",
+    definition: npc1092014,
+  },
+  {
+    id: "npc-script-text-1092016",
+    name: "閃亮的石頭(鯨魚號)",
+    definition: npc1092016,
+  },
+  {
+    id: "npc-script-text-1092018",
+    name: "皺巴巴的紙/垃圾桶(鯨魚號)",
+    definition: npc1092018,
+  },
+  {
+    id: "npc-script-text-1092019",
+    name: "海鷗測驗 NPC(空中打擊)",
+    definition: npc1092019,
+  },
+  {
+    id: "npc-script-text-1094002",
+    name: "箱子/眼鏡(鯨魚號)",
+    definition: npc1094002,
+  },
+  {
+    id: "npc-script-text-1094003",
+    name: "箱子/眼鏡(鯨魚號)",
+    definition: npc1094003,
+  },
+  {
+    id: "npc-script-text-1094004",
+    name: "箱子/眼鏡(鯨魚號)",
+    definition: npc1094004,
+  },
+  {
+    id: "npc-script-text-1094005",
+    name: "箱子/眼鏡(鯨魚號)",
+    definition: npc1094005,
+  },
+  {
+    id: "npc-script-text-1094006",
+    name: "箱子/眼鏡(鯨魚號)",
+    definition: npc1094006,
+  },
+  {
+    id: "npc-script-text-1095002",
+    name: "特別訓練中心(鯨魚號)",
+    definition: npc1095002,
   },
 ];
