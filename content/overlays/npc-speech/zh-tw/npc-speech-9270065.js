@@ -1,5 +1,5 @@
 /**
- * 阿里　 (NPC 9270065) ambient floating-bubble speech — 繁體中文.
+ * 阿里  (NPC 9270065) ambient floating-bubble speech — 繁體中文.
  *
  * Positional override of the extracted English manifest speech for NPC 9270065:
  * the server drives each bubble by {actionIndex, lineIndex}; the client swaps

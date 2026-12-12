@@ -1,5 +1,5 @@
 /**
- * 溫斯頓　 (NPC 1022006) ambient floating-bubble speech — 繁體中文.
+ * 溫斯頓  (NPC 1022006) ambient floating-bubble speech — 繁體中文.
  *
  * Positional override of the extracted English manifest speech for NPC 1022006:
  * the server drives each bubble by {actionIndex, lineIndex}; the client swaps
