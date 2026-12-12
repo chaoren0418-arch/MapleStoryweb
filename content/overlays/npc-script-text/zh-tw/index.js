@@ -499,6 +499,75 @@ import npc2141000 from "./npc-2141000.js";
 import npc2141001 from "./npc-2141001.js";
 import npc2141002 from "./npc-2141002.js";
 
+// batch — unplaced batch B: 婚禮/緋紅森林要塞/活動 腳本 NPC 自譯
+import npc9000002 from "./npc-9000002.js";
+import npc9000004 from "./npc-9000004.js";
+import npc9000010 from "./npc-9000010.js";
+import npc9000012 from "./npc-9000012.js";
+import npc9000019 from "./npc-9000019.js";
+import npc9000049 from "./npc-9000049.js";
+import npc9001102 from "./npc-9001102.js";
+import npc9001105 from "./npc-9001105.js";
+import npc9020001 from "./npc-9020001.js";
+import npc9020002 from "./npc-9020002.js";
+import npc9040001 from "./npc-9040001.js";
+import npc9040003 from "./npc-9040003.js";
+import npc9040005 from "./npc-9040005.js";
+import npc9040006 from "./npc-9040006.js";
+import npc9040009 from "./npc-9040009.js";
+import npc9040010 from "./npc-9040010.js";
+import npc9060000 from "./npc-9060000.js";
+import npc9103000 from "./npc-9103000.js";
+import npc9103002 from "./npc-9103002.js";
+import npc9103003 from "./npc-9103003.js";
+import npc9105004 from "./npc-9105004.js";
+import npc9105005 from "./npc-9105005.js";
+import npc9120202 from "./npc-9120202.js";
+import npc9120203 from "./npc-9120203.js";
+import npc9201000 from "./npc-9201000.js";
+import npc9201002 from "./npc-9201002.js";
+import npc9201003 from "./npc-9201003.js";
+import npc9201004 from "./npc-9201004.js";
+import npc9201005 from "./npc-9201005.js";
+import npc9201006 from "./npc-9201006.js";
+import npc9201007 from "./npc-9201007.js";
+import npc9201008 from "./npc-9201008.js";
+import npc9201009 from "./npc-9201009.js";
+import npc9201010 from "./npc-9201010.js";
+import npc9201011 from "./npc-9201011.js";
+import npc9201012 from "./npc-9201012.js";
+import npc9201014 from "./npc-9201014.js";
+import npc9201015 from "./npc-9201015.js";
+import npc9201016 from "./npc-9201016.js";
+import npc9201017 from "./npc-9201017.js";
+import npc9201018 from "./npc-9201018.js";
+import npc9201019 from "./npc-9201019.js";
+import npc9201021 from "./npc-9201021.js";
+import npc9201039 from "./npc-9201039.js";
+import npc9201042 from "./npc-9201042.js";
+import npc9201044 from "./npc-9201044.js";
+import npc9201045 from "./npc-9201045.js";
+import npc9201046 from "./npc-9201046.js";
+import npc9201047 from "./npc-9201047.js";
+import npc9201049 from "./npc-9201049.js";
+import npc9201096 from "./npc-9201096.js";
+import npc9201103 from "./npc-9201103.js";
+import npc9201104 from "./npc-9201104.js";
+import npc9201105 from "./npc-9201105.js";
+import npc9201107 from "./npc-9201107.js";
+import npc9201108 from "./npc-9201108.js";
+import npc9201109 from "./npc-9201109.js";
+import npc9201110 from "./npc-9201110.js";
+import npc9201112 from "./npc-9201112.js";
+import npc9201113 from "./npc-9201113.js";
+import npc9201115 from "./npc-9201115.js";
+import npc9201134 from "./npc-9201134.js";
+import npc9220020 from "./npc-9220020.js";
+import npc9270033 from "./npc-9270033.js";
+import npc9270043 from "./npc-9270043.js";
+import npc9900000 from "./npc-9900000.js";
+import npc9900001 from "./npc-9900001.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -2526,5 +2595,320 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2141002",
     name: "粉紅豆結算 NPC",
     definition: npc2141002,
+  }, // batch — unplaced batch B: 婚禮/緋紅森林要塞/活動 腳本 NPC 自譯
+  {
+    id: "npc-script-text-9000002",
+    name: "活動獲勝 NPC (祕密卷軸)",
+    definition: npc9000002,
   },
+  {
+    id: "npc-script-text-9000004",
+    name: "活動關卡 NPC",
+    definition: npc9000004,
+  },
+  {
+    id: "npc-script-text-9000010",
+    name: "活動落敗 NPC",
+    definition: npc9000010,
+  },
+  {
+    id: "npc-script-text-9000012",
+    name: "夏日活動武器商",
+    definition: npc9000012,
+  },
+  {
+    id: "npc-script-text-9000019",
+    name: "活動道具欄檢查 NPC",
+    definition: npc9000019,
+  },
+  {
+    id: "npc-script-text-9000049",
+    name: "高塔解鎖 NPC",
+    definition: npc9000049,
+  },
+  {
+    id: "npc-script-text-9001102",
+    name: "小月兔 (嘎嘎事件)",
+    definition: npc9001102,
+  },
+  {
+    id: "npc-script-text-9001105",
+    name: "月亮老爺爺 (救嘎嘎)",
+    definition: npc9001105,
+  },
+  {
+    id: "npc-script-text-9020001",
+    name: "活動關卡主持 NPC",
+    definition: npc9020001,
+  },
+  {
+    id: "npc-script-text-9020002",
+    name: "返回城市 NPC",
+    definition: npc9020002,
+  },
+  {
+    id: "npc-script-text-9040001",
+    name: "道具欄檢查 NPC",
+    definition: npc9040001,
+  },
+  {
+    id: "npc-script-text-9040003",
+    name: "沙蓮尼安公會任務 老者",
+    definition: npc9040003,
+  },
+  {
+    id: "npc-script-text-9040005",
+    name: "離開公會任務 NPC",
+    definition: npc9040005,
+  },
+  {
+    id: "npc-script-text-9040006",
+    name: "家臣噴泉試煉 NPC",
+    definition: npc9040006,
+  },
+  {
+    id: "npc-script-text-9040009",
+    name: "雕像圖樣試煉 NPC",
+    definition: npc9040009,
+  },
+  {
+    id: "npc-script-text-9040010",
+    name: "魯比安最終試煉 NPC",
+    definition: npc9040010,
+  },
+  {
+    id: "npc-script-text-9060000",
+    name: "動物園傳送 NPC",
+    definition: npc9060000,
+  },
+  {
+    id: "npc-script-text-9103000",
+    name: "折價券PQ NPC",
+    definition: npc9103000,
+  },
+  {
+    id: "npc-script-text-9103002",
+    name: "折價券PQ 獎勵 NPC",
+    definition: npc9103002,
+  },
+  {
+    id: "npc-script-text-9103003",
+    name: "返回路迪 NPC",
+    definition: npc9103003,
+  },
+  {
+    id: "npc-script-text-9105004",
+    name: "假期PQ (幸福村)",
+    definition: npc9105004,
+  },
+  {
+    id: "npc-script-text-9105005",
+    name: "離開幸福村 NPC",
+    definition: npc9105005,
+  },
+  {
+    id: "npc-script-text-9120202",
+    name: "城市解放 NPC",
+    definition: npc9120202,
+  },
+  {
+    id: "npc-script-text-9120203",
+    name: "頭目戰結束 NPC",
+    definition: npc9120203,
+  },
+  { id: "npc-script-text-9201000", name: "結婚珠寶師", definition: npc9201000 },
+  {
+    id: "npc-script-text-9201002",
+    name: "約翰主教 (證婚)",
+    definition: npc9201002,
+  },
+  {
+    id: "npc-script-text-9201003",
+    name: "爸爸媽媽 (祝福前置)",
+    definition: npc9201003,
+  },
+  {
+    id: "npc-script-text-9201004",
+    name: "婚禮助理 (離婚)",
+    definition: npc9201004,
+  },
+  {
+    id: "npc-script-text-9201005",
+    name: "聖堂婚禮預約 NPC",
+    definition: npc9201005,
+  },
+  {
+    id: "npc-script-text-9201006",
+    name: "聖堂慶功引導 NPC",
+    definition: npc9201006,
+  },
+  { id: "npc-script-text-9201007", name: "聖堂引座員", definition: npc9201007 },
+  {
+    id: "npc-script-text-9201008",
+    name: "禮拜堂婚禮預約 NPC",
+    definition: npc9201008,
+  },
+  {
+    id: "npc-script-text-9201009",
+    name: "禮拜堂引座員",
+    definition: npc9201009,
+  },
+  {
+    id: "npc-script-text-9201010",
+    name: "禮拜堂慶功引導 NPC",
+    definition: npc9201010,
+  },
+  {
+    id: "npc-script-text-9201011",
+    name: "貓王 (證婚)",
+    definition: npc9201011,
+  },
+  {
+    id: "npc-script-text-9201012",
+    name: "禮拜堂婚禮助理",
+    definition: npc9201012,
+  },
+  {
+    id: "npc-script-text-9201014",
+    name: "婚禮禮品登記處 NPC",
+    definition: npc9201014,
+  },
+  {
+    id: "npc-script-text-9201015",
+    name: "阿摩利亞美髮店",
+    definition: npc9201015,
+  },
+  {
+    id: "npc-script-text-9201016",
+    name: "美髮師西莫斯",
+    definition: npc9201016,
+  },
+  {
+    id: "npc-script-text-9201017",
+    name: "羅伯茲醫生 (瞳孔放大片)",
+    definition: npc9201017,
+  },
+  {
+    id: "npc-script-text-9201018",
+    name: "阿摩利亞整形外科",
+    definition: npc9201018,
+  },
+  {
+    id: "npc-script-text-9201019",
+    name: "整形外科 (隨機)",
+    definition: npc9201019,
+  },
+  {
+    id: "npc-script-text-9201021",
+    name: "未馴之心傳送 NPC",
+    definition: npc9201021,
+  },
+  {
+    id: "npc-script-text-9201039",
+    name: "慶功宴美髮師",
+    definition: npc9201039,
+  },
+  {
+    id: "npc-script-text-9201042",
+    name: "阿摩利亞挑戰兌換 NPC",
+    definition: npc9201042,
+  },
+  {
+    id: "npc-script-text-9201044",
+    name: "阿摩利亞挑戰試煉 NPC",
+    definition: npc9201044,
+  },
+  {
+    id: "npc-script-text-9201045",
+    name: "阿摩利亞挑戰頭目關 NPC",
+    definition: npc9201045,
+  },
+  {
+    id: "npc-script-text-9201046",
+    name: "阿摩利亞挑戰獎勵 NPC",
+    definition: npc9201046,
+  },
+  {
+    id: "npc-script-text-9201047",
+    name: "阿摩利亞挑戰魔法鏡 NPC",
+    definition: npc9201047,
+  },
+  {
+    id: "npc-script-text-9201049",
+    name: "婚禮返回 NPC",
+    definition: npc9201049,
+  },
+  {
+    id: "npc-script-text-9201096",
+    name: "打造道具 NPC",
+    definition: npc9201096,
+  },
+  {
+    id: "npc-script-text-9201103",
+    name: "緋紅森林要塞 嚮導",
+    definition: npc9201103,
+  },
+  {
+    id: "npc-script-text-9201104",
+    name: "要塞試煉守衛",
+    definition: npc9201104,
+  },
+  {
+    id: "npc-script-text-9201105",
+    name: "要塞入口守衛",
+    definition: npc9201105,
+  },
+  {
+    id: "npc-script-text-9201107",
+    name: "戰士殿堂 NPC",
+    definition: npc9201107,
+  },
+  {
+    id: "npc-script-text-9201108",
+    name: "弓箭手殿堂 NPC",
+    definition: npc9201108,
+  },
+  {
+    id: "npc-script-text-9201109",
+    name: "法師殿堂 NPC",
+    definition: npc9201109,
+  },
+  {
+    id: "npc-script-text-9201110",
+    name: "盜賊殿堂 NPC",
+    definition: npc9201110,
+  },
+  {
+    id: "npc-script-text-9201112",
+    name: "要塞內部嚮導",
+    definition: npc9201112,
+  },
+  {
+    id: "npc-script-text-9201113",
+    name: "緋紅森林要塞PQ NPC",
+    definition: npc9201113,
+  },
+  {
+    id: "npc-script-text-9201115",
+    name: "扭曲主宰 主持",
+    definition: npc9201115,
+  },
+  {
+    id: "npc-script-text-9201134",
+    name: "斯卡利恩/塔卡 NPC",
+    definition: npc9201134,
+  },
+  {
+    id: "npc-script-text-9220020",
+    name: "MV巢穴關卡 NPC",
+    definition: npc9220020,
+  },
+  {
+    id: "npc-script-text-9270033",
+    name: "拉塔尼卡船長關 NPC",
+    definition: npc9270033,
+  },
+  { id: "npc-script-text-9270043", name: "轉蛋機 NPC", definition: npc9270043 },
+  { id: "npc-script-text-9900000", name: "測試 NPC", definition: npc9900000 },
+  { id: "npc-script-text-9900001", name: "測試 NPC", definition: npc9900001 },
 ];
