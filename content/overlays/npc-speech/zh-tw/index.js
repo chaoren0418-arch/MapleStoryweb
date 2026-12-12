@@ -639,6 +639,11 @@ import npcSpeech1052123 from "./npc-speech-1052123.js";
 import npcSpeech1052124 from "./npc-speech-1052124.js";
 import npcSpeech1052125 from "./npc-speech-1052125.js";
 
+// batch — 自譯氣泡 — 小區混合(騎士團/武陵/寵物科學家,台版無源)
+import npcSpeech2081007 from "./npc-speech-2081007.js";
+import npcSpeech2091005 from "./npc-speech-2091005.js";
+import npcSpeech9102001 from "./npc-speech-9102001.js";
+
 export const NPC_SPEECH_OVERLAYS = [
   {
     id: "npc-speech-2101",
@@ -3690,5 +3695,20 @@ export const NPC_SPEECH_OVERLAYS = [
     id: "npc-speech-1052125",
     name: "June(浮動對話)",
     definition: npcSpeech1052125,
+  }, // batch — 自譯氣泡 — 小區混合(騎士團/武陵/寵物科學家,台版無源)
+  {
+    id: "npc-speech-2081007",
+    name: "騎士拉烏爾(浮動對話)",
+    definition: npcSpeech2081007,
+  },
+  {
+    id: "npc-speech-2091005",
+    name: "蕭公(浮動對話)",
+    definition: npcSpeech2091005,
+  },
+  {
+    id: "npc-speech-9102001",
+    name: "迦爾努斯(浮動對話)",
+    definition: npcSpeech9102001,
   },
 ];
