@@ -374,6 +374,20 @@ import npc9201048 from "./npc-9201048.js";
 import npc9220018 from "./npc-9220018.js";
 import npc9220019 from "./npc-9220019.js";
 
+// batch — 2026-12-12 古代神社 region batch 29
+import npc9110002 from "./npc-9110002.js";
+
+// batch — 2026-12-12 昭和村 region batch 30
+import npc9120003 from "./npc-9120003.js";
+import npc9120010 from "./npc-9120010.js";
+import npc9120013 from "./npc-9120013.js";
+import npc9120100 from "./npc-9120100.js";
+import npc9120101 from "./npc-9120101.js";
+import npc9120102 from "./npc-9120102.js";
+import npc9120103 from "./npc-9120103.js";
+import npc9120200 from "./npc-9120200.js";
+import npc9120201 from "./npc-9120201.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1836,5 +1850,55 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9220019",
     name: "MV 寶藏室 NPC",
     definition: npc9220019,
+  }, // batch — 2026-12-12 古代神社 region batch 29
+  {
+    id: "npc-script-text-9110002",
+    name: "香菇神社 (古代神社)",
+    definition: npc9110002,
+  }, // batch — 2026-12-12 昭和村 region batch 30
+  {
+    id: "npc-script-text-9120003",
+    name: "店員 (昭和村)",
+    definition: npc9120003,
+  },
+  {
+    id: "npc-script-text-9120010",
+    name: "道具鑑定師 (昭和村)",
+    definition: npc9120010,
+  },
+  {
+    id: "npc-script-text-9120013",
+    name: "貓咪 NPC (炸雞/橘色彈珠)",
+    definition: npc9120013,
+  },
+  {
+    id: "npc-script-text-9120100",
+    name: "昭和村美髮店",
+    definition: npc9120100,
+  },
+  {
+    id: "npc-script-text-9120101",
+    name: "美髮店助理 (昭和村)",
+    definition: npc9120101,
+  },
+  {
+    id: "npc-script-text-9120102",
+    name: "昭和村整形外科",
+    definition: npc9120102,
+  },
+  {
+    id: "npc-script-text-9120103",
+    name: "整形外科 (隨機,昭和村)",
+    definition: npc9120103,
+  },
+  {
+    id: "npc-script-text-9120200",
+    name: "藏身處出入口 NPC",
+    definition: npc9120200,
+  },
+  {
+    id: "npc-script-text-9120201",
+    name: "遠征入口 NPC (昭和村)",
+    definition: npc9120201,
   },
 ];
