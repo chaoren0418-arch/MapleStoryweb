@@ -644,6 +644,11 @@ import npcSpeech2081007 from "./npc-speech-2081007.js";
 import npcSpeech2091005 from "./npc-speech-2091005.js";
 import npcSpeech9102001 from "./npc-speech-9102001.js";
 
+// batch — 自譯氣泡 — 瞳孔變色醫生(台版無源)
+import npcSpeech9200100 from "./npc-speech-9200100.js";
+import npcSpeech9200101 from "./npc-speech-9200101.js";
+import npcSpeech9200102 from "./npc-speech-9200102.js";
+
 export const NPC_SPEECH_OVERLAYS = [
   {
     id: "npc-speech-2101",
@@ -3710,5 +3715,20 @@ export const NPC_SPEECH_OVERLAYS = [
     id: "npc-speech-9102001",
     name: "迦爾努斯(浮動對話)",
     definition: npcSpeech9102001,
+  }, // batch — 自譯氣泡 — 瞳孔變色醫生(台版無源)
+  {
+    id: "npc-speech-9200100",
+    name: "Dr. Lenu(浮動對話)",
+    definition: npcSpeech9200100,
+  },
+  {
+    id: "npc-speech-9200101",
+    name: "Dr. Rhomes(浮動對話)",
+    definition: npcSpeech9200101,
+  },
+  {
+    id: "npc-speech-9200102",
+    name: "Dr. Bosch(浮動對話)",
+    definition: npcSpeech9200102,
   },
 ];
