@@ -70,6 +70,16 @@ import npc9040000 from "./npc-9040000.js";
 import npc9201024 from "./npc-9201024.js";
 import npc9201129 from "./npc-9201129.js";
 
+// batch — 2026-12-12 勇士之村 region batch 4
+import npc1022000 from "./npc-1022000.js";
+import npc1022001 from "./npc-1022001.js";
+import npc1022003 from "./npc-1022003.js";
+import npc1022004 from "./npc-1022004.js";
+import npc1072000 from "./npc-1072000.js";
+import npc1072003 from "./npc-1072003.js";
+import npc9201027 from "./npc-9201027.js";
+import npc9201128 from "./npc-9201128.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -312,5 +322,45 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201129",
     name: "紋章入口看守(魔法森林)",
     definition: npc9201129,
+  }, // batch — 2026-12-12 勇士之村 region batch 4
+  {
+    id: "npc-script-text-1022000",
+    name: "劍士轉職官(勇士之村)",
+    definition: npc1022000,
+  },
+  {
+    id: "npc-script-text-1022001",
+    name: "一般計程車司機(勇士之村)",
+    definition: npc1022001,
+  },
+  {
+    id: "npc-script-text-1022003",
+    name: "製作道具 NPC(勇士之村)",
+    definition: npc1022003,
+  },
+  {
+    id: "npc-script-text-1022004",
+    name: "製作道具學徒(勇士之村)",
+    definition: npc1022004,
+  },
+  {
+    id: "npc-script-text-1072000",
+    name: "劍士第二轉職測驗官",
+    definition: npc1072000,
+  },
+  {
+    id: "npc-script-text-1072003",
+    name: "盜賊第二轉職測驗官",
+    definition: npc1072003,
+  },
+  {
+    id: "npc-script-text-9201027",
+    name: "愛情妖精娜娜 Nana(勇士之村)",
+    definition: npc9201027,
+  },
+  {
+    id: "npc-script-text-9201128",
+    name: "紋章入口看守(勇士之村)",
+    definition: npc9201128,
   },
 ];
