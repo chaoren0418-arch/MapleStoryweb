@@ -334,6 +334,17 @@ import npc2131006 from "./npc-2131006.js";
 import npc2131007 from "./npc-2131007.js";
 import npc2133000 from "./npc-2133000.js";
 
+// batch — 2026-12-12 中心商務區 region batch 24
+import npc9201135 from "./npc-9201135.js";
+import npc9270018 from "./npc-9270018.js";
+import npc9270023 from "./npc-9270023.js";
+import npc9270024 from "./npc-9270024.js";
+import npc9270025 from "./npc-9270025.js";
+import npc9270026 from "./npc-9270026.js";
+import npc9270036 from "./npc-9270036.js";
+import npc9270037 from "./npc-9270037.js";
+import npc9270038 from "./npc-9270038.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1656,5 +1667,50 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2133000",
     name: "艾琳森林PQ (毒霧森林)",
     definition: npc2133000,
+  }, // batch — 2026-12-12 中心商務區 region batch 24
+  {
+    id: "npc-script-text-9201135",
+    name: "返程搭車 NPC (CBD/馬來西亞)",
+    definition: npc9201135,
+  },
+  {
+    id: "npc-script-text-9270018",
+    name: "機上廣播員 (新加坡↔墮落城市)",
+    definition: npc9270018,
+  },
+  {
+    id: "npc-script-text-9270023",
+    name: "整形外科 (隨機,CBD)",
+    definition: npc9270023,
+  },
+  {
+    id: "npc-script-text-9270024",
+    name: "整形外科 (選臉,CBD)",
+    definition: npc9270024,
+  },
+  {
+    id: "npc-script-text-9270025",
+    name: "蓮花花皮膚護理",
+    definition: npc9270025,
+  },
+  {
+    id: "npc-script-text-9270026",
+    name: "大眼睛放大片店 希克斯",
+    definition: npc9270026,
+  },
+  {
+    id: "npc-script-text-9270036",
+    name: "快手美髮沙龍",
+    definition: npc9270036,
+  },
+  {
+    id: "npc-script-text-9270037",
+    name: "美髮沙龍助理 (CBD)",
+    definition: npc9270037,
+  },
+  {
+    id: "npc-script-text-9270038",
+    name: "新加坡機場 夏隆",
+    definition: npc9270038,
   },
 ];
