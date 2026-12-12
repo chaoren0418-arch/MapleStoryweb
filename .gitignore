@@ -14,6 +14,10 @@ client/public/generated/*
 # regenerate it, and the client fetches it from /generated/ at runtime. Deterministic
 # (sorted, no timestamp). Every other generated asset stays local.
 !client/public/generated/tms-npc-names.json
+# Quest-dialogue (Say) 繁中 overlay, kept in Git for the same reason: derived from the
+# repo-external Taiwan v113 Quest.wz Say.img, applied by the authoritative server at
+# load (quest-say-localization.js). Deterministic (sorted by id, no timestamp).
+!client/public/generated/tms-quest-say.json
 client/dist/
 client/.cache/
 docs/.vitepress/cache/
