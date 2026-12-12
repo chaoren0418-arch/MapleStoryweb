@@ -262,6 +262,22 @@ import npc2060005 from "./npc-2060005.js";
 import npc2060009 from "./npc-2060009.js";
 import npc2060100 from "./npc-2060100.js";
 
+// batch — 2026-12-12 神木村 region batch 17
+import npc2080000 from "./npc-2080000.js";
+import npc2081000 from "./npc-2081000.js";
+import npc2081005 from "./npc-2081005.js";
+import npc2081009 from "./npc-2081009.js";
+import npc2081100 from "./npc-2081100.js";
+import npc2081200 from "./npc-2081200.js";
+import npc2081300 from "./npc-2081300.js";
+import npc2081400 from "./npc-2081400.js";
+import npc2081500 from "./npc-2081500.js";
+import npc2082000 from "./npc-2082000.js";
+import npc2082001 from "./npc-2082001.js";
+import npc2082002 from "./npc-2082002.js";
+import npc2082003 from "./npc-2082003.js";
+import npc2083006 from "./npc-2083006.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1310,5 +1326,75 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2060100",
     name: "海女巫 卡爾塔",
     definition: npc2060100,
+  }, // batch — 2026-12-12 神木村 region batch 17
+  {
+    id: "npc-script-text-2080000",
+    name: "龍之精髓武器師 (神木村)",
+    definition: npc2080000,
+  },
+  {
+    id: "npc-script-text-2081000",
+    name: "魔法種子商人",
+    definition: npc2081000,
+  },
+  {
+    id: "npc-script-text-2081005",
+    name: "生命的洞穴入口 (黑龍王)",
+    definition: npc2081005,
+  },
+  {
+    id: "npc-script-text-2081009",
+    name: "訓練場入口 NPC",
+    definition: npc2081009,
+  },
+  {
+    id: "npc-script-text-2081100",
+    name: "第四次轉職大師",
+    definition: npc2081100,
+  },
+  {
+    id: "npc-script-text-2081200",
+    name: "第四次轉職大師",
+    definition: npc2081200,
+  },
+  {
+    id: "npc-script-text-2081300",
+    name: "第四次轉職大師",
+    definition: npc2081300,
+  },
+  {
+    id: "npc-script-text-2081400",
+    name: "第四次轉職大師",
+    definition: npc2081400,
+  },
+  {
+    id: "npc-script-text-2081500",
+    name: "第四次轉職大師",
+    definition: npc2081500,
+  },
+  {
+    id: "npc-script-text-2082000",
+    name: "入口管理員 (神木村)",
+    definition: npc2082000,
+  },
+  {
+    id: "npc-script-text-2082001",
+    name: "飛行船售票員 (往天空之城)",
+    definition: npc2082001,
+  },
+  {
+    id: "npc-script-text-2082002",
+    name: "飛行船下船 NPC",
+    definition: npc2082002,
+  },
+  {
+    id: "npc-script-text-2082003",
+    name: "半龍人 (變身為龍)",
+    definition: npc2082003,
+  },
+  {
+    id: "npc-script-text-2083006",
+    name: "時光機 NPC (新葉城)",
+    definition: npc2083006,
   },
 ];
