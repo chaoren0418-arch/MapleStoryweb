@@ -9,10 +9,10 @@ import {
 } from "../rendering/browser-surface.js";
 import {
   catalog as validateCatalog,
-  manifest as validateManifest,
   finite,
   LIMITS,
 } from "../rendering/stream-validation.js";
+import { loadManifest } from "../rendering/manifest-resolve.js";
 import { createSimulation, snapshotSimulation } from "../physics/simulation.js";
 import { createPlayerInput } from "../input/player-input.js";
 import { createPlayerActions } from "../input/player-actions.js";
@@ -340,8 +340,10 @@ async function prepareScene(snapshot, signal) {
 }
 
 async function loadScene(snapshot, descriptor, loadingOwner, signal) {
-  const manifest = validateManifest(
-    await network.json(descriptor, signal ?? controller.signal),
+  const manifest = await loadManifest(
+    network,
+    descriptor,
+    signal ?? controller.signal,
   );
   loading.includeMap(loadingOwner, manifest);
   const candidate = new OnlineScene({

@@ -9,7 +9,7 @@ import { AvatarVisuals } from "../character/avatar-visuals.js";
 import { prepareFieldAvatar } from "../character/field-avatar.js";
 import { makeAppearanceProfile } from "./read-model.js";
 import { animationName, PROTOCOL } from "../../../shared/protocol.js";
-import { manifest as validateManifest } from "../rendering/stream-validation.js";
+import { loadManifest } from "../rendering/manifest-resolve.js";
 import { localizeLifeTemplates } from "./catalog-localization.js";
 import {
   createCameraFilter,
@@ -510,9 +510,7 @@ export class OnlineScene {
       const sourceMap = this.catalog.monsters[entity.templateId]?.mapId;
       const descriptor = this.catalog.maps[String(sourceMap)];
       if (!descriptor) throw new Error("Spawn artwork source map unavailable");
-      manifest = validateManifest(
-        await this.services.network.json(descriptor, signal),
-      );
+      manifest = await loadManifest(this.services.network, descriptor, signal);
       key = Object.keys(manifest.life.templates).find(
         (id) =>
           Number(manifest.life.templates[id].originalId) === entity.templateId,

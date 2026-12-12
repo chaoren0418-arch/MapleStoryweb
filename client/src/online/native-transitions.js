@@ -1,6 +1,6 @@
 import { Graphics } from "pixi.js";
 import { FieldTransition } from "../rendering/field-transition.js";
-import { manifest as validateManifest } from "../rendering/stream-validation.js";
+import { loadManifest } from "../rendering/manifest-resolve.js";
 import { OnlineScene } from "./scene.js";
 import { animationId } from "../../../shared/motion-schema.js";
 
@@ -135,8 +135,10 @@ export class NativeTransitions {
     if (!descriptor || !message.requiredContent.includes(descriptor.sha256)) {
       throw new Error("Transition content identity mismatch");
     }
-    const manifest = validateManifest(
-      await this.owner.services.network.json(descriptor, signal),
+    const manifest = await loadManifest(
+      this.owner.services.network,
+      descriptor,
+      signal,
     );
     this.owner.hooks.loading.includeMap(loadingOwner, manifest);
     signal.throwIfAborted();
