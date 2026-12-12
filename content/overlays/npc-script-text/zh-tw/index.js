@@ -222,6 +222,30 @@ import npc2030006 from "./npc-2030006.js";
 import npc2030008 from "./npc-2030008.js";
 import npc2030013 from "./npc-2030013.js";
 
+// batch — 2026-12-12 玩具城 region batch 13
+import npc2040000 from "./npc-2040000.js";
+import npc2040003 from "./npc-2040003.js";
+import npc2040014 from "./npc-2040014.js";
+import npc2040016 from "./npc-2040016.js";
+import npc2040019 from "./npc-2040019.js";
+import npc2040020 from "./npc-2040020.js";
+import npc2040021 from "./npc-2040021.js";
+import npc2040022 from "./npc-2040022.js";
+import npc2040032 from "./npc-2040032.js";
+import npc2040033 from "./npc-2040033.js";
+import npc2040046 from "./npc-2040046.js";
+import npc2040048 from "./npc-2040048.js";
+import npc2041000 from "./npc-2041000.js";
+import npc2041007 from "./npc-2041007.js";
+import npc2041009 from "./npc-2041009.js";
+import npc2041010 from "./npc-2041010.js";
+import npc2041013 from "./npc-2041013.js";
+import npc2041023 from "./npc-2041023.js";
+import npc2041026 from "./npc-2041026.js";
+import npc9103001 from "./npc-9103001.js";
+import npc9200102 from "./npc-9200102.js";
+import npc9201026 from "./npc-9201026.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1122,5 +1146,103 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2030013",
     name: "遠征入口 NPC",
     definition: npc2030013,
+  }, // batch — 2026-12-12 玩具城 region batch 13
+  {
+    id: "npc-script-text-2040000",
+    name: "入口管理員 (玩具城)",
+    definition: npc2040000,
+  },
+  {
+    id: "npc-script-text-2040003",
+    name: "時間神殿入口 NPC",
+    definition: npc2040003,
+  },
+  {
+    id: "npc-script-text-2040014",
+    name: "遊戲組製作師",
+    definition: npc2040014,
+  },
+  {
+    id: "npc-script-text-2040016",
+    name: "武器精煉師 (玩具城)",
+    definition: npc2040016,
+  },
+  {
+    id: "npc-script-text-2040019",
+    name: "整形外科 (隨機)",
+    definition: npc2040019,
+  },
+  { id: "npc-script-text-2040020", name: "手套製作師", definition: npc2040020 },
+  { id: "npc-script-text-2040021", name: "鞋子製作師", definition: npc2040021 },
+  {
+    id: "npc-script-text-2040022",
+    name: "道具製作師 (玩具城)",
+    definition: npc2040022,
+  },
+  { id: "npc-script-text-2040032", name: "寵物訓練師", definition: npc2040032 },
+  {
+    id: "npc-script-text-2040033",
+    name: "訓練師 佛洛德",
+    definition: npc2040033,
+  },
+  {
+    id: "npc-script-text-2040046",
+    name: "好友名單擴充 NPC",
+    definition: npc2040046,
+  },
+  {
+    id: "npc-script-text-2040048",
+    name: "道具商 (玩具城)",
+    definition: npc2040048,
+  },
+  {
+    id: "npc-script-text-2041000",
+    name: "天空之城列車售票員",
+    definition: npc2041000,
+  },
+  {
+    id: "npc-script-text-2041007",
+    name: "玩具城美髮沙龍",
+    definition: npc2041007,
+  },
+  {
+    id: "npc-script-text-2041009",
+    name: "美髮沙龍助理",
+    definition: npc2041009,
+  },
+  {
+    id: "npc-script-text-2041010",
+    name: "玩具城整形外科",
+    definition: npc2041010,
+  },
+  {
+    id: "npc-script-text-2041013",
+    name: "玩具城皮膚護理",
+    definition: npc2041013,
+  },
+  {
+    id: "npc-script-text-2041023",
+    name: "屬性塔納托斯組隊任務 NPC",
+    definition: npc2041023,
+  },
+  {
+    id: "npc-script-text-2041026",
+    name: "超自然監視員",
+    definition: npc2041026,
+  },
+  {
+    id: "npc-script-text-9103001",
+    name: "玩具城迷宮組隊任務 NPC",
+    definition: npc9103001,
+  },
+  {
+    id: "npc-script-text-9200102",
+    name: "鮑許博士 (瞳孔放大片)",
+    definition: npc9200102,
+  },
+  {
+    id: "npc-script-text-9201026",
+    name: "愛的精靈 娜娜",
+    definition: npc9201026,
   },
 ];
