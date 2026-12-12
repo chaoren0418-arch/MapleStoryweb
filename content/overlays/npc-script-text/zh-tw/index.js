@@ -288,6 +288,9 @@ import npc2090104 from "./npc-2090104.js";
 import npc2091006 from "./npc-2091006.js";
 import npc2091009 from "./npc-2091009.js";
 
+// batch — 2026-12-12 靈藥幻境 region batch 19
+import npc2094000 from "./npc-2094000.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1446,5 +1449,10 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2091009",
     name: "封印寺院 NPC",
     definition: npc2091009,
+  }, // batch — 2026-12-12 靈藥幻境 region batch 19
+  {
+    id: "npc-script-text-2094000",
+    name: "海盜船組隊任務 NPC",
+    definition: npc2094000,
   },
 ];
