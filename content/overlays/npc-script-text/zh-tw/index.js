@@ -254,6 +254,9 @@ import npc2040026 from "./npc-2040026.js";
 import npc2040027 from "./npc-2040027.js";
 import npc2040034 from "./npc-2040034.js";
 
+// batch — 2026-12-12 童話村 region batch 15
+import npc2040052 from "./npc-2040052.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1282,5 +1285,10 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2040034",
     name: "次元裂縫組隊任務 NPC",
     definition: npc2040034,
+  }, // batch — 2026-12-12 童話村 region batch 15
+  {
+    id: "npc-script-text-2040052",
+    name: "圖書館管理員 (童話村)",
+    definition: npc2040052,
   },
 ];
