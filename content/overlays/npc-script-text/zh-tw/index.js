@@ -126,6 +126,27 @@ import npc1072006 from "./npc-1072006.js";
 import npc1072007 from "./npc-1072007.js";
 import npc1072008 from "./npc-1072008.js";
 
+// batch — 2026-12-12 墮落城市 region batch 8
+import npc1052001 from "./npc-1052001.js";
+import npc1052002 from "./npc-1052002.js";
+import npc1052003 from "./npc-1052003.js";
+import npc1052006 from "./npc-1052006.js";
+import npc1052007 from "./npc-1052007.js";
+import npc1052011 from "./npc-1052011.js";
+import npc1052016 from "./npc-1052016.js";
+import npc1052100 from "./npc-1052100.js";
+import npc1052101 from "./npc-1052101.js";
+import npc1052107 from "./npc-1052107.js";
+import npc1052111 from "./npc-1052111.js";
+import npc1052114 from "./npc-1052114.js";
+import npc1052125 from "./npc-1052125.js";
+import npc2042002 from "./npc-2042002.js";
+import npc9020000 from "./npc-9020000.js";
+import npc9201023 from "./npc-9201023.js";
+import npc9201057 from "./npc-9201057.js";
+import npc9201130 from "./npc-9201130.js";
+import npc9270041 from "./npc-9270041.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -608,5 +629,100 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-1072008",
     name: "結晶兌換測驗官",
     definition: npc1072008,
+  }, // batch — 2026-12-12 墮落城市 region batch 8
+  {
+    id: "npc-script-text-1052001",
+    name: "盜賊轉職官(墮落城市)",
+    definition: npc1052001,
+  },
+  {
+    id: "npc-script-text-1052002",
+    name: "製作道具 NPC(墮落城市)",
+    definition: npc1052002,
+  },
+  {
+    id: "npc-script-text-1052003",
+    name: "製作道具 NPC(墮落城市)",
+    definition: npc1052003,
+  },
+  {
+    id: "npc-script-text-1052006",
+    name: "售票員(墮落城市地鐵)",
+    definition: npc1052006,
+  },
+  {
+    id: "npc-script-text-1052007",
+    name: "地鐵站務員(墮落城市)",
+    definition: npc1052007,
+  },
+  {
+    id: "npc-script-text-1052011",
+    name: "對外裝置/放棄離開 NPC",
+    definition: npc1052011,
+  },
+  {
+    id: "npc-script-text-1052016",
+    name: "一般計程車司機(墮落城市)",
+    definition: npc1052016,
+  },
+  {
+    id: "npc-script-text-1052100",
+    name: "美容院院長 唐·喬凡尼",
+    definition: npc1052100,
+  },
+  {
+    id: "npc-script-text-1052101",
+    name: "美容院助理 安德魯",
+    definition: npc1052101,
+  },
+  {
+    id: "npc-script-text-1052107",
+    name: "小燈開關 NPC",
+    definition: npc1052107,
+  },
+  {
+    id: "npc-script-text-1052111",
+    name: "垃圾桶(墮落城市)",
+    definition: npc1052111,
+  },
+  {
+    id: "npc-script-text-1052114",
+    name: "特別訓練中心(墮落城市)",
+    definition: npc1052114,
+  },
+  {
+    id: "npc-script-text-1052125",
+    name: "購物中心 VIP 區看守",
+    definition: npc1052125,
+  },
+  {
+    id: "npc-script-text-2042002",
+    name: "怪物嘉年華 史比蓋爾曼",
+    definition: npc2042002,
+  },
+  {
+    id: "npc-script-text-9020000",
+    name: "墮落城市組隊任務(KPQ)入口",
+    definition: npc9020000,
+  },
+  {
+    id: "npc-script-text-9201023",
+    name: "愛情妖精娜娜 Nana(墮落城市)",
+    definition: npc9201023,
+  },
+  {
+    id: "npc-script-text-9201057",
+    name: "列車售票/離開 NPC",
+    definition: npc9201057,
+  },
+  {
+    id: "npc-script-text-9201130",
+    name: "紋章入口看守(墮落城市)",
+    definition: npc9201130,
+  },
+  {
+    id: "npc-script-text-9270041",
+    name: "新加坡機場 艾琳 Irene",
+    definition: npc9270041,
   },
 ];
