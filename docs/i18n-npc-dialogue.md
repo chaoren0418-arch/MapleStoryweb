@@ -706,6 +706,38 @@ v113 `String.wz Npc.img/<id>` table. This covers the remaining continents past
   `--all-maps` dedups an NPC that appears on several maps and rejects a divergent
   speech structure across maps (none occurred in the full sweep).
 
+### Ambient speech — 無源自譯補完 (全 in-scope, REMAINING=0)
+
+The verbatim sweep above leaves every NPC the Taiwan speak table does not
+localize in English. Per the 2026-12-12 policy (see
+`scripted-npc-dialogue-no-tms-source`), those no-source floating bubbles are now
+**self-translated** into 繁體中文 rather than kept English. An authoritative scan
+across all 1005 catalog maps found **872** NPC templates carrying a `speech`
+record, **678** of which have non-empty bubble text; the verbatim sweep covered
+608, leaving **70** in-scope NPCs with English bubbles and no Taiwan source. The
+other 194 speech-record NPCs carry no text at all (empty `lines`/`actions`, e.g.
+taxis) and are correctly out of scope. Self-translating the 70 brings ambient
+coverage to **678 overlays — REMAINING=0**.
+
+- **Tool:** `client/tools/npc-speech-selftranslate.js` — the self-translation
+  twin of `npc-speech-overlays.js`. It reuses the same catalog structure
+  (`collectSpeechTemplates` / `buildSpeechOverlay`) and the same positional
+  override contract; the only difference is the text source. It reads each
+  NPC's extracted **English** speak leaf and maps it through
+  `client/tools/npc-speech-selftranslate-data.js` (`SELF_TRANSLATIONS`, keyed by
+  the exact English string). A manifest English line with no dictionary entry is
+  a hard error, so nothing is silently left English. Explicit flags: `--catalog
+  --out-dir (--ids | --all-remaining) --label [--report] [--force]
+  [--update-index]`. It is only ever run for NPCs the verbatim tool skips.
+- **Scope (70 NPCs):** 新葉城演藝廣場演員 (1052116–1052125), 騎士拉烏爾 2081007,
+  蕭公 2091005, 寵物科學家迦爾努斯 9102001, 隱形眼鏡醫生 9200100–9200102, 婚禮/
+  節慶活動 (Nana 系列・助理・司儀等, 9201001–9201042), 活動/TCG/怪盜/Nexon 卡
+  促銷 (9201082–9201102), 轉職雕像・傳送門・劇情 NPC (9201118–9201143), 聖誕活動
+  (9250051/9250053/9250054). Grouped into one commit per region.
+- 來源政策: 台版 v113 有源一律 verbatim (那批歸 `npc-speech-overlays.js`);此工具
+  僅處理確無台版源者,品質用台版術語、通順像在地化。純點點「....」靜默氣泡渲染為
+  「……」。本批文字中無 `#`-token 與 `#L` 選單,無需保留處理。
+
 ### Localized next — 維多利亞島五大城鎮 (117 NPCs)
 
 Same generator, same policy. Scope = every placed NPC bearing a speak record
