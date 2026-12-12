@@ -40,6 +40,7 @@ import {
   localizeQuestRecords,
   localizeQuestChainHeaders,
   localizeQuestCategories,
+  loadNpcNameOverlay,
 } from "./catalog-localization.js";
 import { CommunityMaps } from "./community-maps.js";
 import { RegionDownloads } from "./region-downloads.js";
@@ -615,6 +616,12 @@ async function loadCatalog() {
   // (Quest.wz). Chain headers are all-or-nothing per chain so a chain never splits.
   localizeQuestChainHeaders(base.quests?.records, base.questStrings);
   localizeQuestCategories(base.quests?.categories, base.questStrings);
+  // Display-only 繁中 overlay for NPC nameplates (name + function title), sourced
+  // verbatim from Taiwan v113 String.wz Npc.img. The nameplate text lives in each
+  // map's scene life template; the overlay patches those templates at scene load
+  // (OnlineScene). Held on the catalog so every scene can reach it. A missing file
+  // or id keeps the original (English) string; buildId is untouched.
+  base.npcNames = await loadNpcNameOverlay(controller.signal);
   return base;
 }
 

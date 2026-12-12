@@ -5,6 +5,7 @@ import {
   localizeQuestChainHeaders,
   localizeQuestCategories,
   loadQuestStringOverlay,
+  localizeLifeTemplates,
 } from "../src/online/catalog-localization.js";
 
 const realFetch = globalThis.fetch;
@@ -349,4 +350,82 @@ test("malformed area-label inputs are a no-op", () => {
   expect(localizeQuestCategories(null, { categories: {} })).toBe(0);
   expect(localizeQuestCategories({ labels: {} }, null)).toBe(0);
   expect(localizeQuestCategories({}, {})).toBe(0);
+});
+
+// --- NPC nameplate overlay (localizeLifeTemplates) ---
+
+function npcManifest() {
+  return {
+    life: {
+      templates: {
+        a: {
+          kind: "npc",
+          originalId: "0010200",
+          name: "Athena Pierce",
+          function: "Bowman Instructor",
+          actions: { stand: {} },
+          speech: null,
+        },
+        b: {
+          kind: "npc",
+          originalId: "9200100",
+          name: "Dr. Lenu",
+          function: null,
+        },
+        m: { kind: "mob", originalId: "100100", name: "Snail" },
+      },
+    },
+  };
+}
+
+test("localizeLifeTemplates patches 繁中 name/func in place, keeps English otherwise", () => {
+  const manifest = npcManifest();
+  const overlay = {
+    npc: {
+      10200: { name: "赫麗娜", func: "弓箭手轉職官" },
+      // 9200100 absent → no台版 source, keep English.
+    },
+  };
+  const result = localizeLifeTemplates(manifest, overlay);
+  expect(result).toEqual({ names: 1, funcs: 1 });
+  expect(manifest.life.templates.a.name).toBe("赫麗娜");
+  expect(manifest.life.templates.a.function).toBe("弓箭手轉職官");
+  // No台版 source → original English retained.
+  expect(manifest.life.templates.b.name).toBe("Dr. Lenu");
+  expect(manifest.life.templates.b.function).toBeNull();
+});
+
+test("localizeLifeTemplates adds a func onto a null slot but never touches mobs or gameplay fields", () => {
+  const manifest = npcManifest();
+  const overlay = {
+    npc: {
+      9200100: { func: "鏡片專家" },
+      100100: { name: "翻譯的怪" }, // a mob id in the overlay must be ignored
+    },
+  };
+  const result = localizeLifeTemplates(manifest, overlay);
+  expect(result.funcs).toBe(1);
+  expect(manifest.life.templates.b.function).toBe("鏡片專家");
+  // Mob template is never localized by this nameplate overlay.
+  expect(manifest.life.templates.m.name).toBe("Snail");
+  // Gameplay/structure fields are untouched.
+  expect(manifest.life.templates.a.originalId).toBe("0010200");
+  expect(manifest.life.templates.a.actions).toEqual({ stand: {} });
+});
+
+test("localizeLifeTemplates ignores non-CJK overlay values and missing structures", () => {
+  const manifest = npcManifest();
+  // English/empty overlay values must not overwrite.
+  expect(
+    localizeLifeTemplates(manifest, {
+      npc: { 10200: { name: "Helena", func: "" } },
+    }),
+  ).toEqual({ names: 0, funcs: 0 });
+  expect(manifest.life.templates.a.name).toBe("Athena Pierce");
+  // Missing overlay / manifest / life is a safe no-op.
+  expect(localizeLifeTemplates(manifest, null)).toEqual({ names: 0, funcs: 0 });
+  expect(localizeLifeTemplates({}, { npc: {} })).toEqual({
+    names: 0,
+    funcs: 0,
+  });
 });

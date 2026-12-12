@@ -10,6 +10,7 @@ import { prepareFieldAvatar } from "../character/field-avatar.js";
 import { makeAppearanceProfile } from "./read-model.js";
 import { animationName, PROTOCOL } from "../../../shared/protocol.js";
 import { manifest as validateManifest } from "../rendering/stream-validation.js";
+import { localizeLifeTemplates } from "./catalog-localization.js";
 import {
   createCameraFilter,
   evaluateCameraFilter,
@@ -56,6 +57,9 @@ function lifeTemplate(manifest, key) {
 /** Owns display resources only. Entity membership and actions are observations. */
 export class OnlineScene {
   constructor({ manifest, services, catalog, viewport, intent, app }) {
+    // Patch NPC nameplate name/function to 繁中 before any view reads the templates.
+    // Display-only; keeps the English original where the overlay has no 繁中 value.
+    localizeLifeTemplates(manifest, catalog?.npcNames);
     this.scene = new StreamScene(manifest, services, viewport);
     this.services = services;
     this.catalog = catalog;

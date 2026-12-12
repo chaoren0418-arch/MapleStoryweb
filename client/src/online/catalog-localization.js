@@ -22,6 +22,7 @@
  */
 
 const OVERLAY_URL = "/generated/tms-quest-strings.json";
+const NPC_NAME_OVERLAY_URL = "/generated/tms-npc-names.json";
 
 // The only quest-record fields that are display text. The Quest window shows
 // record.name in its list and record.info[partition] (0/1/2) as the detail
@@ -46,6 +47,51 @@ export async function loadQuestStringOverlay(signal) {
   } catch {
     return null;
   }
+}
+
+/** Fetch the NPC-nameplate overlay (id→{name,func}), absence meaning "no
+ * localization". Same plain-fetch convention as loadQuestStringOverlay. */
+export async function loadNpcNameOverlay(signal) {
+  try {
+    const response = await fetch(NPC_NAME_OVERLAY_URL, {
+      signal,
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+/** Patch a validated scene manifest's NPC nameplate text (life template `name` /
+ * `function`) in place from the overlay, keyed by numeric originalId. Only the two
+ * display strings are touched, and only when the overlay carries a 繁中 value — a
+ * template with no overlay match, or a field the overlay omits, keeps its original
+ * (English) string, and no gameplay/structure field (id, kind, actions, speech,
+ * placements) is ever changed. The manifest validator returns the parsed object
+ * unfrozen, so templates are mutated directly. Returns {names, funcs} localized
+ * counts (for coverage logging/tests). */
+export function localizeLifeTemplates(manifest, overlay) {
+  const npc = overlay?.npc;
+  const templates = manifest?.life?.templates;
+  if (!npc || !templates) return { names: 0, funcs: 0 };
+  let names = 0;
+  let funcs = 0;
+  for (const template of Object.values(templates)) {
+    if (template?.kind !== "npc") continue;
+    const localized = npc[String(Number(template.originalId))];
+    if (!localized) continue;
+    if (hasCjk(localized.name)) {
+      template.name = localized.name;
+      names++;
+    }
+    if (hasCjk(localized.func)) {
+      template.function = localized.func;
+      funcs++;
+    }
+  }
+  return { names, funcs };
 }
 
 /** Localized description for a medal's current state, mirroring the server's
