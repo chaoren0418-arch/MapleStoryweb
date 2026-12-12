@@ -4,6 +4,7 @@ import { withWzIV } from "../src/assets/crypto.js";
 import { parseImage, resolveNode } from "../src/assets/image.js";
 import { WzArchive } from "../src/assets/wz.js";
 import { parseFlags } from "./source-options.js";
+import { SELF_TRANSLATIONS } from "./tms-quest-say-selftranslate-data.js";
 
 // Classic (pre-Big-Bang) quest IDs are shared across regions, so a Taiwan v113
 // Quest.wz keyed by its own IV yields 繁中 quest *dialogue* text addressable by the
@@ -39,8 +40,9 @@ function hasCjk(text) {
 
 /** Catalog Say shape (quest-data.js dialogue()): top-level numeric pages, plus `yes`,
  * `no` and `stop/<branch>` page lists. Flatten one quest's catalog Say into the slots
- * we localize: [{stage, bucket, index}], where bucket is "pages" | "yes" | "no" |
- * "stop/<branch>". Choices and npc/ask control are intentionally excluded. */
+ * we localize: [{stage, bucket, index, english}], where bucket is "pages" | "yes" |
+ * "no" | "stop/<branch>" and `english` is the catalog's current (English) page text
+ * (the self-translation lookup key). Choices and npc/ask control are excluded. */
 function catalogSlots(record) {
   const slots = [];
   const stages = Array.isArray(record?.stages) ? record.stages : [];
@@ -48,20 +50,16 @@ function catalogSlots(record) {
     const say = stage?.say;
     if (!say) return;
     for (const page of say.pages ?? []) {
-      slots.push({ stage: stageIndex, bucket: "pages", index: page.index });
+      slots.push({ stage: stageIndex, bucket: "pages", ...page });
     }
     for (const bucket of ["yes", "no"]) {
       for (const page of say[bucket] ?? []) {
-        slots.push({ stage: stageIndex, bucket, index: page.index });
+        slots.push({ stage: stageIndex, bucket, ...page });
       }
     }
     for (const [branch, pages] of Object.entries(say.stop ?? {})) {
       for (const page of pages ?? []) {
-        slots.push({
-          stage: stageIndex,
-          bucket: `stop/${branch}`,
-          index: page.index,
-        });
+        slots.push({ stage: stageIndex, bucket: `stop/${branch}`, ...page });
       }
     }
   });
@@ -146,25 +144,49 @@ function placeText(sayTable, slot, text) {
   stageTable[slot.bucket][String(slot.index)] = text;
 }
 
-/** Harvest one quest's verbatim Say table from v113, recording coverage and gaps.
- * Returns the per-quest {stages} table (empty object when nothing matched). */
+// Reference/choice tokens that carry game identity and MUST survive translation
+// verbatim: #h0# (character name), #L0# (choice ids), #v05090000# (item icons),
+// #t…#/#o…#/#p…#/#i…#/#c…#/#z…#/#m…# (item/mob/npc/map/count references). Plain style
+// tokens (#b #k #e #n #r) have no digits and are excluded. The server never evaluates
+// these; a dropped one breaks name interpolation or a quiz branch, so a self-translation
+// whose reference-token multiset differs from its English source is rejected.
+const REFERENCE_TOKEN = /#[A-Za-z]\d+#/g;
+
+function tokenSignature(text) {
+  return (String(text).match(REFERENCE_TOKEN) ?? []).sort().join("\u0000");
+}
+
+/** Harvest one quest's Say table: Taiwan v113 verbatim first, then an authored
+ * self-translation for a slot v113 does not localize (verbatim always wins). Records
+ * coverage, remaining gaps, and any self-translation that drops/changes a reference
+ * token (collected for a fail-fast at the end). Returns the per-quest {stages} table
+ * (null when nothing matched). */
 function harvestQuest(questNode, quest, coverage) {
   const say = Object.create(null);
   let have = 0;
   for (const slot of quest.slots) {
     coverage.scopedPages++;
-    const text = questNode
+    const key = `${quest.id}/${slot.stage}/${slot.bucket}/${slot.index}`;
+    const verbatim = questNode
       ? v113Text(questNode, slot.stage, slot.bucket, slot.index)
       : null;
-    if (hasCjk(text)) {
-      placeText(say, slot, text);
+    if (hasCjk(verbatim)) {
+      placeText(say, slot, verbatim);
       coverage.verbatimPages++;
       have++;
-    } else {
-      coverage.gaps.push(
-        `${quest.id}/${slot.stage}/${slot.bucket}/${slot.index}`,
-      );
+      continue;
     }
+    const authored = SELF_TRANSLATIONS[slot.text];
+    if (hasCjk(authored)) {
+      if (tokenSignature(authored) !== tokenSignature(slot.text)) {
+        coverage.tokenMismatches.push(key);
+      }
+      placeText(say, slot, authored);
+      coverage.selfTranslatedPages++;
+      have++;
+      continue;
+    }
+    coverage.gaps.push(key);
   }
   if (have === quest.slots.length) coverage.questsFullyCovered++;
   else if (have > 0) coverage.questsPartial++;
@@ -191,10 +213,12 @@ export function extractQuestSay({
     scopedQuests: scoped.length,
     scopedPages: 0,
     verbatimPages: 0,
+    selfTranslatedPages: 0,
     questsFullyCovered: 0,
     questsPartial: 0,
     questsNoSource: [],
     gaps: [],
+    tokenMismatches: [],
   };
   withWzIV(iv, () => {
     const archive = new WzArchive(wzPath, version);
@@ -215,6 +239,11 @@ export function extractQuestSay({
     }
   });
   coverage.questsNoSource.sort((a, b) => a - b);
+  if (coverage.tokenMismatches.length) {
+    throw new Error(
+      `Self-translation reference-token mismatch (#h/#L/#v/#t… dropped or changed) at: ${coverage.tokenMismatches.join(", ")}`,
+    );
+  }
   return {
     schemaVersion: 1,
     source: `${source} (TMS v${version})`,
@@ -278,6 +307,7 @@ async function main() {
   console.log(`  scoped quests        ${report.coverage.scopedQuests}`);
   console.log(`  scoped Say pages     ${report.coverage.scopedPages}`);
   console.log(`  verbatim (台版) pages ${report.coverage.verbatimPages}`);
+  console.log(`  self-translated pages ${report.coverage.selfTranslatedPages}`);
   console.log(`  quests fully covered ${report.coverage.questsFullyCovered}`);
   console.log(`  quests partial       ${report.coverage.questsPartial}`);
   console.log(
