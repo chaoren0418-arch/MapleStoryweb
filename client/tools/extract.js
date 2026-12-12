@@ -316,6 +316,7 @@ if (import.meta.main) {
     "atlases",
     "regions",
     "maps",
+    "avatar",
     "references",
     "bundles",
     "audio",

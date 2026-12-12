@@ -70,6 +70,76 @@ function splitRegions(entities, pixels) {
   }
   return [...regions.values()].sort((a, b) => a.id.localeCompare(b.id, "en"));
 }
+/**
+ * The default character actor is identical in every map, so its animation set, avatar and
+ * the atlas textures it references are split out as one shared "character-actions" bundle.
+ * Pure: returns the bundle body and the texture/atlas keys it owns, or null when a map has
+ * no single character actor and keeps the inline form. The client resolver reverses this.
+ */
+export function characterBundleContent(actors, textures, atlases) {
+  const characters = actors.filter((actor) => actor.kind === "character");
+  if (characters.length !== 1 || !characters[0].actions) return null;
+  const character = characters[0];
+  const textureKeys = new Set([...textureIds([character])].sort());
+  const bundleTextures = Object.create(null);
+  const atlasKeys = new Set();
+  for (const id of textureKeys) {
+    bundleTextures[id] = textures[id];
+    atlasKeys.add(textures[id].atlas);
+  }
+  const bundleAtlases = Object.create(null);
+  for (const id of [...atlasKeys].sort()) bundleAtlases[id] = atlases[id];
+  const bundle = {
+    schemaVersion: 1,
+    kind: "character-actions",
+    actions: character.actions,
+    avatar: character.avatar,
+    textures: bundleTextures,
+    atlases: bundleAtlases,
+  };
+  return { bundle, character, textureKeys, atlasKeys };
+}
+/**
+ * Publish the shared bundle and return the per-map rewrite, or null to keep inline. One
+ * bundle per run: the character's actions never vary, so it is written once and cached.
+ */
+async function externalizeCharacter(actors, textures, atlases, state) {
+  const content = characterBundleContent(actors, textures, atlases);
+  if (!content) return null;
+  if (state.characterActions !== content.character.actions) {
+    state.characterBundleRef = await resource(
+      state.output,
+      "avatar",
+      "json",
+      Buffer.from(JSON.stringify(content.bundle)),
+    );
+    state.characterActions = content.character.actions;
+  }
+  return {
+    actionsRef: state.characterBundleRef,
+    textureKeys: content.textureKeys,
+    atlasKeys: content.atlasKeys,
+  };
+}
+/** Replace a character actor's inline animation set with the shared bundle reference. */
+export function referenceActors(actors, actionsRef) {
+  return actors.map((actor) => {
+    if (actor.kind !== "character") return actor;
+    const rest = { ...actor };
+    delete rest.actions;
+    delete rest.avatar;
+    rest.actionsRef = actionsRef;
+    return rest;
+  });
+}
+/** Keep only the dictionary entries whose keys are not held by the shared bundle. */
+export function withoutKeys(dictionary, keys) {
+  const kept = Object.create(null);
+  for (const id of Object.keys(dictionary)) {
+    if (!keys.has(id)) kept[id] = dictionary[id];
+  }
+  return kept;
+}
 /** Produce independently fetchable immutable manifests before catalog publication. */
 export async function packageMap(scene, state) {
   expandCanvasParts(scene.entities, state);
@@ -103,16 +173,17 @@ export async function packageMap(scene, state) {
     textures[id] = state.textures[id];
   }
   for (const id of [...atlasIds].sort()) atlases[id] = state.atlases[id];
+  const rewrite = await externalizeCharacter(actors, textures, atlases, state);
   const manifest = {
-    schemaVersion: 2,
+    schemaVersion: rewrite ? 3 : 2,
     id: scene.id,
     source: scene.source,
     bounds: scene.bounds,
     camera: scene.camera,
     physics: scene.physics,
-    textures,
-    atlases,
-    actors,
+    textures: rewrite ? withoutKeys(textures, rewrite.textureKeys) : textures,
+    atlases: rewrite ? withoutKeys(atlases, rewrite.atlasKeys) : atlases,
+    actors: rewrite ? referenceActors(actors, rewrite.actionsRef) : actors,
     regions,
     evidence: scene.evidence,
     equipment: scene.equipment,
