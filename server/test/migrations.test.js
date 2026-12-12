@@ -70,7 +70,7 @@ test("migration inventory only admits bounded consecutive PostgreSQL files", asy
 test("default migration inventory matches the runtime schema requirement", async () => {
   const migrations = await readMigrations();
   expect(migrations).toHaveLength(DATABASE_SCHEMA_VERSION);
-  expect(migrations.at(-1).filename).toBe("009-npc-speech-kind.sql");
+  expect(migrations.at(-1).filename).toBe("010-npc-script-text-kind.sql");
 });
 
 async function withDatabase(run) {

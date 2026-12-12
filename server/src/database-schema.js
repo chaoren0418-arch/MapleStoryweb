@@ -1,5 +1,5 @@
 /** Bump when a new migration changes the schema required by this runtime. */
-export const DATABASE_SCHEMA_VERSION = 9;
+export const DATABASE_SCHEMA_VERSION = 10;
 
 function migrationRequired() {
   return Object.assign(
