@@ -106,23 +106,36 @@ export function buildGlossary({
   // ambiguous (e.g. a trailing full-width space split "Ribbon Pig" across ids) and
   // overrides spurious joins, plus a few well-known 台版 job/boss terms that live
   // outside the scanned String name fields. See the supplement file's own notes.
-  const added = mergeSupplement(glossary, supplement);
+  const { added, dropped } = mergeSupplement(glossary, supplement);
   const sorted = Object.fromEntries(
     Object.entries(glossary).sort((a, b) => a[0].localeCompare(b[0])),
   );
-  return { glossary: sorted, conflicts: conflicts.size, supplemented: added };
+  return {
+    glossary: sorted,
+    conflicts: conflicts.size,
+    supplemented: added,
+    dropped,
+  };
 }
 
-/** Overlay a curated English→台版 map onto the glossary; returns the count applied. */
+/** Overlay a curated English→台版 map onto the glossary and apply its _drop list;
+ * returns counts of entries added and dropped. */
 function mergeSupplement(glossary, supplement) {
-  if (!supplement) return 0;
+  if (!supplement) return { added: 0, dropped: 0 };
   let added = 0;
   for (const [key, value] of Object.entries(supplement)) {
     if (key.startsWith("_") || typeof value !== "string") continue;
     glossary[key] = value;
     added++;
   }
-  return added;
+  let dropped = 0;
+  for (const key of supplement._drop ?? []) {
+    if (glossary[key] !== undefined) {
+      delete glossary[key];
+      dropped++;
+    }
+  }
+  return { added, dropped };
 }
 
 async function main() {
@@ -156,7 +169,7 @@ async function main() {
   const supplement = existsSync(supplementPath)
     ? JSON.parse(readFileSync(supplementPath, "utf8"))
     : null;
-  const { glossary, conflicts, supplemented } = buildGlossary({
+  const { glossary, conflicts, supplemented, dropped } = buildGlossary({
     gms: resolve(flags.gms),
     tms: resolve(flags.tms),
     gmsVersion: Number(flags.gmsVersion),
@@ -169,6 +182,7 @@ async function main() {
   console.log(`  entries            ${Object.keys(glossary).length}`);
   console.log(`  dropped (ambiguous) ${conflicts}`);
   console.log(`  supplement applied  ${supplemented}`);
+  console.log(`  dropped (title→NPC) ${dropped}`);
 }
 
 if (import.meta.main) await main();
