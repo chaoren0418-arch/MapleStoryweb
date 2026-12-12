@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { withWzIV } from "../src/assets/crypto.js";
 import { parseImage, resolveNode } from "../src/assets/image.js";
@@ -23,6 +23,10 @@ import { parseFlags } from "./source-options.js";
 const DEFAULT_GMS_VERSION = 83;
 const DEFAULT_TMS_VERSION = 113;
 const DEFAULT_TMS_IV = "b97d63e9";
+const DEFAULT_SUPPLEMENT = resolve(
+  import.meta.dir,
+  "quest-say-glossary-supplement.json",
+);
 const MAX_NODES = 300000;
 const CJK = /[㐀-鿿豈-﫿]/;
 const SOURCES = [
@@ -77,7 +81,14 @@ function readStringNames(path, version, iv) {
 
 /** Join GMS (English) and 台版 names on their shared img:id key into an English→台版
  * map, dropping ambiguous English keys (one English → multiple 台版). */
-export function buildGlossary({ gms, tms, gmsVersion, tmsVersion, tmsIv }) {
+export function buildGlossary({
+  gms,
+  tms,
+  gmsVersion,
+  tmsVersion,
+  tmsIv,
+  supplement,
+}) {
   const english = readStringNames(gms, gmsVersion, null);
   const taiwan = readStringNames(tms, tmsVersion, tmsIv);
   const glossary = Object.create(null);
@@ -91,10 +102,27 @@ export function buildGlossary({ gms, tms, gmsVersion, tmsVersion, tmsIv }) {
     else if (glossary[trimmed] !== twName) conflicts.add(trimmed);
   }
   for (const key of conflicts) delete glossary[key];
+  // Curated supplement wins: it restores canonical names the auto-join dropped as
+  // ambiguous (e.g. a trailing full-width space split "Ribbon Pig" across ids) and
+  // overrides spurious joins, plus a few well-known 台版 job/boss terms that live
+  // outside the scanned String name fields. See the supplement file's own notes.
+  const added = mergeSupplement(glossary, supplement);
   const sorted = Object.fromEntries(
     Object.entries(glossary).sort((a, b) => a[0].localeCompare(b[0])),
   );
-  return { glossary: sorted, conflicts: conflicts.size };
+  return { glossary: sorted, conflicts: conflicts.size, supplemented: added };
+}
+
+/** Overlay a curated English→台版 map onto the glossary; returns the count applied. */
+function mergeSupplement(glossary, supplement) {
+  if (!supplement) return 0;
+  let added = 0;
+  for (const [key, value] of Object.entries(supplement)) {
+    if (key.startsWith("_") || typeof value !== "string") continue;
+    glossary[key] = value;
+    added++;
+  }
+  return added;
 }
 
 async function main() {
@@ -105,6 +133,7 @@ async function main() {
     gmsVersion: { type: "string", default: String(DEFAULT_GMS_VERSION) },
     tmsVersion: { type: "string", default: String(DEFAULT_TMS_VERSION) },
     tmsIv: { type: "string", default: DEFAULT_TMS_IV },
+    supplement: { type: "string", default: DEFAULT_SUPPLEMENT },
     help: { type: "boolean" },
   });
   if (flags.help || !flags.gms || !flags.tms || !flags.out) {
@@ -123,17 +152,23 @@ async function main() {
       throw new Error(`--${label} not found: ${path}`);
     }
   }
-  const { glossary, conflicts } = buildGlossary({
+  const supplementPath = resolve(flags.supplement);
+  const supplement = existsSync(supplementPath)
+    ? JSON.parse(readFileSync(supplementPath, "utf8"))
+    : null;
+  const { glossary, conflicts, supplemented } = buildGlossary({
     gms: resolve(flags.gms),
     tms: resolve(flags.tms),
     gmsVersion: Number(flags.gmsVersion),
     tmsVersion: Number(flags.tmsVersion),
     tmsIv: flags.tmsIv.toLowerCase(),
+    supplement,
   });
   await Bun.write(resolve(flags.out), JSON.stringify(glossary, null, 2) + "\n");
   console.log(`English→台版 glossary → ${resolve(flags.out)}`);
   console.log(`  entries            ${Object.keys(glossary).length}`);
   console.log(`  dropped (ambiguous) ${conflicts}`);
+  console.log(`  supplement applied  ${supplemented}`);
 }
 
 if (import.meta.main) await main();

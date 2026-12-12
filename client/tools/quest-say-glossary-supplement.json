@@ -1,0 +1,20 @@
+{
+  "_note": "Curated English→台版 proper-noun overrides merged on top of the auto String.wz join by quest-say-glossary.js. Two kinds: (1) canonical names the auto-join dropped as ambiguous or joined spuriously — verified against 台版 v113 String.wz Map.img/Mob.img/Etc.img ids (e.g. Ribbon Pig split across 1210101=緞帶肥肥 and 9300059=緞帶肥肥＋full-width-space; there is NO 蝴蝶結 monster so the auto 'Red Ribbon Pig→紅色蝴蝶結' was spurious). (2) Well-known 台版 v83-era job/boss terms that live outside the scanned String name fields (劍士/法師/弓箭手/盜賊/海盜/炎魔). Keys starting with _ are ignored.",
+  "Ribbon Pig": "緞帶肥肥",
+  "Red Ribbon Pig": "緞帶肥肥",
+  "Ellinia": "魔法森林",
+  "Orbis": "天空之城",
+  "Ludibrium": "玩具城",
+  "Dark Stone Golem": "黑曜石巨人",
+  "Nautilus": "鯨魚號",
+  "Aqua Road": "水世界",
+  "Aquarium": "水之都",
+  "Victoria Island": "維多利亞島",
+  "Maple Island": "楓葉島",
+  "Warrior": "劍士",
+  "Magician": "法師",
+  "Bowman": "弓箭手",
+  "Thief": "盜賊",
+  "Pirate": "海盜",
+  "Zakum": "炎魔"
+}
