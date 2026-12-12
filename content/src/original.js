@@ -6,6 +6,7 @@ import {
   catalog as validateCatalog,
   manifest as validateManifest,
 } from "../../client/src/rendering/stream-validation.js";
+import { resolveManifestWith } from "../../client/src/rendering/manifest-resolve.js";
 import { nearestSavedArrival } from "../../client/src/world/field-arrival.js";
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -71,7 +72,7 @@ export class OriginalContent {
   async json(descriptor) {
     if (
       !descriptor ||
-      !/^\/generated\/(maps|references|bundles|regions)\/[a-f0-9]{64}\.json$/.test(
+      !/^\/generated\/(maps|references|bundles|regions|avatar)\/[a-f0-9]{64}\.json$/.test(
         descriptor.url,
       )
     ) {
@@ -142,7 +143,14 @@ export class OriginalContent {
   async loadMap(id) {
     const descriptor = this.catalog.maps[id];
     if (!descriptor) throw new Error("Map is not in the admitted catalog");
-    const manifest = validateManifest(await this.json(descriptor));
+    // A de-duplicated (schema-3) manifest references the shared character-actions
+    // bundle; reconstruct the schema-2 inline form from disk before validation, the
+    // same reconstruction the browser performs over the network. Schema-2 passes through.
+    const resolved = await resolveManifestWith(
+      (bundleDescriptor) => this.json(bundleDescriptor),
+      await this.json(descriptor),
+    );
+    const manifest = validateManifest(resolved);
     if (manifest.id !== id) throw new Error("Map descriptor identity mismatch");
     nearestSavedArrival(manifest, { x: 0, y: 0, facing: 1 });
     this.maps.set(id, manifest);
