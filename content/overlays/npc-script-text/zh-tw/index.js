@@ -246,6 +246,14 @@ import npc9103001 from "./npc-9103001.js";
 import npc9200102 from "./npc-9200102.js";
 import npc9201026 from "./npc-9201026.js";
 
+// batch — 2026-12-12 外部區域 region batch 14
+import npc2040002 from "./npc-2040002.js";
+import npc2040024 from "./npc-2040024.js";
+import npc2040025 from "./npc-2040025.js";
+import npc2040026 from "./npc-2040026.js";
+import npc2040027 from "./npc-2040027.js";
+import npc2040034 from "./npc-2040034.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1244,5 +1252,35 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201026",
     name: "愛的精靈 娜娜",
     definition: npc9201026,
+  }, // batch — 2026-12-12 外部區域 region batch 14
+  {
+    id: "npc-script-text-2040002",
+    name: "娃娃屋入口 NPC",
+    definition: npc2040002,
+  },
+  {
+    id: "npc-script-text-2040024",
+    name: "第一伊奧斯之石",
+    definition: npc2040024,
+  },
+  {
+    id: "npc-script-text-2040025",
+    name: "第二伊奧斯之石",
+    definition: npc2040025,
+  },
+  {
+    id: "npc-script-text-2040026",
+    name: "第三伊奧斯之石",
+    definition: npc2040026,
+  },
+  {
+    id: "npc-script-text-2040027",
+    name: "第四伊奧斯之石",
+    definition: npc2040027,
+  },
+  {
+    id: "npc-script-text-2040034",
+    name: "次元裂縫組隊任務 NPC",
+    definition: npc2040034,
   },
 ];
