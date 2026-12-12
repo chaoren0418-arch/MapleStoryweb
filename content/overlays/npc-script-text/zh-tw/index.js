@@ -291,6 +291,11 @@ import npc2091009 from "./npc-2091009.js";
 // batch — 2026-12-12 靈藥幻境 region batch 19
 import npc2094000 from "./npc-2094000.js";
 
+// batch — 2026-12-12 喵怪仙人領域 region batch 20
+import npc1095000 from "./npc-1095000.js";
+import npc2091005 from "./npc-2091005.js";
+import npc2095000 from "./npc-2095000.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1454,5 +1459,20 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2094000",
     name: "海盜船組隊任務 NPC",
     definition: npc2094000,
+  }, // batch — 2026-12-12 喵怪仙人領域 region batch 20
+  {
+    id: "npc-script-text-1095000",
+    name: "懸崖指引 NPC (喵怪仙人領域)",
+    definition: npc1095000,
+  },
+  {
+    id: "npc-script-text-2091005",
+    name: "桃花仙境道場守門人",
+    definition: npc2091005,
+  },
+  {
+    id: "npc-script-text-2095000",
+    name: "拯救戴莉組隊任務 NPC",
+    definition: npc2095000,
   },
 ];
