@@ -649,6 +649,23 @@ import npcSpeech9200100 from "./npc-speech-9200100.js";
 import npcSpeech9200101 from "./npc-speech-9200101.js";
 import npcSpeech9200102 from "./npc-speech-9200102.js";
 
+// batch — 自譯氣泡 — 婚禮/節慶活動(台版無源)
+import npcSpeech9201001 from "./npc-speech-9201001.js";
+import npcSpeech9201003 from "./npc-speech-9201003.js";
+import npcSpeech9201008 from "./npc-speech-9201008.js";
+import npcSpeech9201012 from "./npc-speech-9201012.js";
+import npcSpeech9201024 from "./npc-speech-9201024.js";
+import npcSpeech9201025 from "./npc-speech-9201025.js";
+import npcSpeech9201026 from "./npc-speech-9201026.js";
+import npcSpeech9201027 from "./npc-speech-9201027.js";
+import npcSpeech9201030 from "./npc-speech-9201030.js";
+import npcSpeech9201031 from "./npc-speech-9201031.js";
+import npcSpeech9201033 from "./npc-speech-9201033.js";
+import npcSpeech9201034 from "./npc-speech-9201034.js";
+import npcSpeech9201038 from "./npc-speech-9201038.js";
+import npcSpeech9201039 from "./npc-speech-9201039.js";
+import npcSpeech9201042 from "./npc-speech-9201042.js";
+
 export const NPC_SPEECH_OVERLAYS = [
   {
     id: "npc-speech-2101",
@@ -3730,5 +3747,80 @@ export const NPC_SPEECH_OVERLAYS = [
     id: "npc-speech-9200102",
     name: "Dr. Bosch(浮動對話)",
     definition: npcSpeech9200102,
+  }, // batch — 自譯氣泡 — 婚禮/節慶活動(台版無源)
+  {
+    id: "npc-speech-9201001",
+    name: "Nana(H)(浮動對話)",
+    definition: npcSpeech9201001,
+  },
+  {
+    id: "npc-speech-9201003",
+    name: "Mom and Dad(浮動對話)",
+    definition: npcSpeech9201003,
+  },
+  {
+    id: "npc-speech-9201008",
+    name: "Assistant Bonnie(浮動對話)",
+    definition: npcSpeech9201008,
+  },
+  {
+    id: "npc-speech-9201012",
+    name: "Wayne(浮動對話)",
+    definition: npcSpeech9201012,
+  },
+  {
+    id: "npc-speech-9201024",
+    name: "Nana(E)(浮動對話)",
+    definition: npcSpeech9201024,
+  },
+  {
+    id: "npc-speech-9201025",
+    name: "Nana(O)(浮動對話)",
+    definition: npcSpeech9201025,
+  },
+  {
+    id: "npc-speech-9201026",
+    name: "Nana(L)(浮動對話)",
+    definition: npcSpeech9201026,
+  },
+  {
+    id: "npc-speech-9201027",
+    name: "Nana(P)(浮動對話)",
+    definition: npcSpeech9201027,
+  },
+  {
+    id: "npc-speech-9201030",
+    name: "聖誕貓咪(浮動對話)",
+    definition: npcSpeech9201030,
+  },
+  {
+    id: "npc-speech-9201031",
+    name: "Hannah(浮動對話)",
+    definition: npcSpeech9201031,
+  },
+  {
+    id: "npc-speech-9201033",
+    name: "Simon(浮動對話)",
+    definition: npcSpeech9201033,
+  },
+  {
+    id: "npc-speech-9201034",
+    name: "班(浮動對話)",
+    definition: npcSpeech9201034,
+  },
+  {
+    id: "npc-speech-9201038",
+    name: "Richard the Sailor(浮動對話)",
+    definition: npcSpeech9201038,
+  },
+  {
+    id: "npc-speech-9201039",
+    name: "Claudia(浮動對話)",
+    definition: npcSpeech9201039,
+  },
+  {
+    id: "npc-speech-9201042",
+    name: "修曼(浮動對話)",
+    definition: npcSpeech9201042,
   },
 ];
