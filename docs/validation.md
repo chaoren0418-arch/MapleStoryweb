@@ -4,36 +4,36 @@ Read a result together with its **source/catalog identity, fixture, action and l
 
 ## Current evidence index
 
-| Area                                   | Evidence                                                                                                             | Scope                                                                                                  |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Client-driven movement | [Validation without ordinary reconciliation](#client-driven-movement-validation) | 2,000 ms RTT local walking/Flash Jump, upstream stall, accepted endpoints and reconnect; peer replay at 500 ms RTT. |
-| Online 100% movement                   | [Movement parity](movement-parity.md#scoped-verification)                                                            | Shared-kernel/server steps, browser prediction and checkpoint continuation.                             |
-| Slow-network gameplay                 | [Latency repair](#slow-network-gameplay-repair) | 500 ms RTT, delayed map assets, native walking/dialogue/travel and reconnect. |
-| Optimistic client and queued actions | [Queue and authority checks](#optimistic-client-and-queued-actions) | Immediate combat, two queued casts and inventory moves at 500 ms RTT, authoritative settlement and reconnect. |
-| Local walking at high latency | [Correction regression repair](#movement-correction-regression-at-high-latency) | Rendered self movement at 0/1,000/2,000 ms RTT, a 1.5-second traffic stall and final reconciliation. |
-| Ground contact during correction | [Floating regression repair](#ground-contact-during-correction) | Native jumps and landings at 2,000 ms RTT; deterministic slope, ledge and recoil contact checks. |
-| Watchdog false kicks and stuck leases | [Contact and retirement repair](#watchdog-contact-and-retirement-repair) | Real map 10000 physics across a delivery gap; kicked-character cleanup. |
-| Startup asset preload                 | [Startup cache](#startup-asset-preload) | Cold/warm startup, map entry, cache residency and walking at 500 ms RTT. |
-| Browser cache capacity                | [Cache capacity and index](#browser-cache-capacity-and-index) | Quota-aware disk limits, retained metadata, interruption recovery and startup regression. |
-| Refresh without asset downloads       | [Catalog reuse](#catalog-reuse-on-refresh) | Fresh server hash, local catalog verification and zero retained-cache asset requests. |
-| Single startup download | [Startup pack](#single-startup-download) | One generated-file request, cold/warm timing and gameplay at 500 ms RTT. |
-| Immediate local feedback and lag tolerance | [Local feedback](#local-feedback-and-watchdog-lag-tolerance) | Pending chat, skill Use artwork/audio before delayed replies, echo suppression and Win95 loading indicator. |
-| Portal feedback and regional caching | [Portal and downloads check](#portal-feedback-and-regional-caching) | Pending-portal movement, local speech bubble, portal audio, map progress and pausable region downloads at 500 ms RTT. |
-| Client-owned motion and knockback      | [Movement parity](movement-parity.md#client-owned-motion) · [Browser check](#client-owned-motion-browser-check)      | One native browser hold and the real server/predictor divert tests; not original Windows parity.        |
-| Airborne skill continuity and recoil   | [Skill cast repair](#skill-cast-stutter-repair) · [Movement contract](movement-parity.md#skill-snapshot-continuity) | Same-field snapshot continuity, immediate impulses and recovered foothold-tangent mob recoil. |
-| Consecutive Flash Jump artwork         | [Replay validation](#consecutive-flash-jump-artwork-14-september-2026) | Five admitted casts, including a rapid direction reversal, with zero rendered-origin offset. |
-| Meso Explosion placement              | [Recovery](meso-explosion-animation.md) · [Browser report](native-ui-validation/meso-explosion/report.json) | Six fixed pile effects across opposite-facing casts, original canvas offsets, persisted consumption. |
-| Modern combat equations               | [Formula contract](combat-formulas.md) · [Validation](#modern-combat-formulas-14-september-2026) | Shared client/server calculations and explicit mappings for existing v83 content. |
-| Drops, presets and chat                | [Two-player report](native-ui-validation/drop-chat-presets/report.json) · [Recovery](original-resource-audit.md)     | Source-identified native recipients/reconnects; no all-content claim.                                  |
-| Skill admission (every preset job)     | [Report](ingame-validation/skill-admission.json) · [Tool](../server/tools/check-skill-admission.js)                  | 71 preset jobs / 2,879 skill-job pairs from packaged content; no browser or native-cast proof.          |
-| NPC, Ability and development tools     | [Native report](native-ui-validation/ui-authority-repairs/report.json) · [Recovery](native-ui-authority-recovery.md) | Repaired native UI and authority paths on its recorded build.                                          |
-| NPC dialogue and shared ambient speech | [Native report](native-ui-validation/online-npc-dialogue/report.json)                                                | Session dialogue, cancel/quest behavior and shared NPC presentation.                                   |
-| Login, creation, spotlight and dice    | [Recovery and evidence](login-creation-recovery.md)                                                                  | Original placements and server-issued starting stats.                                                  |
-| Selection and travel                   | [Focused report and method](login-selection-travel.md)                                                               | Retained native selection/transition checks.                                                           |
-| Original asset inventory               | [Resource audit](original-resource-audit.md)                                                                         | All 16 resource archives inventoried; counts are not runtime completeness.                             |
-| Extraction performance                 | [Measured comparison](#extraction-performance) · [Report](extraction-performance.json)                                | Same 735-map all-hit workload, complete output verification and identical catalog bytes.              |
-| Online surface declarations            | [Feature inventory](server/offline-parity.md)                                                                        | 72 action kinds, 45 social actions, 69 online hooks; static coverage only.                             |
-| Documentation                          | [Maintenance and checks](documentation-guide.md)                                                                     | Source links/routes, current constants, readable navigation and rendered diagrams.                     |
+| Area                                       | Evidence                                                                                                             | Scope                                                                                                                 |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Client-driven movement                     | [Validation without ordinary reconciliation](#client-driven-movement-validation)                                     | 2,000 ms RTT local walking/Flash Jump, upstream stall, accepted endpoints and reconnect; peer replay at 500 ms RTT.   |
+| Online 100% movement                       | [Movement parity](movement-parity.md#scoped-verification)                                                            | Shared-kernel/server steps, browser prediction and checkpoint continuation.                                           |
+| Slow-network gameplay                      | [Latency repair](#slow-network-gameplay-repair)                                                                      | 500 ms RTT, delayed map assets, native walking/dialogue/travel and reconnect.                                         |
+| Optimistic client and queued actions       | [Queue and authority checks](#optimistic-client-and-queued-actions)                                                  | Immediate combat, two queued casts and inventory moves at 500 ms RTT, authoritative settlement and reconnect.         |
+| Local walking at high latency              | [Correction regression repair](#movement-correction-regression-at-high-latency)                                      | Rendered self movement at 0/1,000/2,000 ms RTT, a 1.5-second traffic stall and final reconciliation.                  |
+| Ground contact during correction           | [Floating regression repair](#ground-contact-during-correction)                                                      | Native jumps and landings at 2,000 ms RTT; deterministic slope, ledge and recoil contact checks.                      |
+| Watchdog false kicks and stuck leases      | [Contact and retirement repair](#watchdog-contact-and-retirement-repair)                                             | Real map 10000 physics across a delivery gap; kicked-character cleanup.                                               |
+| Startup asset preload                      | [Startup cache](#startup-asset-preload)                                                                              | Cold/warm startup, map entry, cache residency and walking at 500 ms RTT.                                              |
+| Browser cache capacity                     | [Cache capacity and index](#browser-cache-capacity-and-index)                                                        | Quota-aware disk limits, retained metadata, interruption recovery and startup regression.                             |
+| Refresh without asset downloads            | [Catalog reuse](#catalog-reuse-on-refresh)                                                                           | Fresh server hash, local catalog verification and zero retained-cache asset requests.                                 |
+| Single startup download                    | [Startup pack](#single-startup-download)                                                                             | One generated-file request, cold/warm timing and gameplay at 500 ms RTT.                                              |
+| Immediate local feedback and lag tolerance | [Local feedback](#local-feedback-and-watchdog-lag-tolerance)                                                         | Pending chat, skill Use artwork/audio before delayed replies, echo suppression and Win95 loading indicator.           |
+| Portal feedback and regional caching       | [Portal and downloads check](#portal-feedback-and-regional-caching)                                                  | Pending-portal movement, local speech bubble, portal audio, map progress and pausable region downloads at 500 ms RTT. |
+| Client-owned motion and knockback          | [Movement parity](movement-parity.md#client-owned-motion) · [Browser check](#client-owned-motion-browser-check)      | One native browser hold and the real server/predictor divert tests; not original Windows parity.                      |
+| Airborne skill continuity and recoil       | [Skill cast repair](#skill-cast-stutter-repair) · [Movement contract](movement-parity.md#skill-snapshot-continuity)  | Same-field snapshot continuity, immediate impulses and recovered foothold-tangent mob recoil.                         |
+| Consecutive Flash Jump artwork             | [Replay validation](#consecutive-flash-jump-artwork-14-september-2026)                                               | Five admitted casts, including a rapid direction reversal, with zero rendered-origin offset.                          |
+| Meso Explosion placement                   | [Recovery](meso-explosion-animation.md) · [Browser report](native-ui-validation/meso-explosion/report.json)          | Six fixed pile effects across opposite-facing casts, original canvas offsets, persisted consumption.                  |
+| Modern combat equations                    | [Formula contract](combat-formulas.md) · [Validation](#modern-combat-formulas-14-september-2026)                     | Shared client/server calculations and explicit mappings for existing v83 content.                                     |
+| Drops, presets and chat                    | [Two-player report](native-ui-validation/drop-chat-presets/report.json) · [Recovery](original-resource-audit.md)     | Source-identified native recipients/reconnects; no all-content claim.                                                 |
+| Skill admission (every preset job)         | [Report](ingame-validation/skill-admission.json) · [Tool](../server/tools/check-skill-admission.js)                  | 71 preset jobs / 2,879 skill-job pairs from packaged content; no browser or native-cast proof.                        |
+| NPC, Ability and development tools         | [Native report](native-ui-validation/ui-authority-repairs/report.json) · [Recovery](native-ui-authority-recovery.md) | Repaired native UI and authority paths on its recorded build.                                                         |
+| NPC dialogue and shared ambient speech     | [Native report](native-ui-validation/online-npc-dialogue/report.json)                                                | Session dialogue, cancel/quest behavior and shared NPC presentation.                                                  |
+| Login, creation, spotlight and dice        | [Recovery and evidence](login-creation-recovery.md)                                                                  | Original placements and server-issued starting stats.                                                                 |
+| Selection and travel                       | [Focused report and method](login-selection-travel.md)                                                               | Retained native selection/transition checks.                                                                          |
+| Original asset inventory                   | [Resource audit](original-resource-audit.md)                                                                         | All 16 resource archives inventoried; counts are not runtime completeness.                                            |
+| Extraction performance                     | [Measured comparison](#extraction-performance) · [Report](extraction-performance.json)                               | Same 735-map all-hit workload, complete output verification and identical catalog bytes.                              |
+| Online surface declarations                | [Feature inventory](server/offline-parity.md)                                                                        | 72 action kinds, 45 social actions, 69 online hooks; static coverage only.                                            |
+| Documentation                              | [Maintenance and checks](documentation-guide.md)                                                                     | Source links/routes, current constants, readable navigation and rendered diagrams.                                    |
 
 Reports above retain the build they actually measured. A later source edit does not retroactively refresh their results.
 
@@ -48,11 +48,11 @@ No original server implementation or Windows runtime comparison was available.
 
 Three scoped browser runs reused generated assets and isolated fixture accounts:
 
-| Workload | Observed result |
-| --- | --- |
+| Workload                                                                       | Observed result                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Walking, 2,000 ms RTT; right/left/right, with a 1.5-second upstream-only stall | 562 acknowledged steps, zero ordinary corrections or replayed ticks, one movement epoch, exact accepted endpoint and exact settled reconnect position. No backward or paused frames in any hold. Steady RMS speed errors: 0, 1.604 and 0 px/s. |
-| Five Flash Jumps, 2,000 ms RTT | All five committed and produced local artwork. Across 799 frames: zero local tick regressions, unavailable prediction, loading or history overflow; longest held kernel tick 33.4 ms. Observed frame interval p95 16.8 ms. |
-| Two-player walking/jumping, 500 ms RTT and 450 ms traffic pause | Buffered replay reached 15 samples; 73 exhausted-path frames held with zero displacement, zero recovery snaps and maximum rendered frame step 10.198 px. Observer reconnect restored the settled peer. |
+| Five Flash Jumps, 2,000 ms RTT                                                 | All five committed and produced local artwork. Across 799 frames: zero local tick regressions, unavailable prediction, loading or history overflow; longest held kernel tick 33.4 ms. Observed frame interval p95 16.8 ms.                     |
+| Two-player walking/jumping, 500 ms RTT and 450 ms traffic pause                | Buffered replay reached 15 samples; 73 exhausted-path frames held with zero displacement, zero recovery snaps and maximum rendered frame step 10.198 px. Observer reconnect restored the settled peer.                                         |
 
 Reproduce using `bun server/tools/check-skill-motion.js --scope walk --round-trip-ms 2000 --output /tmp/openms-client-driven-walk`,
 the same tool with `--scope skills`, and `bun server/tools/check-remote-motion.js --scope players --output /tmp/openms-client-driven-peers`.
@@ -67,16 +67,16 @@ passing scoped workloads.
 
 Measured stages (milliseconds; setup stages and scenario stages are separate, not summed):
 
-| Stage | Walking | Skills | Peers |
-| --- | ---: | ---: | ---: |
-| Database/content; seed | 287; 92 | 263; 92 | 318; 197 |
-| Server; frontend startup | 1,121; 1,875 | 1,132; 1,860 | 1,099; 1,875 |
-| Browser acquisition | 439 | 433 | 453 |
-| Identity | 4,423 | Included in readiness | 1,423 |
-| Readiness | 36,889 | 36,845 | 19,321 mover; 17,975 observer |
-| Action | 16,832 plus 2,503 warmup | 13,661 | 3,356 |
-| Reconnect | 8,604 | Not requested | 2,478 |
-| Context; fixture teardown | 21; 142 | 24; 138 | 69; 131 |
+| Stage                     |                  Walking |                Skills |                         Peers |
+| ------------------------- | -----------------------: | --------------------: | ----------------------------: |
+| Database/content; seed    |                  287; 92 |               263; 92 |                      318; 197 |
+| Server; frontend startup  |             1,121; 1,875 |          1,132; 1,860 |                  1,099; 1,875 |
+| Browser acquisition       |                      439 |                   433 |                           453 |
+| Identity                  |                    4,423 | Included in readiness |                         1,423 |
+| Readiness                 |                   36,889 |                36,845 | 19,321 mover; 17,975 observer |
+| Action                    | 16,832 plus 2,503 warmup |                13,661 |                         3,356 |
+| Reconnect                 |                    8,604 |         Not requested |                         2,478 |
+| Context; fixture teardown |                  21; 142 |               24; 138 |                       69; 131 |
 
 Recorded source identities:
 
@@ -121,10 +121,10 @@ On **2026-09-24**, a reported snapping/stuttering regression in `16c7de1` prompt
 Reproduce with `bun server/tools/check-skill-motion.js --scope walk --round-trip-ms 2000 --output /tmp/openms-walk-2000`; use `0` and `1000` for the other connections. `--baseline` records without repair assertions. All runs used isolated characters, original Henesys geometry and retained extracted assets, sequentially. No extraction or concurrency comparison ran.
 
 | Simulated RTT | Before: backward frames during stalled hold | Before: largest backstep | After: backward frames during stalled hold | After: largest backstep |
-| --- | --- | --- | --- | --- |
-| 0 ms | 32 | 4.467 px | 4 | 0.267 px |
-| 1,000 ms | 37 | 3.265 px | 0 | 0 px |
-| 2,000 ms | Not measured | Not measured | 0 | 0 px |
+| ------------- | ------------------------------------------- | ------------------------ | ------------------------------------------ | ----------------------- |
+| 0 ms          | 32                                          | 4.467 px                 | 4                                          | 0.267 px                |
+| 1,000 ms      | 37                                          | 3.265 px                 | 0                                          | 0 px                    |
+| 2,000 ms      | Not measured                                | Not measured             | 0                                          | 0 px                    |
 
 A backward frame here means more than 0.1 px opposite the held direction. Both uninterrupted holds had zero backward frames at every measured latency. The repaired 1,000/2,000 ms runs also had zero paused frames during the stalled hold; at 0 ms, two single-frame pauses remained, neither exceeding **16.7 ms**. Final 0/2,000 ms assertions confirmed uninterrupted prediction availability, zero history overflow and **zero rendered-to-kernel error after recovery**. These are fixed workload samples, not population percentiles or guarantees for every map, skill or outage length.
 
@@ -196,12 +196,12 @@ The [before report](validation/skill-motion/before.json) and [frames](validation
 
 On **2026-09-14**, the same default 735-map extraction with all 742 units cached fell from **57.11 s to 36.50 s**, a **36.1% reduction**. Both serial runs used Bun 1.3.14 on Darwin arm64 with CPU profiling enabled. This is one measured pair on this machine, not a cold-disk or cross-machine guarantee. [Evidence](extraction-performance.json) retains source hashes, input identity, timings and sampled hotspots; [profiling instructions](asset-delivery.md#profiling-a-slow-extraction) reproduce the workflow.
 
-| Work | Before | After | Interpretation |
-| --- | ---: | ---: | --- |
-| Complete extraction | 57.11 s | 36.50 s | Final success progress time; includes the rows below. |
-| Selected-world preflight | 17.85 s | 7.56 s | Same source/dependency validation and decoded-pixel checks. |
-| UI cache unit | 11.30 s | 7.34 s | Source, cache-record and transitive output verification. |
-| Map cache units, summed | 22.26 s | 18.58 s | 735 sequential units; excludes surrounding catalog work. |
+| Work                       |                 Before |                  After | Interpretation                                                           |
+| -------------------------- | ---------------------: | ---------------------: | ------------------------------------------------------------------------ |
+| Complete extraction        |                57.11 s |                36.50 s | Final success progress time; includes the rows below.                    |
+| Selected-world preflight   |                17.85 s |                 7.56 s | Same source/dependency validation and decoded-pixel checks.              |
+| UI cache unit              |                11.30 s |                 7.34 s | Source, cache-record and transitive output verification.                 |
+| Map cache units, summed    |                22.26 s |                18.58 s | 735 sequential units; excludes surrounding catalog work.                 |
 | Verified resources / bytes | 49,445 / 4,552,029,422 | 49,445 / 4,552,029,422 | Every unique reachable output still receives a length and SHA-256 check. |
 
 The profile identified typed-array checksum iteration and generic per-pixel coordinate expansion as avoidable costs. Indexed signed-checksum arithmetic and direct unscaled RGBA conversion remove that overhead. Output verification also resolves its owned root once and uses native synchronous SHA-256. It still resolves each resource path, parses JSON dependencies and repairs missing/corrupt output through the existing cache path.
@@ -214,17 +214,16 @@ The optimized warm run still spent **23.34 s** in output-closure verification, i
 
 ## Known limits
 
-| Claim not established                                       | Where to look                                                                                   |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Complete original Windows rendering / native execution      | [Windows reference requests](windows-reference-captures.md)                                     |
-| Every original skill, quest, item, reactor or service       | [Feature gaps](server/offline-parity.md#shared-rules-and-missing-coverage)                      |
-| Production security, durability and deployment readiness    | [Required protocol proof](server/protocol.md#implementation-order-and-required-proof)           |
-| Current full-catalog or world-wide performance             | [Historical reports](archive/index.md); these gates must be explicitly rerun for a new release. |
+| Claim not established                                    | Where to look                                                                                   |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Complete original Windows rendering / native execution   | [Windows reference requests](windows-reference-captures.md)                                     |
+| Every original skill, quest, item, reactor or service    | [Feature gaps](server/offline-parity.md#shared-rules-and-missing-coverage)                      |
+| Production security, durability and deployment readiness | [Required protocol proof](server/protocol.md#implementation-order-and-required-proof)           |
+| Current full-catalog or world-wide performance           | [Historical reports](archive/index.md); these gates must be explicitly rerun for a new release. |
 
 ## Historical results
 
 Earlier account names, schema versions, capture counts and benchmarks have moved to [validation history](archive/validation-history.md), [offline gameplay history](archive/gameplay-history.md) and [native UI history](archive/native-ui-history.md). Use the original report and source identity when investigating a regression; use the current guides for setup and implementation.
-
 
 ## Modern combat formulas (14 September 2026)
 
@@ -256,12 +255,12 @@ Scoped checks: seven tests covering the original WZ animation pools, all nine va
 
 On **2026-09-15**, the [scoped native scenario](validation-method.md#slow-network-gameplay-check) passed in headless Chrome at 1280×800, using a disposable account/database, **500 ms HTTP delay and 250 ms in each WebSocket direction**. Existing extraction was reused. Raw reports and logs remain local under the [artifact policy](validation-method.md#artifact-policy).
 
-| Identity | Measured value |
-| --- | --- |
+| Identity      | Measured value                                                     |
+| ------------- | ------------------------------------------------------------------ |
 | Browser build | `beaf7e266dca6ea2eecca786a0d477ee1cc25b6bd33c64950900529c359537c3` |
-| Rules | `6c5f64edcc08626b8ee49861ff0b2e2bff3802b7e84712924d09af61680fdd7a` |
-| Asset build | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
-| Catalog | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
+| Rules         | `6c5f64edcc08626b8ee49861ff0b2e2bff3802b7e84712924d09af61680fdd7a` |
+| Asset build   | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
+| Catalog       | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
 
 - A **20-second initial map-manifest hold** kept the socket alive. Disconnecting during that load resumed the same character without `CHARACTER_BUSY`.
 - Native walking survived a **1.5-second traffic stall**. The server's published X and the client's X both moved **112 → −460.687**, with **zero prediction overflows**.
@@ -285,14 +284,14 @@ bun test client/test/online-latency.test.js client/test/online-transport.test.js
 
 On **2026-09-15**, sequential before/after runs of the [startup scope](validation-method.md#slow-network-gameplay-check) passed in headless Chrome at 1280×800, with a disposable account in Henesys, **500 ms HTTP delay and 250 ms in each WebSocket direction**. Both reused the same extraction/catalog. The final run includes eviction-order protection for recently used cache entries.
 
-| Measurement | Before | After |
-| --- | --- | --- |
-| Cold startup to usable login | 16.585 s | 53.847 s |
-| Login to character selection | 3.378 s | 3.034 s |
-| Enter to playable Henesys | 29.063 s | 2.659 s |
-| Generated-asset HTTP requests during entry | 83 | 0 |
-| Startup after a retained-cache reload | 2.456 s | 2.562 s |
-| Generated-asset HTTP requests after reload | 1 | 1 |
+| Measurement                                | Before   | After    |
+| ------------------------------------------ | -------- | -------- |
+| Cold startup to usable login               | 16.585 s | 53.847 s |
+| Login to character selection               | 3.378 s  | 3.034 s  |
+| Enter to playable Henesys                  | 29.063 s | 2.659 s  |
+| Generated-asset HTTP requests during entry | 83       | 0        |
+| Startup after a retained-cache reload      | 2.456 s  | 2.562 s  |
+| Generated-asset HTTP requests after reload | 1        | 1        |
 
 Startup completed **395 unique files / 48,112,678 encoded bytes (45.9 MiB)** before any game connection existed. Reload reused those files; its one generated-asset request fetched the catalog. The original login render allocation remained **16 atlases / 89,535,960 decoded CPU and estimated GPU bytes** before and after: warming encoded files added no texture residency. The tradeoff is a longer first startup, which also prepares the default starter map, Lith Harbor and common controls before a character holds a server session. Other maps and uncommon appearances still load on demand.
 
@@ -300,14 +299,14 @@ Native movement at this latency survived a **1.5-second traffic stall** without 
 
 The separate storage-disabled latency scope also passed on the final source: both **20-second map-manifest holds** preserved their connections, a forced initial disconnect resumed without `CHARACTER_BUSY`, native walking survived the traffic stall, and NPC travel charged its fare once and retained 1,900 mesos after reconnect. Dialogue used no additional prose HTTP requests, and no browser errors occurred. Without persistent caching, cold entry including the deliberate hold/interruption took **55.672 s**, dialogue/cold travel **66.261 s**, and the final reconnect **53.552 s**. These longer waits remain possible when the browser refuses storage; preloading cannot accelerate files it cannot retain.
 
-| Identity | Value |
-| --- | --- |
+| Identity       | Value                                                              |
+| -------------- | ------------------------------------------------------------------ |
 | Browser before | `7805701860e8159e0902af257469d1d82fd3a3399cd1041b583cab9ab3acdd6d` |
-| Browser after | `90cd16410d8590a93fe10b87baac85c5491437423b6c22a6e7e72e3dd10d292a` |
-| Rules before | `3984c2a6725e3acaaed5f97125a31277737c6ac5bbcb0cd45766667b9d28e5d1` |
-| Rules after | `9a5d446f0e603f960300bc28b6b5c5efaa8416ffee2163550020861b7667567c` |
-| Asset build | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
-| Catalog | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
+| Browser after  | `90cd16410d8590a93fe10b87baac85c5491437423b6c22a6e7e72e3dd10d292a` |
+| Rules before   | `3984c2a6725e3acaaed5f97125a31277737c6ac5bbcb0cd45766667b9d28e5d1` |
+| Rules after    | `9a5d446f0e603f960300bc28b6b5c5efaa8416ffee2163550020861b7667567c` |
+| Asset build    | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
+| Catalog        | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
 
 Final fixture preparation measured **300 ms** for database/content, **110 ms** for seed, **1.185 s** for server startup, **555 ms** for frontend startup, **492 ms** for browser acquisition and **1.432 s** for browser identity verification. Browser-context teardown took **13 ms** and enclosing fixture teardown **180 ms**. These stages were recorded separately, without adding overlapping timings. There was no extraction. An initial passing preload run measured **2.584 s** entry; the table uses the later final run after the full-cache regression fix.
 
@@ -322,13 +321,13 @@ bun test client/test/online-startup-preload.test.js client/test/online-loading.t
 
 On **2026-09-15**, sequential isolated Chrome runs of the [cache scope](validation-method.md#slow-network-gameplay-check) measured opening a real CacheStorage containing **2,048 synthetic 1 KiB files**. The new budget was **1 GiB / 16,384 files** on this browser. Existing payloads were migrated in place; ordinary reopening read indexed metadata without scanning payload headers.
 
-| Measurement | Before | After |
-| --- | ---: | ---: |
-| First open / migration | 258.9 ms | 239.2 ms |
-| First-open header reads | 2,048 | 2,048 |
-| Files retained after first open | 2,047 | 2,048 |
-| Warm open | 100.5 ms | 12.8 ms |
-| Warm-open header reads | 2,047 | 0 |
+| Measurement                     |   Before |    After |
+| ------------------------------- | -------: | -------: |
+| First open / migration          | 258.9 ms | 239.2 ms |
+| First-open header reads         |    2,048 |    2,048 |
+| Files retained after first open |    2,047 |    2,048 |
+| Warm open                       | 100.5 ms |  12.8 ms |
+| Warm-open header reads          |    2,047 |        0 |
 
 The old opening path unnecessarily reserved a new entry slot and evicted one file at capacity. The replacement retains the complete set. Growing the cache to **4,096 files / 4 MiB** took **1.293 s**; reopening retained all files in **27.8 ms with zero header reads**. Three injected interruptions (after insertion, after deletion and before payload mutation) recovered the correct inventory using exactly **three targeted reads**. Corrupted bytes failed SHA-256 verification and their index entry was removed. With IndexedDB opening forced to fail, an existing valid payload still produced a verified cache hit without a download.
 
@@ -336,14 +335,14 @@ This is one local metadata/opening comparison, not a full 1 GiB fill or cross-br
 
 The separate **500 ms RTT startup scope passed** with the same 395-file / 48,112,678-byte preload. Cold startup was **53.854 s**, login **3.803 s**, entry **2.637 s**, walking/stall **7.768 s**, reconnect **2.396 s**, and retained-cache startup **2.586 s**. Entry made **zero generated-asset HTTP requests**; reload made one catalog request. Native walking survived the 1.5-second stall. Initial render residency remained **16 atlases / 89,535,960 decoded CPU and estimated GPU bytes**. Chrome reported persistence as `best-effort`; no browser grant is claimed. Warm cache opening was **25.2 ms with zero header reads**.
 
-| Identity | Value |
-| --- | --- |
-| Cache module before | `a97c25e8bebc5a4f9405953b2bb30bea5d9e4b521a1f086cb9742d9766071701` |
-| Cache module after | `66503fb073f57460bcb287c8fea867a75fccee09537da3c8d6c688a95c2cce8a` |
+| Identity              | Value                                                              |
+| --------------------- | ------------------------------------------------------------------ |
+| Cache module before   | `a97c25e8bebc5a4f9405953b2bb30bea5d9e4b521a1f086cb9742d9766071701` |
+| Cache module after    | `66503fb073f57460bcb287c8fea867a75fccee09537da3c8d6c688a95c2cce8a` |
 | Startup browser build | `c783e47181c522286519e258f7837c6bef96144e48479475a05693d6cde7fb1b` |
-| Rules | `f126571fcb44557a74e859e7235b1c72c03b63e4ef61a6e49f90d9e8416441c4` |
-| Asset build | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
-| Catalog | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
+| Rules                 | `f126571fcb44557a74e859e7235b1c72c03b63e4ef61a6e49f90d9e8416441c4` |
+| Asset build           | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
+| Catalog               | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
 
 The startup fixture separately measured database/content **253 ms**, seed **101 ms**, server startup **1.102 s**, frontend startup **547 ms**, browser acquisition **461 ms**, identity verification **1.411 s**, browser-context teardown **16 ms** and enclosing teardown **163 ms**. Existing extraction was reused. Overlapping stages must not be summed.
 
@@ -388,33 +387,32 @@ After contact adoption was repaired, all 240 quanta completed with **zero watchd
 bun test server/test/motion-adoption.test.js server/test/lifecycle.test.js server/test/network-latency.test.js server/test/hit-divert-replay.test.js server/test/skill-input-order.test.js
 ```
 
-
 ## Single startup download
 
 On **2026-09-15**, the startup scope passed with the same retained extraction, isolated Chrome at 1280×800, disposable Henesys account, **500 ms HTTP delay and 250 ms per WebSocket direction**. The comparison uses the earlier [catalog-reuse baseline](#catalog-reuse-on-refresh); those measurements already captured the 397-request bottleneck. No extraction or competing performance run was needed.
 
-| Measurement | Individual-file baseline | Startup pack |
-| --- | ---: | ---: |
-| Cold startup to usable login | 54.918 s | **3.130 s** |
-| Generated-file requests during cold startup | 397 | **1** |
-| Retained-cache startup | 2.072 s | 2.036 s |
-| Generated-file requests after reload | 0 | 0 |
-| Enter to playable Henesys | 2.585 s | 2.585 s |
-| Additional generated-file requests during entry | 0 | 0 |
+| Measurement                                     | Individual-file baseline | Startup pack |
+| ----------------------------------------------- | -----------------------: | -----------: |
+| Cold startup to usable login                    |                 54.918 s |  **3.130 s** |
+| Generated-file requests during cold startup     |                      397 |        **1** |
+| Retained-cache startup                          |                  2.072 s |      2.036 s |
+| Generated-file requests after reload            |                        0 |            0 |
+| Enter to playable Henesys                       |                  2.585 s |      2.585 s |
+| Additional generated-file requests during entry |                        0 |            0 |
 
 The one transfer contained **32,183,852 compressed bytes (30.7 MiB)**. It installed **397 files / 83,796,030 bytes**, including the catalog, decoration and unchanged 395-file / 48,112,678-byte common preload. SHA-256 verification completed before login and before any game connection. Reload reused **427 verified cache hits**, downloaded **zero bytes**, and reopened indexed storage in **23.6 ms with zero header scans**. Login render residency remained **16 atlases / 89,535,960 decoded CPU and estimated GPU bytes**; temporary archive buffers are separate from those renderer metrics. The pack itself is not retained as a second persistent copy.
 
 Login took **2.911 s**, native walking through a **1.5-second traffic stall** took **7.769 s**, and reconnect took **2.357 s**. The connection survived the walking/stall stage, entry needed no additional generated files, and there were no browser errors. These figures isolate request latency on a local delayed relay; they do not measure internet bandwidth, packet loss or low-memory devices.
 
-| Identity | Value |
-| --- | --- |
-| Baseline browser | `6772f06cdc46a211e65a2c166b576170dc11eb02e2efb38d90ca49c679c90273` |
+| Identity                             | Value                                                              |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| Baseline browser                     | `6772f06cdc46a211e65a2c166b576170dc11eb02e2efb38d90ca49c679c90273` |
 | Packed browser, development scenario | `73a44e95172212cf29215349e3859a9d4ff961d9efbbfc13c039c9127597dd56` |
-| Final production browser | `48826bfa873edcc83cd58aefe78d43483d615df80a1b974c143445b92d20e9a3` |
-| Packed-run rules | `3cbf52793dba5bdc4b9abd35754d6a36a50c663e907b46db180efa1415eaf777` |
-| Asset build, both runs | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
-| Catalog, both runs | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
-| Startup pack | `ddab610eb895feb02eaac3c7c1202b868c858e550dfd43f963ab1e7eb4b6e349` |
+| Final production browser             | `48826bfa873edcc83cd58aefe78d43483d615df80a1b974c143445b92d20e9a3` |
+| Packed-run rules                     | `3cbf52793dba5bdc4b9abd35754d6a36a50c663e907b46db180efa1415eaf777` |
+| Asset build, both runs               | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
+| Catalog, both runs                   | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
+| Startup pack                         | `ddab610eb895feb02eaac3c7c1202b868c858e550dfd43f963ab1e7eb4b6e349` |
 
 Fixture stages measured database/content **284 ms**, seed **103 ms**, server startup **1.074 s**, frontend startup **1.331 s**, browser acquisition **473 ms**, identity verification **1.397 s**, browser-context teardown **11 ms** and fixture teardown **103 ms**. Frontend startup includes about **818 ms** packing the retained common files. The final production build took **1.460 s**, including about **912 ms** packing; it compiled **944 modules** and published three bundles. These nested stages are not summed.
 
@@ -438,13 +436,13 @@ Browser stages measured identity **1.404 s**, startup/login/map entry **15.189 s
 
 The first scenario attempt exposed a missing report-results array and a cast racing the HUD's debounced settings save (`SERVER_BUSY`). The harness now waits for that save before isolating the cast reply hold; the initial refused cue was correctly cleaned up. The final run committed every observed command. A test fixture also referenced a removed historical JSON report; it now reads physics globals from the retained real map manifest rather than restoring generated evidence to the repository.
 
-| Identity | Value |
-| --- | --- |
+| Identity                      | Value                                                              |
+| ----------------------------- | ------------------------------------------------------------------ |
 | Browser, development scenario | `5bb8ea7eff68a9ea8098dcf6e977ad64a369c5b3f47c20d85bfe8e7f4d8b7140` |
-| Final production browser | `70c3d70cfdf1780f387c290c6a2c8785a7e04d729993607cdf8d04b58ee1be87` |
-| Rules | `db5ec85f756c24f7b2fde444791e5f4855f8e840443d6fafb86f37f4e770f4ce` |
-| Asset build | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
-| Catalog | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
+| Final production browser      | `70c3d70cfdf1780f387c290c6a2c8785a7e04d729993607cdf8d04b58ee1be87` |
+| Rules                         | `db5ec85f756c24f7b2fde444791e5f4855f8e840443d6fafb86f37f4e770f4ce` |
+| Asset build                   | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
+| Catalog                       | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
 
 **71 tests / 653 assertions passed** across local feedback, chat, skill motion/replay, watchdog adoption, lifecycle, delayed input ordering and loading. Changed JavaScript passed Prettier and ESLint with zero warnings. The guarded production build passed with **948 modules** and three bundles. The documentation checker retains **884 existing missing historical targets**, with no missing headings. Raw reports, screenshots and logs remain outside the repository under the [artifact policy](validation-method.md#artifact-policy).
 
@@ -454,16 +452,15 @@ bun test client/test/local-feedback.test.js client/test/online-chat.test.js clie
 bun client/tools/build-online.js
 ```
 
-
 ## Combat latency and remote motion
 
 On **2026-09-16**, the focused combat scenario used native controls in disposable fighter/mage accounts on map **50000**, with **500 ms RTT** and an additional **1.2-second bidirectional traffic pause** for each attack. Existing extraction and the common startup pack were reused. The original run lost the short basic attack when its movement sample expired; Power Strike appeared only after **1,553 ms**.
 
-| Input | Original first pose | Repaired first pose | Confirmation |
-| --- | ---: | ---: | --- |
-| Basic attack | No pose observed | **41.6 ms** | Original input sequence confirmed; one animation run |
-| Power Strike | 1,553 ms | **9.3 ms** | Original operation confirmed; one animation run |
-| Magic Bolt | Not in baseline | **15.5 ms** | Original operation and projectile confirmed; one animation run |
+| Input        | Original first pose | Repaired first pose | Confirmation                                                   |
+| ------------ | ------------------: | ------------------: | -------------------------------------------------------------- |
+| Basic attack |    No pose observed |         **41.6 ms** | Original input sequence confirmed; one animation run           |
+| Power Strike |            1,553 ms |          **9.3 ms** | Original operation confirmed; one animation run                |
+| Magic Bolt   |     Not in baseline |         **15.5 ms** | Original operation and projectile confirmed; one animation run |
 
 Magic Bolt's local flight began at **465.2 ms**, following its authored release frame, while traffic was still held. Server costs committed, and the matching projectile identity reached the preview consumer. Local presentation never granted damage, MP, ammunition or hit results. The first projectile integration lost its cast identity at delayed release; the corrected shot now captures the identity before later casts can replace it. A real original-ball resource test verifies that its eventual publication retains the first cast's ID.
 
@@ -473,14 +470,14 @@ Early checks exposed two additional faults: a new server pose could publish with
 
 Final browser stage timings were identity **1.406 s**, fighter login/entry **18.719 s**, basic attack **2.529 s**, Power Strike **2.525 s**, mob sampling **1.011 s**, mage login/entry **19.708 s**, Magic Bolt **2.537 s**, and context teardown **81 ms**. Attack stages include the deliberate pause and observation interval. Fixture timings were database/content **287 ms**, seed **172 ms**, server startup **1.122 s**, frontend startup **1.427 s**, browser acquisition **489 ms** and fixture teardown **131 ms**. Baseline timings were identity **1.448 s**, login/entry **17.104 s**, basic **2.517 s**, Power Strike **2.520 s**, mob sampling **1.013 s** and context teardown **25 ms**; fixture database/content **383 ms**, seed **99 ms**, server **1.320 s**, frontend **1.702 s**, browser acquisition **581 ms**, teardown **163 ms**. Nested timings are not summed; these are local delayed-relay measurements, not internet bandwidth results.
 
-| Identity | Value |
-| --- | --- |
-| Baseline browser | `ffb915e7c9ce45ae5c7991da31bc914d18df9a05da83b61952e57f9e9b1558ad` |
-| Final measured browser | `489a82d547c00a80a6bf99b0838ef485e2300e60563fd7ec5ce68fe3ff472c58` |
-| Measured rules | `1a3b3c1d0a35d03880b982da4965f94f61bbf90dbcea0551bf4b86b9b6d779dd` |
+| Identity                 | Value                                                              |
+| ------------------------ | ------------------------------------------------------------------ |
+| Baseline browser         | `ffb915e7c9ce45ae5c7991da31bc914d18df9a05da83b61952e57f9e9b1558ad` |
+| Final measured browser   | `489a82d547c00a80a6bf99b0838ef485e2300e60563fd7ec5ce68fe3ff472c58` |
+| Measured rules           | `1a3b3c1d0a35d03880b982da4965f94f61bbf90dbcea0551bf4b86b9b6d779dd` |
 | Final production browser | `731bca0f9a8ba09346a0a418aece0b138264394ebd57910146f58580ade69b79` |
-| Asset build, both runs | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
-| Catalog, both runs | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
+| Asset build, both runs   | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
+| Catalog, both runs       | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
 
 After the measured browser run, field replacement/destruction and death were wired to cancel the local combat owner immediately; pending preparation across a field-owner change is covered by the final targeted tests. **84 tests / 725 assertions passed** across 14 affected files. A final three-test / 16-assertion run also verifies that the default nonflight sequence call retains its cast identity. Changed JavaScript passed Prettier and ESLint with zero warnings. The guarded production build compiled **961 modules** and three bundles in **1.490 s**, including **894 ms** packing retained assets; no extraction ran. The documentation checker retains **884 existing missing historical targets**. Raw reports, frame samples and logs remain outside the repository under the [artifact policy](validation-method.md#artifact-policy).
 
@@ -494,43 +491,43 @@ bun client/tools/build-online.js
 
 On **2026-09-16**, the [remote motion check](validation-method.md#remote-player-and-drop-check) used two disposable native browser clients on map **50000**, with **500ms HTTP delay and 250ms per WebSocket direction**. The mover walked/jumped during a **450ms traffic pause**, then created an item through the native development control. The observer sampled the item's flight/hover during a **1.2-second pause**. Both runs reused the same extraction; no competing probes ran.
 
-| Observation | Before | After |
-| --- | ---: | ---: |
-| Drop moving frames over 180ms after its last changed observed XY | **0** | **26** |
-| Drop rendered Y range, landing floor at Y335 | 320–419 (below floor) | **240–324** |
-| Maximum drop displacement between sampled frames | 14px | 12px |
-| Peer moving frames over 180ms after last changed observed XY | 32 | **64** |
-| Maximum peer displacement between sampled frames | 11.402px | **10px** |
+| Observation                                                      |                Before |       After |
+| ---------------------------------------------------------------- | --------------------: | ----------: |
+| Drop moving frames over 180ms after its last changed observed XY |                 **0** |      **26** |
+| Drop rendered Y range, landing floor at Y335                     | 320–419 (below floor) | **240–324** |
+| Maximum drop displacement between sampled frames                 |                  14px |        12px |
+| Peer moving frames over 180ms after last changed observed XY     |                    32 |      **64** |
+| Maximum peer displacement between sampled frames                 |              11.402px |    **10px** |
 
 The after run passed with no browser errors and both connections ready. Generic foothold projection had pulled flying drops below their floor; the dedicated trajectory now preserves flight and hover during held updates. Native frame counts are diagnostics from two short runs with varying arrival/render timing, not matched FPS or percentage-speedup claims. Both peer runs already met the 20px frame-displacement threshold. Deterministic tests establish the new peer gravity/landing, connected slopes, ladder limits, gradual correction and mode handling rather than inferring those properties from counts alone.
 
-| Measured stage | Before | After |
-| --- | ---: | ---: |
-| Identity | 1.417s | 1.401s |
-| Mover login/readiness | 17.129s | 17.141s |
+| Measured stage           |  Before |   After |
+| ------------------------ | ------: | ------: |
+| Identity                 |  1.417s |  1.401s |
+| Mover login/readiness    | 17.129s | 17.141s |
 | Observer login/readiness | 17.674s | 17.619s |
-| Peer action/sample | 3.680s | 3.750s |
-| Drop action/sample | 4.487s | 4.461s |
-| Context teardown | 74ms | 66ms |
-| Fixture database/content | 319ms | 288ms |
-| Fixture seed | 159ms | 158ms |
-| Server startup | 1.213s | 1.078s |
-| Frontend startup | 1.484s | 1.436s |
-| Browser acquisition | 505ms | 571ms |
-| Fixture teardown | 141ms | 126ms |
+| Peer action/sample       |  3.680s |  3.750s |
+| Drop action/sample       |  4.487s |  4.461s |
+| Context teardown         |    74ms |    66ms |
+| Fixture database/content |   319ms |   288ms |
+| Fixture seed             |   159ms |   158ms |
+| Server startup           |  1.213s |  1.078s |
+| Frontend startup         |  1.484s |  1.436s |
+| Browser acquisition      |   505ms |   571ms |
+| Fixture teardown         |   141ms |   126ms |
 
 Stage timings include deliberate waits; nested timings are not summed. These local relay measurements do not establish internet bandwidth, all special movement skills, pickup admission or Windows visual parity.
 
-| Identity | Value |
-| --- | --- |
-| Baseline browser | `e1f2b8704a1fb7e91229146c13e5afe5fe377bba1112a9c49b25d77c969a6068` |
-| Baseline rules | `934aa1e7accc8e55bae900d10d40f3e0b252546632236e914e4c5dccd86a1b8c` |
-| Measured after browser | `356708c71eb4b888326814f7e47070bcf8fb6d033d5be9cd2672d5d220410b43` |
-| Measured after rules | `dae9fed0101b47b05f9827558f00a5f445fd5eb409f05b8652de68770ddbc632` |
+| Identity                 | Value                                                              |
+| ------------------------ | ------------------------------------------------------------------ |
+| Baseline browser         | `e1f2b8704a1fb7e91229146c13e5afe5fe377bba1112a9c49b25d77c969a6068` |
+| Baseline rules           | `934aa1e7accc8e55bae900d10d40f3e0b252546632236e914e4c5dccd86a1b8c` |
+| Measured after browser   | `356708c71eb4b888326814f7e47070bcf8fb6d033d5be9cd2672d5d220410b43` |
+| Measured after rules     | `dae9fed0101b47b05f9827558f00a5f445fd5eb409f05b8652de68770ddbc632` |
 | Final production browser | `1ae28ed89bae4a23bab161e1a937cccf629be60632189b72678ddd316cde15d6` |
-| Final production rules | `9c5a6595a58f15149baecc5bd70e62266385c6936cad911e163d5a5014095689` |
-| Asset build, both runs | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
-| Catalog, both runs | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
+| Final production rules   | `9c5a6595a58f15149baecc5bd70e62266385c6936cad911e163d5a5014095689` |
+| Asset build, both runs   | `93fd94109cabeafcaa948e48c86447e4f723d2cc9d3d73a70ca79a625cd3fa27` |
+| Catalog, both runs       | `5bd1177cb1269b1d8f366451f4cf6c1603652dc76266d83146fa68f4a6d0e0ca` |
 
 After the browser run, explicit relocation was corrected to discard stale velocity/contact and hold its destination until fresh state. Its targeted regression passed; ordinary walk/drop browser actions were not rerun for this separate event path. The final eight affected suites passed **43 tests / 506 assertions** in **1.432s**, including 303 original-equation comparisons across three landing heights, delayed drop clocks/fades, unchanged source observations, remote animation phase, teleport continuation and the compact wire fragment. Changed JavaScript passed Prettier and ESLint with zero warnings. The final guarded production build compiled **964 modules** and three bundles in **1.411s**, including **890ms** packing retained assets; no extraction ran. The documentation checker retains **884 existing missing historical targets** with no missing headings. Raw reports and logs remain outside the repository under the [artifact policy](validation-method.md#artifact-policy).
 
@@ -567,9 +564,9 @@ pose against the true state at the presented content time:
 
 | Sample delivery                                 | Playout | Worst grounded error |
 | ----------------------------------------------- | ------: | -------------------: |
-| One sample per 90 ms, serialized behind the ack |  192 ms |               14.1 px |
-| One sample per 90 ms, un-throttled              |  144 ms |                5.3 px |
-| Native move stream, one sample per 30 ms tick   |   60 ms |                5.6 px |
+| One sample per 90 ms, serialized behind the ack |  192 ms |              14.1 px |
+| One sample per 90 ms, un-throttled              |  144 ms |               5.3 px |
+| Native move stream, one sample per 30 ms tick   |   60 ms |               5.6 px |
 
 This establishes the reconstruction lag and playout of the presentation path only; it is not a
 Windows capture, an internet bandwidth measurement or a claim about every movement controller.
@@ -599,12 +596,12 @@ remain at the baseline commit and are unrelated to this path.
 Four reported issues were corrected. Each is a presentation or content-policy change; the
 authority still owns admission, HP, death, drops, rewards and durable status.
 
-| Symptom | Cause | Correction |
-| --- | --- | --- |
-| A new character was offered "skip the tutorials and head straight to Lith Harbor" | The admitted `tutoChatNPC` portal program opens the authored `scripts/npc/2007.js` conversation, whose Yes branch warps to 104000000 | `REMOVED_TUTORIAL_NPCS`/`tutorialNpcOffered` in `npc-script-portals.js`; the portal settles without opening the NPC |
-| Damage and the mob's knockback arrived after the swing | The attacker resolved the digit and pose locally but left all displacement to the authority, one round trip later | [local-hits.js](../client/src/online/local-hits.js) integrates the recovered `0066b6fc`/`009bbdfd` recoil profile on the release frame, drawing only `predicted − authoritative` and releasing an unconfirmed prediction |
-| A peer's projectile on login appeared to drop over and over | The ordered, acknowledged state frame armed the free-fall forecast while a still-loading actor was frozen in the initial airborne spawn state, so each round trip re-dropped it | The shared-geometry forecast is armed only by the first un-acked move sample ([scene.js](../client/src/online/scene.js) `peers`); before that the held sample has zero velocity |
-| Projectiles and buff effects could vanish for a peer | An event-created `skill.visual` could be released by an acknowledged snapshot older than the event, and `OnlineUI.cast` dereferenced a missing local-combat owner | [native-skill-presentation.js](../client/src/online/native-skill-presentation.js) holds an event-created visual for one reconciliation; `cast` uses optional chaining |
+| Symptom                                                                           | Cause                                                                                                                                                                           | Correction                                                                                                                                                                                                               |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A new character was offered "skip the tutorials and head straight to Lith Harbor" | The admitted `tutoChatNPC` portal program opens the authored `scripts/npc/2007.js` conversation, whose Yes branch warps to 104000000                                            | `REMOVED_TUTORIAL_NPCS`/`tutorialNpcOffered` in `npc-script-portals.js`; the portal settles without opening the NPC                                                                                                      |
+| Damage and the mob's knockback arrived after the swing                            | The attacker resolved the digit and pose locally but left all displacement to the authority, one round trip later                                                               | [local-hits.js](../client/src/online/local-hits.js) integrates the recovered `0066b6fc`/`009bbdfd` recoil profile on the release frame, drawing only `predicted − authoritative` and releasing an unconfirmed prediction |
+| A peer's projectile on login appeared to drop over and over                       | The ordered, acknowledged state frame armed the free-fall forecast while a still-loading actor was frozen in the initial airborne spawn state, so each round trip re-dropped it | The shared-geometry forecast is armed only by the first un-acked move sample ([scene.js](../client/src/online/scene.js) `peers`); before that the held sample has zero velocity                                          |
+| Projectiles and buff effects could vanish for a peer                              | An event-created `skill.visual` could be released by an acknowledged snapshot older than the event, and `OnlineUI.cast` dereferenced a missing local-combat owner               | [native-skill-presentation.js](../client/src/online/native-skill-presentation.js) holds an event-created visual for one reconciliation; `cast` uses optional chaining                                                    |
 
 Every admitted cast is already broadcast to the whole field — there is no self-only skill
 category — so no skill filter was added. The recovered recoil coefficients are ordinary
@@ -627,11 +624,11 @@ unrelated. Generated evidence JSON (`docs/ghidra-physics-motion/*.json`,
 
 Three latency artifacts reported at 500 ms RTT, and the optimistic-client policy they follow.
 
-| Symptom | Cause | Correction |
-| --- | --- | --- |
-| An observer saw only the second half of a peer's item-drop arc | The ack-gated entity frame arrives hundreds of ms after the drop spawns, and the presentation anchored its projection to the authority's already-elapsed age | A drop first seen in `waiting`/`launching` re-seeds the projection at the published origin and keeps its own monotonic clock; a late-join drop still anchors to the authority age |
-| A peer's projectile did not match the thrower's | The observer received no flight plan, only acknowledged `position` samples chased over a fixed 90 ms window on a different timeline than the drawn thrower | `skillVisual` publishes `flight: {startX,startY,endX,endY,durationMs,delayMs}` and the observer integrates that line locally; the thrower adopts the authoritative plan and bends onto it |
-| Walking into a monster dealt damage only after a round trip | Only authored mob attacks were predicted; `bodyAttack` contact damage was authority-only | [local-incoming.js](../client/src/online/local-incoming.js) resolves contact on the first overlapping drawn frame against the same ordinary receiver, sharing the authority's 1500 ms hit window |
+| Symptom                                                        | Cause                                                                                                                                                        | Correction                                                                                                                                                                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| An observer saw only the second half of a peer's item-drop arc | The ack-gated entity frame arrives hundreds of ms after the drop spawns, and the presentation anchored its projection to the authority's already-elapsed age | A drop first seen in `waiting`/`launching` re-seeds the projection at the published origin and keeps its own monotonic clock; a late-join drop still anchors to the authority age                |
+| A peer's projectile did not match the thrower's                | The observer received no flight plan, only acknowledged `position` samples chased over a fixed 90 ms window on a different timeline than the drawn thrower   | `skillVisual` publishes `flight: {startX,startY,endX,endY,durationMs,delayMs}` and the observer integrates that line locally; the thrower adopts the authoritative plan and bends onto it        |
+| Walking into a monster dealt damage only after a round trip    | Only authored mob attacks were predicted; `bodyAttack` contact damage was authority-only                                                                     | [local-incoming.js](../client/src/online/local-incoming.js) resolves contact on the first overlapping drawn frame against the same ordinary receiver, sharing the authority's 1500 ms hit window |
 
 A dedicated investigation confirmed the projectile trajectory math was already identical on both
 sides at every 30 ms step when fed the same plan, so no damage or hit rule was changed: the
@@ -668,22 +665,21 @@ bun server/tools/check-combat-latency.js --scope hits --output /tmp/openms-hit-f
 
 The targeted suite passed **94 tests / 501 assertions**. Native runs use the retained extraction and an isolated database/account/browser at 500 ms RTT. An early outgoing trial showed the local mob reaction after 421 ms (the authored attack release) with replies held for 1200 ms. Two initial contact trials did not establish contact during the hold: an earlier server recoil displaced the player, and a long traffic hold exhausted the bounded prediction lead before the player reached the mob. The scenario now approaches through native movement before holding replies just outside the drawn contact boundary. The original baseline had no local outgoing reaction. These runs are bounded behavior checks, not seeded AI or internet-throughput benchmarks. Reports and raw logs remain outside the repository.
 
-
 The final native run passed both checks: **437 ms** to the mob's authored local hit frame and **98 ms** to contact feedback after the approach, with all socket replies held for **1200 ms**. That contact roll was a local MISS; an earlier positive contact trial presented recoil after **83 ms** during the same hold. The final browser run recorded no JavaScript errors. Additional setup failures identified a spawn request sent before the authority observed landing and an outgoing attack aimed at a mob that had crossed behind the player. The scenario now waits for server grounding and aims from two observed positions before attacking.
 
-| Final run stage | Milliseconds |
-| --- | ---: |
-| Content/database setup | 316 |
-| Account seed | 189 |
-| Server startup | 1127 |
-| Frontend startup/build | 1472 |
-| Browser acquisition | 487 |
-| Identity read | 1418 |
-| Login/readiness | 24417 |
-| Native spawn | 2237 |
-| Outgoing exercise | 2283 |
-| Approach/contact exercise | 6116 |
-| Browser / fixture teardown | 23 / 150 |
+| Final run stage            | Milliseconds |
+| -------------------------- | -----------: |
+| Content/database setup     |          316 |
+| Account seed               |          189 |
+| Server startup             |         1127 |
+| Frontend startup/build     |         1472 |
+| Browser acquisition        |          487 |
+| Identity read              |         1418 |
+| Login/readiness            |        24417 |
+| Native spawn               |         2237 |
+| Outgoing exercise          |         2283 |
+| Approach/contact exercise  |         6116 |
+| Browser / fixture teardown |     23 / 150 |
 
 Extraction was reused. The separate nonpublishing browser build passed its authority-boundary guard (**969 modules**). JavaScript formatting/lint passed. The documentation checker still reports **881 existing missing targets**, with no heading failures; generated evidence was not added to repair historical links.
 
@@ -713,15 +709,15 @@ samples promptly before limiting drift; a focused regression covers that startup
 The walking scenario now asserts RMS error below 3 px/s for uninterrupted steady walks,
 using the actual presentation interval. Baseline rows used the old renderer's RAF time.
 
-| Final 2,000 ms RTT check | Result |
-| --- | --- |
-| Steady right / left walking RMS speed error | 1.18 / 0.89 px/s |
-| Backward frames / pauses across all three walks | 0 / 0 |
-| Walking with an additional 1,500 ms delivery stall | No backward frames or pauses; 4.51 px/s RMS during recovery |
-| Jump/landing run, including an airborne delivery stall | 193 airborne frames; zero floating frames; zero ground gap |
-| Final local/server position error, both runs | 0 pixels |
-| Predictor readiness failures / history overflows | 0 / 0 |
-| Browser JavaScript errors | 0 |
+| Final 2,000 ms RTT check                               | Result                                                      |
+| ------------------------------------------------------ | ----------------------------------------------------------- |
+| Steady right / left walking RMS speed error            | 1.18 / 0.89 px/s                                            |
+| Backward frames / pauses across all three walks        | 0 / 0                                                       |
+| Walking with an additional 1,500 ms delivery stall     | No backward frames or pauses; 4.51 px/s RMS during recovery |
+| Jump/landing run, including an airborne delivery stall | 193 airborne frames; zero floating frames; zero ground gap  |
+| Final local/server position error, both runs           | 0 pixels                                                    |
+| Predictor readiness failures / history overflows       | 0 / 0                                                       |
+| Browser JavaScript errors                              | 0                                                           |
 
 The peer implementation separately ports native duration queues, Hermite interpolation,
 30/32 ms replay, exhausted-path hold and explicit relocation. The owner trace establishes
@@ -751,18 +747,18 @@ boundary guard. All browser runs reused the retained extraction and isolated the
 database, account and browser. No conversion, full smoke run or concurrency comparison
 was needed. Reports and raw logs remain outside the repository.
 
-| Measured stage | Final walk ms | Final landing ms |
-| --- | ---: | ---: |
-| Content/database setup | 284 | 290 |
-| Account seed | 91 | 96 |
-| Server startup | 1114 | 1188 |
-| Frontend startup/build | 1959 | 1870 |
-| Browser acquisition | 814 | 443 |
-| Identity read | 4413 | 4409 |
-| Login/readiness | 37760 | 37597 |
-| Latency warmup | 2504 | 2504 |
-| Movement exercise | 16825 | 19192 |
-| Browser / fixture teardown | 25 / 149 | 23 / 138 |
+| Measured stage             | Final walk ms | Final landing ms |
+| -------------------------- | ------------: | ---------------: |
+| Content/database setup     |           284 |              290 |
+| Account seed               |            91 |               96 |
+| Server startup             |          1114 |             1188 |
+| Frontend startup/build     |          1959 |             1870 |
+| Browser acquisition        |           814 |              443 |
+| Identity read              |          4413 |             4409 |
+| Login/readiness            |         37760 |            37597 |
+| Latency warmup             |          2504 |             2504 |
+| Movement exercise          |         16825 |            19192 |
+| Browser / fixture teardown |      25 / 149 |         23 / 138 |
 
 Both final runs verified source build
 `d8d0f0ffd1f7a6ed4c18ca3a21e1728162cc240c331427b9b8cbe3884f1916e1` and rules
@@ -794,16 +790,16 @@ confirmation, rejoin and invalid presses stay silent. Physics coefficients are u
 
 The final run passed at the same 2,000 ms RTT:
 
-| Native-input response | Final measurement |
-| --- | --- |
-| Six short jump taps, each held 10–15 ms | All accepted; visible takeoff in 12.5–36.9 ms |
-| First ordinary jump / original sound start | 41.1 / 41.1 ms |
-| Facing after directional input | 4.9–32.4 ms |
-| Movement from rest | 27.9–38.3 ms |
-| Stop after release, retaining native friction | 166.0–178.9 ms |
-| Reversal crosses its key-press position, retaining native inertia | 223.0 ms |
-| Floating / unavailable-prediction / overflow / browser-error frames | 0 |
-| Final presentation/kernel position error | 0 pixels |
+| Native-input response                                               | Final measurement                             |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| Six short jump taps, each held 10–15 ms                             | All accepted; visible takeoff in 12.5–36.9 ms |
+| First ordinary jump / original sound start                          | 41.1 / 41.1 ms                                |
+| Facing after directional input                                      | 4.9–32.4 ms                                   |
+| Movement from rest                                                  | 27.9–38.3 ms                                  |
+| Stop after release, retaining native friction                       | 166.0–178.9 ms                                |
+| Reversal crosses its key-press position, retaining native inertia   | 223.0 ms                                      |
+| Floating / unavailable-prediction / overflow / browser-error frames | 0                                             |
+| Final presentation/kernel position error                            | 0 pixels                                      |
 
 ```sh
 bun test client/test/sync-alignment.test.js client/test/player-input.test.js \
@@ -832,3 +828,59 @@ and asset build `11be20f84c507b5d85eba2fbdbd91f06c6b591922b11bad32ad0d02d3a16a93
 The first-sound metric observes the audio engine's successful start; it is not a new
 lossless audio recording. This fixed workload establishes response to these inputs,
 not subjective native-client equivalence or a synchronized Windows comparison.
+
+## Resource size and cache-header profiling (2026-12-12)
+
+Profiling for the "map switch slow / online download slow" complaints, before any
+PNG→webp or cache-header change. Measurements are reproducible; generated reports stay
+out of the repository (scratchpad PoC `webp_poc.py`, Pillow 13 + libwebp, fixed seed).
+
+**Byte distribution of `client/public/generated` (~11.4 GB):** `maps/` 9.2 GB (JSON),
+`atlases/` 517 MB (all 17,558 PNGs, every one with alpha), `packs/` 896 MB, `bundles/`
+331 MB, `audio/` 210 MB, `catalog.json` 35 MB.
+
+**Dominant redundancy, not webp.** Each map scene JSON is a uniform 4.5–5.1 MB because
+its single `character` actor inlines the full default-avatar `actions` animation set
+(4.378 MB). That blob is byte-identical across maps — one sha256 across every sampled
+map — injected by `appendAvatar()` in `client/tools/extract.js` as `actions:
+character.actions`. Extrapolated: ~8.3 GB of `maps/` is one duplicated blob (~90% of the
+directory, ~73% of all generated bytes). Factoring it into a single content-addressed
+resource is ~57× the byte leverage of webp and directly cuts both cold download and
+per-map JSON (254 KB gz → a few KB). It is an extraction-recipe change (buildId/catalog
+sensitive, full re-extraction gate) and is deferred to an explicit decision.
+
+**Delivery already optimized for the parts that matter.** Map scene JSON is fetched as a
+`.json.gz` sibling (≈254 KB, not 4.5 MB) and inflated with native `DecompressionStream`;
+a 4.5 MB raw parse is ~12 ms. The client keeps its own content-addressed Cache Storage
+(`maple-content-v2`, sha256-validated), so revisits do not re-download `/generated`
+resources regardless of HTTP headers. A first visit to a new map downloads ~2.58 MB of
+atlas PNG on average (41 atlases; 0.21–7.21 MB range) — this is the only map-switch cost
+webp reduces.
+
+**WebP feasibility (PoC, 250-atlas stratified sample = top-50 by size + 200 random):**
+
+| Encoding                        | Sample bytes | vs PNG |
+| ------------------------------- | ------------ | ------ |
+| PNG (baseline)                  | 61.92 MB     | —      |
+| webp lossless (method 4, exact) | 44.21 MB     | −28.6% |
+| webp q90                        | 41.59 MB     | −32.8% |
+| webp q80                        | 29.38 MB     | −52.5% |
+
+Lossless webp decoded back to RGBA **byte-identical to the PNG in 250/250 files**.
+Corpus extrapolation: 517 MB → ~372 MB (−28.1%, ~145 MB saved). Lossy is not recommended
+for these alpha sprites — q90 beats lossless by only 4 points, and q80/q90 max
+per-channel delta reached 255 (transparent-RGB and hard-edge changes), which breaks the
+per-pixel validation and risks visible halos.
+
+**Cache headers are already correct for the bulk.** Every content-hashed
+`png|json|mp3|wav|bin(.gz)` under `/generated/` receives `Cache-Control: public,
+max-age=31536000, immutable` in both the dev and production serving paths
+(`client/tools/static-resources.js`, `HASH_RESOURCE`). Only the shell and `catalog.json`
+are `no-store`, by design (fixed names, per-build content; `catalog.json` is persisted
+and hash-gated in Cache Storage anyway). A webp migration needs exactly one header
+change: add `webp` to the `HASH_RESOURCE` extension list (a webp path is `no-store`
+today and becomes immutable with that edit). The atlas decoder
+(`client/src/rendering/atlas-worker.js`) needs its blob type changed from `image/png` to
+`image/webp`. The implementation gap is that Bun has no built-in webp encoder: adopting
+webp introduces a native/wasm libwebp dependency, so the reproducibility guarantee
+becomes "same input + same libwebp version → same atlas hash".
