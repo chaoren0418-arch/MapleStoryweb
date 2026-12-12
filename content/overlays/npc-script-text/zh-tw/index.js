@@ -401,6 +401,104 @@ import npc2071012 from "./npc-2071012.js";
 import npc9000037 from "./npc-9000037.js";
 import npc9030000 from "./npc-9030000.js";
 
+// batch — unplaced batch A: Victoria/Ossyria 腳本 NPC 自譯
+import npc1012113 from "./npc-1012113.js";
+import npc1012114 from "./npc-1012114.js";
+import npc1012118 from "./npc-1012118.js";
+import npc1013001 from "./npc-1013001.js";
+import npc1013104 from "./npc-1013104.js";
+import npc1013200 from "./npc-1013200.js";
+import npc1022104 from "./npc-1022104.js";
+import npc1032109 from "./npc-1032109.js";
+import npc1032113 from "./npc-1032113.js";
+import npc1052012 from "./npc-1052012.js";
+import npc1052013 from "./npc-1052013.js";
+import npc1052014 from "./npc-1052014.js";
+import npc1052113 from "./npc-1052113.js";
+import npc1052115 from "./npc-1052115.js";
+import npc1061010 from "./npc-1061010.js";
+import npc1061018 from "./npc-1061018.js";
+import npc1095001 from "./npc-1095001.js";
+import npc1096003 from "./npc-1096003.js";
+import npc1096005 from "./npc-1096005.js";
+import npc1100003 from "./npc-1100003.js";
+import npc1100004 from "./npc-1100004.js";
+import npc1101001 from "./npc-1101001.js";
+import npc1101008 from "./npc-1101008.js";
+import npc1102001 from "./npc-1102001.js";
+import npc1102003 from "./npc-1102003.js";
+import npc1103005 from "./npc-1103005.js";
+import npc1104000 from "./npc-1104000.js";
+import npc1104002 from "./npc-1104002.js";
+import npc1104100 from "./npc-1104100.js";
+import npc1104101 from "./npc-1104101.js";
+import npc1104102 from "./npc-1104102.js";
+import npc1104103 from "./npc-1104103.js";
+import npc1104104 from "./npc-1104104.js";
+import npc1104201 from "./npc-1104201.js";
+import npc1200003 from "./npc-1200003.js";
+import npc1202000 from "./npc-1202000.js";
+import npc1202009 from "./npc-1202009.js";
+import npc1202010 from "./npc-1202010.js";
+import npc1204001 from "./npc-1204001.js";
+import npc1209000 from "./npc-1209000.js";
+import npc1300013 from "./npc-1300013.js";
+import npc2013001 from "./npc-2013001.js";
+import npc2013002 from "./npc-2013002.js";
+import npc2030010 from "./npc-2030010.js";
+import npc2030011 from "./npc-2030011.js";
+import npc2032002 from "./npc-2032002.js";
+import npc2032003 from "./npc-2032003.js";
+import npc2040035 from "./npc-2040035.js";
+import npc2040036 from "./npc-2040036.js";
+import npc2040037 from "./npc-2040037.js";
+import npc2040038 from "./npc-2040038.js";
+import npc2040039 from "./npc-2040039.js";
+import npc2040040 from "./npc-2040040.js";
+import npc2040042 from "./npc-2040042.js";
+import npc2040043 from "./npc-2040043.js";
+import npc2040044 from "./npc-2040044.js";
+import npc2040045 from "./npc-2040045.js";
+import npc2040047 from "./npc-2040047.js";
+import npc2041025 from "./npc-2041025.js";
+import npc2042001 from "./npc-2042001.js";
+import npc2042007 from "./npc-2042007.js";
+import npc2081010 from "./npc-2081010.js";
+import npc2082014 from "./npc-2082014.js";
+import npc2083000 from "./npc-2083000.js";
+import npc2083001 from "./npc-2083001.js";
+import npc2083002 from "./npc-2083002.js";
+import npc2083004 from "./npc-2083004.js";
+import npc2083005 from "./npc-2083005.js";
+import npc2093004 from "./npc-2093004.js";
+import npc2094001 from "./npc-2094001.js";
+import npc2094002 from "./npc-2094002.js";
+import npc2101014 from "./npc-2101014.js";
+import npc2101015 from "./npc-2101015.js";
+import npc2101016 from "./npc-2101016.js";
+import npc2101017 from "./npc-2101017.js";
+import npc2101018 from "./npc-2101018.js";
+import npc2103002 from "./npc-2103002.js";
+import npc2103013 from "./npc-2103013.js";
+import npc2111010 from "./npc-2111010.js";
+import npc2111023 from "./npc-2111023.js";
+import npc2112000 from "./npc-2112000.js";
+import npc2112001 from "./npc-2112001.js";
+import npc2112005 from "./npc-2112005.js";
+import npc2112006 from "./npc-2112006.js";
+import npc2112007 from "./npc-2112007.js";
+import npc2112010 from "./npc-2112010.js";
+import npc2112011 from "./npc-2112011.js";
+import npc2112013 from "./npc-2112013.js";
+import npc2112016 from "./npc-2112016.js";
+import npc2112018 from "./npc-2112018.js";
+import npc2133001 from "./npc-2133001.js";
+import npc2133002 from "./npc-2133002.js";
+import npc2133004 from "./npc-2133004.js";
+import npc2141000 from "./npc-2141000.js";
+import npc2141001 from "./npc-2141001.js";
+import npc2141002 from "./npc-2141002.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1968,5 +2066,465 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9030000",
     name: "商人取回 NPC (自由市場入口)",
     definition: npc9030000,
+  }, // batch — unplaced batch A: Victoria/Ossyria 腳本 NPC 自譯
+  {
+    id: "npc-script-text-1012113",
+    name: "湯米 (豬豬鎮PQ)",
+    definition: npc1012113,
+  },
+  {
+    id: "npc-script-text-1012114",
+    name: "守護犬 (月兔PQ)",
+    definition: npc1012114,
+  },
+  {
+    id: "npc-script-text-1012118",
+    name: "特別訓練中心入口",
+    definition: npc1012118,
+  },
+  {
+    id: "npc-script-text-1013001",
+    name: "龍之大師引導 NPC",
+    definition: npc1013001,
+  },
+  { id: "npc-script-text-1013104", name: "蛋任務 NPC", definition: npc1013104 },
+  {
+    id: "npc-script-text-1013200",
+    name: "小豬提示 NPC",
+    definition: npc1013200,
+  },
+  {
+    id: "npc-script-text-1022104",
+    name: "訓練場入口 (勇士之村)",
+    definition: npc1022104,
+  },
+  {
+    id: "npc-script-text-1032109",
+    name: "黑影事件 NPC",
+    definition: npc1032109,
+  },
+  {
+    id: "npc-script-text-1032113",
+    name: "訓練場入口 (魔法森林)",
+    definition: npc1032113,
+  },
+  { id: "npc-script-text-1052012", name: "網咖管理員", definition: npc1052012 },
+  {
+    id: "npc-script-text-1052013",
+    name: "頂級大道PQ NPC",
+    definition: npc1052013,
+  },
+  {
+    id: "npc-script-text-1052014",
+    name: "橡皮擦機器 NPC",
+    definition: npc1052014,
+  },
+  {
+    id: "npc-script-text-1052113",
+    name: "訓練場入口 (墮落城市)",
+    definition: npc1052113,
+  },
+  {
+    id: "npc-script-text-1052115",
+    name: "林先生 (999號列車)",
+    definition: npc1052115,
+  },
+  {
+    id: "npc-script-text-1061010",
+    name: "離開 NPC (睡夢森林)",
+    definition: npc1061010,
+  },
+  {
+    id: "npc-script-text-1061018",
+    name: "巴洛古戰場 NPC",
+    definition: npc1061018,
+  },
+  { id: "npc-script-text-1095001", name: "訓練場入口", definition: npc1095001 },
+  { id: "npc-script-text-1096003", name: "猴子 NPC", definition: npc1096003 },
+  { id: "npc-script-text-1096005", name: "同行 NPC", definition: npc1096005 },
+  {
+    id: "npc-script-text-1100003",
+    name: "搭乘收費 NPC",
+    definition: npc1100003,
+  },
+  {
+    id: "npc-script-text-1100004",
+    name: "搭乘收費 NPC",
+    definition: npc1100004,
+  },
+  {
+    id: "npc-script-text-1101001",
+    name: "祝福 NPC (艾蕾普)",
+    definition: npc1101001,
+  },
+  {
+    id: "npc-script-text-1101008",
+    name: "皇家騎士團引導員",
+    definition: npc1101008,
+  },
+  {
+    id: "npc-script-text-1102001",
+    name: "訓練大廳 NPC",
+    definition: npc1102001,
+  },
+  {
+    id: "npc-script-text-1102003",
+    name: "騎士會議廳 NPC",
+    definition: npc1102003,
+  },
+  {
+    id: "npc-script-text-1103005",
+    name: "轉職官 (皇家騎士團)",
+    definition: npc1103005,
+  },
+  {
+    id: "npc-script-text-1104000",
+    name: "黑翼軍團 NPC",
+    definition: npc1104000,
+  },
+  {
+    id: "npc-script-text-1104002",
+    name: "黑女巫 (黑翼軍團)",
+    definition: npc1104002,
+  },
+  {
+    id: "npc-script-text-1104100",
+    name: "黑翼軍團搜索兵",
+    definition: npc1104100,
+  },
+  {
+    id: "npc-script-text-1104101",
+    name: "黑翼軍團搜索兵",
+    definition: npc1104101,
+  },
+  {
+    id: "npc-script-text-1104102",
+    name: "黑翼軍團搜索兵",
+    definition: npc1104102,
+  },
+  {
+    id: "npc-script-text-1104103",
+    name: "黑翼軍團搜索兵",
+    definition: npc1104103,
+  },
+  {
+    id: "npc-script-text-1104104",
+    name: "黑翼軍團搜索兵",
+    definition: npc1104104,
+  },
+  {
+    id: "npc-script-text-1104201",
+    name: "女皇 (前往修煉場的路)",
+    definition: npc1104201,
+  },
+  {
+    id: "npc-script-text-1200003",
+    name: "搭乘收費 NPC (鯨魚號)",
+    definition: npc1200003,
+  },
+  {
+    id: "npc-script-text-1202000",
+    name: "莉琳 (阿蘭序章)",
+    definition: npc1202000,
+  },
+  {
+    id: "npc-script-text-1202009",
+    name: "脾氣差 NPC (艾蓮島)",
+    definition: npc1202009,
+  },
+  {
+    id: "npc-script-text-1202010",
+    name: "名人堂 NPC (艾蓮島)",
+    definition: npc1202010,
+  },
+  {
+    id: "npc-script-text-1204001",
+    name: "傀儡師 法蘭西斯",
+    definition: npc1204001,
+  },
+  {
+    id: "npc-script-text-1209000",
+    name: "阿蘭序章 NPC",
+    definition: npc1209000,
+  },
+  {
+    id: "npc-script-text-1300013",
+    name: "沛沛王/首相頭目入口",
+    definition: npc1300013,
+  },
+  {
+    id: "npc-script-text-2013001",
+    name: "侍從長 伊克 (密涅瓦PQ)",
+    definition: npc2013001,
+  },
+  {
+    id: "npc-script-text-2013002",
+    name: "密涅瓦 (出口)",
+    definition: npc2013002,
+  },
+  {
+    id: "npc-script-text-2030010",
+    name: "札昆出口 NPC",
+    definition: npc2030010,
+  },
+  {
+    id: "npc-script-text-2030011",
+    name: "離開 NPC (札昆)",
+    definition: npc2030011,
+  },
+  {
+    id: "npc-script-text-2032002",
+    name: "札昆礦坑試煉 NPC",
+    definition: npc2032002,
+  },
+  {
+    id: "npc-script-text-2032003",
+    name: "火焰的吐息 NPC",
+    definition: npc2032003,
+  },
+  {
+    id: "npc-script-text-2040035",
+    name: "次元裂縫封印獎勵 NPC",
+    definition: npc2040035,
+  },
+  {
+    id: "npc-script-text-2040036",
+    name: "蒐集關卡 NPC",
+    definition: npc2040036,
+  },
+  {
+    id: "npc-script-text-2040037",
+    name: "蒐集關卡 NPC",
+    definition: npc2040037,
+  },
+  {
+    id: "npc-script-text-2040038",
+    name: "蒐集關卡 NPC",
+    definition: npc2040038,
+  },
+  {
+    id: "npc-script-text-2040039",
+    name: "蒐集關卡 NPC",
+    definition: npc2040039,
+  },
+  {
+    id: "npc-script-text-2040040",
+    name: "蒐集關卡 NPC",
+    definition: npc2040040,
+  },
+  {
+    id: "npc-script-text-2040042",
+    name: "蒐集關卡 NPC",
+    definition: npc2040042,
+  },
+  {
+    id: "npc-script-text-2040043",
+    name: "箱子謎題關卡 NPC",
+    definition: npc2040043,
+  },
+  {
+    id: "npc-script-text-2040044",
+    name: "愛麗沙頭目關卡 NPC",
+    definition: npc2040044,
+  },
+  {
+    id: "npc-script-text-2040045",
+    name: "獎勵關卡 NPC",
+    definition: npc2040045,
+  },
+  {
+    id: "npc-script-text-2040047",
+    name: "招募地圖引導 NPC",
+    definition: npc2040047,
+  },
+  {
+    id: "npc-script-text-2041025",
+    name: "逃生傳送 NPC",
+    definition: npc2041025,
+  },
+  {
+    id: "npc-script-text-2042001",
+    name: "施皮格曼 (怪物嘉年華)",
+    definition: npc2042001,
+  },
+  {
+    id: "npc-script-text-2042007",
+    name: "怪物嘉年華離場 NPC",
+    definition: npc2042007,
+  },
+  {
+    id: "npc-script-text-2081010",
+    name: "離開區域 NPC (神木村)",
+    definition: npc2081010,
+  },
+  {
+    id: "npc-script-text-2082014",
+    name: "任務指引 NPC (船首)",
+    definition: npc2082014,
+  },
+  {
+    id: "npc-script-text-2083000",
+    name: "黑龍王之穴入口",
+    definition: npc2083000,
+  },
+  {
+    id: "npc-script-text-2083001",
+    name: "黑龍王組隊任務 NPC",
+    definition: npc2083001,
+  },
+  {
+    id: "npc-script-text-2083002",
+    name: "離開 NPC (神木村)",
+    definition: npc2083002,
+  },
+  {
+    id: "npc-script-text-2083004",
+    name: "黑龍王遠征 NPC",
+    definition: npc2083004,
+  },
+  {
+    id: "npc-script-text-2083005",
+    name: "噴泉舀水 NPC",
+    definition: npc2083005,
+  },
+  {
+    id: "npc-script-text-2093004",
+    name: "搭乘服務 NPC",
+    definition: npc2093004,
+  },
+  {
+    id: "npc-script-text-2094001",
+    name: "獲救 NPC (海盜船)",
+    definition: npc2094001,
+  },
+  {
+    id: "npc-script-text-2094002",
+    name: "海盜船進攻指揮 NPC",
+    definition: npc2094002,
+  },
+  {
+    id: "npc-script-text-2101014",
+    name: "戰鬥競技場管理 NPC",
+    definition: npc2101014,
+  },
+  {
+    id: "npc-script-text-2101015",
+    name: "競技場兌換 NPC",
+    definition: npc2101015,
+  },
+  {
+    id: "npc-script-text-2101016",
+    name: "競技場兌換 NPC",
+    definition: npc2101016,
+  },
+  {
+    id: "npc-script-text-2101017",
+    name: "競技場主持 NPC",
+    definition: npc2101017,
+  },
+  {
+    id: "npc-script-text-2101018",
+    name: "納希競技場挑戰 NPC",
+    definition: npc2101018,
+  },
+  {
+    id: "npc-script-text-2103002",
+    name: "偷戒指事件 NPC",
+    definition: npc2103002,
+  },
+  {
+    id: "npc-script-text-2103013",
+    name: "金字塔組隊任務 NPC (奈特)",
+    definition: npc2103013,
+  },
+  {
+    id: "npc-script-text-2111010",
+    name: "機密文件 NPC",
+    definition: npc2111010,
+  },
+  {
+    id: "npc-script-text-2111023",
+    name: "法陣碎片 NPC",
+    definition: npc2111023,
+  },
+  {
+    id: "npc-script-text-2112000",
+    name: "反派 (法蘭克洛伊德)",
+    definition: npc2112000,
+  },
+  {
+    id: "npc-script-text-2112001",
+    name: "尤勒特 (戰敗)",
+    definition: npc2112001,
+  },
+  {
+    id: "npc-script-text-2112005",
+    name: "救羅密歐 NPC",
+    definition: npc2112005,
+  },
+  {
+    id: "npc-script-text-2112006",
+    name: "救茱麗葉 NPC",
+    definition: npc2112006,
+  },
+  {
+    id: "npc-script-text-2112007",
+    name: "信件機關 NPC",
+    definition: npc2112007,
+  },
+  {
+    id: "npc-script-text-2112010",
+    name: "反派 (法蘭克洛伊德)",
+    definition: npc2112010,
+  },
+  {
+    id: "npc-script-text-2112011",
+    name: "尤勒特 (戰敗)",
+    definition: npc2112011,
+  },
+  {
+    id: "npc-script-text-2112013",
+    name: "信件機關 NPC",
+    definition: npc2112013,
+  },
+  {
+    id: "npc-script-text-2112016",
+    name: "檔案整理 NPC",
+    definition: npc2112016,
+  },
+  {
+    id: "npc-script-text-2112018",
+    name: "結局 NPC (瑪迦提亞)",
+    definition: npc2112018,
+  },
+  {
+    id: "npc-script-text-2133001",
+    name: "艾琳森林PQ 捕捉 NPC",
+    definition: npc2133001,
+  },
+  {
+    id: "npc-script-text-2133002",
+    name: "離開關卡 NPC",
+    definition: npc2133002,
+  },
+  {
+    id: "npc-script-text-2133004",
+    name: "石之祭壇引導 NPC",
+    definition: npc2133004,
+  },
+  {
+    id: "npc-script-text-2141000",
+    name: "克里斯頓 (粉紅豆序章)",
+    definition: npc2141000,
+  },
+  {
+    id: "npc-script-text-2141001",
+    name: "粉紅豆遠征 NPC",
+    definition: npc2141001,
+  },
+  {
+    id: "npc-script-text-2141002",
+    name: "粉紅豆結算 NPC",
+    definition: npc2141002,
   },
 ];
