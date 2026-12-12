@@ -278,6 +278,16 @@ import npc2082002 from "./npc-2082002.js";
 import npc2082003 from "./npc-2082003.js";
 import npc2083006 from "./npc-2083006.js";
 
+// batch — 2026-12-12 桃花仙境 region batch 18
+import npc2090004 from "./npc-2090004.js";
+import npc2090100 from "./npc-2090100.js";
+import npc2090101 from "./npc-2090101.js";
+import npc2090102 from "./npc-2090102.js";
+import npc2090103 from "./npc-2090103.js";
+import npc2090104 from "./npc-2090104.js";
+import npc2091006 from "./npc-2091006.js";
+import npc2091009 from "./npc-2091009.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1396,5 +1406,45 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2083006",
     name: "時光機 NPC (新葉城)",
     definition: npc2083006,
+  }, // batch — 2026-12-12 桃花仙境 region batch 18
+  {
+    id: "npc-script-text-2090004",
+    name: "藥草師 (桃花仙境)",
+    definition: npc2090004,
+  },
+  {
+    id: "npc-script-text-2090100",
+    name: "桃花仙境美髮店",
+    definition: npc2090100,
+  },
+  {
+    id: "npc-script-text-2090101",
+    name: "美髮店助理 (桃花仙境)",
+    definition: npc2090101,
+  },
+  {
+    id: "npc-script-text-2090102",
+    name: "桃花仙境皮膚護理",
+    definition: npc2090102,
+  },
+  {
+    id: "npc-script-text-2090103",
+    name: "整形醫師 帕塔",
+    definition: npc2090103,
+  },
+  {
+    id: "npc-script-text-2090104",
+    name: "實習生 諾瑪",
+    definition: npc2090104,
+  },
+  {
+    id: "npc-script-text-2091006",
+    name: "太常的公告板",
+    definition: npc2091006,
+  },
+  {
+    id: "npc-script-text-2091009",
+    name: "封印寺院 NPC",
+    definition: npc2091009,
   },
 ];
