@@ -196,6 +196,17 @@ import npc9000011 from "./npc-9000011.js";
 import npc9200101 from "./npc-9200101.js";
 import npc9201025 from "./npc-9201025.js";
 
+// batch — 2026-12-12 幸福村 region batch 11
+import npc2001001 from "./npc-2001001.js";
+import npc2001002 from "./npc-2001002.js";
+import npc2001003 from "./npc-2001003.js";
+import npc2001004 from "./npc-2001004.js";
+import npc2002000 from "./npc-2002000.js";
+import npc9201033 from "./npc-9201033.js";
+import npc9209100 from "./npc-9209100.js";
+import npc9220004 from "./npc-9220004.js";
+import npc9220005 from "./npc-9220005.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -998,5 +1009,38 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201025",
     name: "愛情妖精娜娜 Nana(天空之城)",
     definition: npc9201025,
+  }, // batch — 2026-12-12 幸福村 region batch 11
+  {
+    id: "npc-script-text-2001001",
+    name: "聖誕樹 (幸福村)",
+    definition: npc2001001,
+  },
+  {
+    id: "npc-script-text-2001002",
+    name: "聖誕樹 (幸福村)",
+    definition: npc2001002,
+  },
+  {
+    id: "npc-script-text-2001003",
+    name: "聖誕樹 (幸福村)",
+    definition: npc2001003,
+  },
+  { id: "npc-script-text-2001004", name: "離開幸福村", definition: npc2001004 },
+  { id: "npc-script-text-2002000", name: "離開幸福村", definition: npc2002000 },
+  {
+    id: "npc-script-text-9201033",
+    name: "夏隆神殿傳送員",
+    definition: npc9201033,
+  },
+  { id: "npc-script-text-9209100", name: "聖誕老人", definition: npc9209100 },
+  {
+    id: "npc-script-text-9220004",
+    name: "突襲任務 NPC (幸福村)",
+    definition: npc9220004,
+  },
+  {
+    id: "npc-script-text-9220005",
+    name: "飄雪器傳送員",
+    definition: npc9220005,
   },
 ];
