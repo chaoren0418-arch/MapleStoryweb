@@ -207,6 +207,21 @@ import npc9209100 from "./npc-9209100.js";
 import npc9220004 from "./npc-9220004.js";
 import npc9220005 from "./npc-9220005.js";
 
+// batch — 2026-12-12 冰原雪域 region batch 12
+import npc2020000 from "./npc-2020000.js";
+import npc2020002 from "./npc-2020002.js";
+import npc2020005 from "./npc-2020005.js";
+import npc2020008 from "./npc-2020008.js";
+import npc2020009 from "./npc-2020009.js";
+import npc2020010 from "./npc-2020010.js";
+import npc2020011 from "./npc-2020011.js";
+import npc2020013 from "./npc-2020013.js";
+import npc2023000 from "./npc-2023000.js";
+import npc2030000 from "./npc-2030000.js";
+import npc2030006 from "./npc-2030006.js";
+import npc2030008 from "./npc-2030008.js";
+import npc2030013 from "./npc-2030013.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1042,5 +1057,70 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9220005",
     name: "飄雪器傳送員",
     definition: npc9220005,
+  }, // batch — 2026-12-12 冰原雪域 region batch 12
+  {
+    id: "npc-script-text-2020000",
+    name: "武器精煉師 (冰原雪域)",
+    definition: npc2020000,
+  },
+  {
+    id: "npc-script-text-2020002",
+    name: "製鞋師 (冰原雪域)",
+    definition: npc2020002,
+  },
+  {
+    id: "npc-script-text-2020005",
+    name: "道具商 (冰原雪域)",
+    definition: npc2020005,
+  },
+  {
+    id: "npc-script-text-2020008",
+    name: "戰士長老 (三轉)",
+    definition: npc2020008,
+  },
+  {
+    id: "npc-script-text-2020009",
+    name: "魔法師長老 (三轉)",
+    definition: npc2020009,
+  },
+  {
+    id: "npc-script-text-2020010",
+    name: "弓箭手長老 (三轉)",
+    definition: npc2020010,
+  },
+  {
+    id: "npc-script-text-2020011",
+    name: "盜賊長老 (三轉)",
+    definition: npc2020011,
+  },
+  {
+    id: "npc-script-text-2020013",
+    name: "海盜長老 (三轉)",
+    definition: npc2020013,
+  },
+  {
+    id: "npc-script-text-2023000",
+    name: "頂級服務 NPC (冰原雪域)",
+    definition: npc2023000,
+  },
+  {
+    id: "npc-script-text-2030000",
+    name: "守衛 (冰原雪域深處)",
+    definition: npc2030000,
+  },
+  {
+    id: "npc-script-text-2030006",
+    name: "聖石試煉 NPC",
+    definition: npc2030006,
+  },
+  {
+    id: "npc-script-text-2030008",
+    name: "札昆組隊任務 NPC",
+    definition: npc2030008,
+  },
+  {
+    id: "npc-script-text-2030013",
+    name: "遠征入口 NPC",
+    definition: npc2030013,
   },
 ];
