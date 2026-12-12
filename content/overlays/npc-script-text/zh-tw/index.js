@@ -366,6 +366,14 @@ import npc9201097 from "./npc-9201097.js";
 import npc9201098 from "./npc-9201098.js";
 import npc9201100 from "./npc-9201100.js";
 
+// batch — 2026-12-12 阿摩利亞 region batch 28
+import npc9201043 from "./npc-9201043.js";
+import npc9201048 from "./npc-9201048.js";
+
+// batch — 2026-12-12 MV巢穴 region batch 28b
+import npc9220018 from "./npc-9220018.js";
+import npc9220019 from "./npc-9220019.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1808,5 +1816,25 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201100",
     name: "鴉爪傭兵團首領",
     definition: npc9201100,
+  }, // batch — 2026-12-12 阿摩利亞 region batch 28
+  {
+    id: "npc-script-text-9201043",
+    name: "大力士阿摩斯 (阿摩利亞挑戰)",
+    definition: npc9201043,
+  },
+  {
+    id: "npc-script-text-9201048",
+    name: "阿摩利亞挑戰組隊任務 NPC",
+    definition: npc9201048,
+  }, // batch — 2026-12-12 MV巢穴 region batch 28b
+  {
+    id: "npc-script-text-9220018",
+    name: "MV 的巢穴組隊任務 NPC",
+    definition: npc9220018,
+  },
+  {
+    id: "npc-script-text-9220019",
+    name: "MV 寶藏室 NPC",
+    definition: npc9220019,
   },
 ];
