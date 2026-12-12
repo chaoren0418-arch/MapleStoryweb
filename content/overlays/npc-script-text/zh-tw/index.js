@@ -112,6 +112,20 @@ import npc1063013 from "./npc-1063013.js";
 import npc2040050 from "./npc-2040050.js";
 import npc9201133 from "./npc-9201133.js";
 
+// batch — 2026-12-12 楓葉島/測驗通道 region batch 7
+import npc10200 from "./npc-10200.js";
+import npc10201 from "./npc-10201.js";
+import npc10202 from "./npc-10202.js";
+import npc10203 from "./npc-10203.js";
+import npc10204 from "./npc-10204.js";
+import npc1040000 from "./npc-1040000.js";
+import npc1072002 from "./npc-1072002.js";
+import npc1072004 from "./npc-1072004.js";
+import npc1072005 from "./npc-1072005.js";
+import npc1072006 from "./npc-1072006.js";
+import npc1072007 from "./npc-1072007.js";
+import npc1072008 from "./npc-1072008.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -534,5 +548,65 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201133",
     name: "毒氣通道看守(睡夢森林)",
     definition: npc9201133,
+  }, // batch — 2026-12-12 楓葉島/測驗通道 region batch 7
+  {
+    id: "npc-script-text-10200",
+    name: "弓箭手職業體驗官(楓葉島)",
+    definition: npc10200,
+  },
+  {
+    id: "npc-script-text-10201",
+    name: "魔法師職業體驗官(楓葉島)",
+    definition: npc10201,
+  },
+  {
+    id: "npc-script-text-10202",
+    name: "劍士職業體驗官(楓葉島)",
+    definition: npc10202,
+  },
+  {
+    id: "npc-script-text-10203",
+    name: "盜賊職業體驗官(楓葉島)",
+    definition: npc10203,
+  },
+  {
+    id: "npc-script-text-10204",
+    name: "海盜職業體驗官(楓葉島)",
+    definition: npc10204,
+  },
+  {
+    id: "npc-script-text-1040000",
+    name: "沉睡的嫌犯(史丹隊長任務)",
+    definition: npc1040000,
+  },
+  {
+    id: "npc-script-text-1072002",
+    name: "弓箭手第二轉職測驗官",
+    definition: npc1072002,
+  },
+  {
+    id: "npc-script-text-1072004",
+    name: "第二轉職測驗官(勇士之村)",
+    definition: npc1072004,
+  },
+  {
+    id: "npc-script-text-1072005",
+    name: "第二轉職測驗官(魔法森林)",
+    definition: npc1072005,
+  },
+  {
+    id: "npc-script-text-1072006",
+    name: "第二轉職測驗官(雅典娜)",
+    definition: npc1072006,
+  },
+  {
+    id: "npc-script-text-1072007",
+    name: "第二轉職測驗官(黑暗之主)",
+    definition: npc1072007,
+  },
+  {
+    id: "npc-script-text-1072008",
+    name: "結晶兌換測驗官",
+    definition: npc1072008,
   },
 ];
