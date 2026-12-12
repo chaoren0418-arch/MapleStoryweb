@@ -80,6 +80,22 @@ import npc1072003 from "./npc-1072003.js";
 import npc9201027 from "./npc-9201027.js";
 import npc9201128 from "./npc-9201128.js";
 
+// batch — 2026-12-12 維多利亞港 region batch 5
+import npc1002000 from "./npc-1002000.js";
+import npc1002002 from "./npc-1002002.js";
+import npc1002003 from "./npc-1002003.js";
+import npc1002004 from "./npc-1002004.js";
+import npc1002007 from "./npc-1002007.js";
+import npc1002100 from "./npc-1002100.js";
+import npc1200004 from "./npc-1200004.js";
+import npc9000001 from "./npc-9000001.js";
+import npc9201123 from "./npc-9201123.js";
+import npc9201124 from "./npc-9201124.js";
+import npc9201125 from "./npc-9201125.js";
+import npc9201126 from "./npc-9201126.js";
+import npc9201127 from "./npc-9201127.js";
+import npc9201131 from "./npc-9201131.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -362,5 +378,75 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201128",
     name: "紋章入口看守(勇士之村)",
     definition: npc9201128,
+  }, // batch — 2026-12-12 維多利亞港 region batch 5
+  {
+    id: "npc-script-text-1002000",
+    name: "計程車/城鎮導覽(維多利亞港)",
+    definition: npc1002000,
+  },
+  {
+    id: "npc-script-text-1002002",
+    name: "佛羅里娜海灘船夫(維多利亞港)",
+    definition: npc1002002,
+  },
+  {
+    id: "npc-script-text-1002003",
+    name: "好友名單擴充 NPC(維多利亞港)",
+    definition: npc1002003,
+  },
+  {
+    id: "npc-script-text-1002004",
+    name: "VIP 計程車(維多利亞港→螞蟻洞)",
+    definition: npc1002004,
+  },
+  {
+    id: "npc-script-text-1002007",
+    name: "一般計程車司機(維多利亞港)",
+    definition: npc1002007,
+  },
+  {
+    id: "npc-script-text-1002100",
+    name: "製作道具 NPC(維多利亞港)",
+    definition: npc1002100,
+  },
+  {
+    id: "npc-script-text-1200004",
+    name: "收費搭乘 NPC(維多利亞港)",
+    definition: npc1200004,
+  },
+  {
+    id: "npc-script-text-9000001",
+    name: "活動嚮導 珍 Jean(週年活動)",
+    definition: npc9000001,
+  },
+  {
+    id: "npc-script-text-9201123",
+    name: "特別訓練官(維多利亞港)",
+    definition: npc9201123,
+  },
+  {
+    id: "npc-script-text-9201124",
+    name: "特別訓練官(維多利亞港)",
+    definition: npc9201124,
+  },
+  {
+    id: "npc-script-text-9201125",
+    name: "特別訓練官(維多利亞港)",
+    definition: npc9201125,
+  },
+  {
+    id: "npc-script-text-9201126",
+    name: "特別訓練官(維多利亞港)",
+    definition: npc9201126,
+  },
+  {
+    id: "npc-script-text-9201127",
+    name: "特別訓練官(維多利亞港)",
+    definition: npc9201127,
+  },
+  {
+    id: "npc-script-text-9201131",
+    name: "紋章入口看守(維多利亞港)",
+    definition: npc9201131,
   },
 ];
