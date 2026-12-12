@@ -168,14 +168,16 @@ async function main() {
     : null;
   const scope = templates ? new Set(templates.keys()) : null;
   const overlay = buildNpcNameOverlay(npcTable, scope);
+  // Deterministic payload (sorted ids, fixed source label, no timestamp): the file is
+  // committed, so a regen from the same Taiwan source produces a byte-identical result
+  // regardless of where the (repo-external) String.wz happens to live on disk.
   const payload = {
     schemaVersion: 1,
-    source: tms.source ?? null,
+    source: `TMS v${tms.version ?? 113} String.wz (Npc.img)`,
     label: flags.label ?? null,
-    generatedAt: new Date().toISOString(),
     npc: serializeOverlay(overlay),
   };
-  await Bun.write(resolve(flags.out), JSON.stringify(payload, null, 1));
+  await Bun.write(resolve(flags.out), JSON.stringify(payload, null, 1) + "\n");
   console.log(`NPC nameplate overlay → ${resolve(flags.out)}`);
   console.log(`  entries: ${Object.keys(overlay).length}`);
   if (templates) printCoverage(templates, overlay);

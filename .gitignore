@@ -8,7 +8,12 @@ artifacts/
 **/validation-reports/
 **/report.json
 **/*-report.json
-client/public/generated/
+client/public/generated/*
+# The NPC-nameplate 繁中 overlay is the one generated file kept in Git: it is derived
+# from the repo-external Taiwan v113 String.wz, so other builds/checkouts cannot
+# regenerate it, and the client fetches it from /generated/ at runtime. Deterministic
+# (sorted, no timestamp). Every other generated asset stays local.
+!client/public/generated/tms-npc-names.json
 client/dist/
 client/.cache/
 docs/.vitepress/cache/
