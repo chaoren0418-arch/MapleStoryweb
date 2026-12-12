@@ -1,10 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { withWzIV } from "../src/assets/crypto.js";
 import { parseImage, resolveNode } from "../src/assets/image.js";
 import { WzArchive } from "../src/assets/wz.js";
 import { parseFlags } from "./source-options.js";
-import { SELF_TRANSLATIONS } from "./tms-quest-say-selftranslate-data.js";
 
 // Classic (pre-Big-Bang) quest IDs are shared across regions, so a Taiwan v113
 // Quest.wz keyed by its own IV yields 繁中 quest *dialogue* text addressable by the
@@ -32,10 +31,36 @@ const DEFAULT_VERSION = 113;
 const DEFAULT_IV = "b97d63e9";
 const DEFAULT_CATALOG = "client/public/generated/catalog.json";
 const MAX_QUEST_NODES = 100000;
+// Authored 繁中 self-translations live as one reviewable JSON file per region under
+// this directory, each an {English page text → 繁中} map. The verbatim台版 layer
+// always wins; these fill only GMS-exclusive slots v113 does not carry.
+const SELF_TRANSLATE_DIR = "quest-say-selftranslate";
 const CJK = /[㐀-鿿豈-﫿]/;
 
 function hasCjk(text) {
   return typeof text === "string" && CJK.test(text);
+}
+
+/** Merge every region's self-translation JSON (sorted for determinism) into one
+ * English→繁中 map. Conflicting translations for the same English across files are a
+ * hard error so no slot's text is left ambiguous. */
+function loadSelfTranslations() {
+  const dir = resolve(import.meta.dir, SELF_TRANSLATE_DIR);
+  const merged = Object.create(null);
+  if (!existsSync(dir)) return merged;
+  for (const file of readdirSync(dir).sort()) {
+    if (!file.endsWith(".json")) continue;
+    const data = JSON.parse(readFileSync(resolve(dir, file), "utf8"));
+    for (const [english, zh] of Object.entries(data)) {
+      if (Object.hasOwn(merged, english) && merged[english] !== zh) {
+        throw new Error(
+          `Conflicting self-translation for ${JSON.stringify(english)} across ${SELF_TRANSLATE_DIR}/*.json`,
+        );
+      }
+      merged[english] = zh;
+    }
+  }
+  return merged;
 }
 
 /** Catalog Say shape (quest-data.js dialogue()): top-level numeric pages, plus `yes`,
@@ -161,7 +186,7 @@ function tokenSignature(text) {
  * coverage, remaining gaps, and any self-translation that drops/changes a reference
  * token (collected for a fail-fast at the end). Returns the per-quest {stages} table
  * (null when nothing matched). */
-function harvestQuest(questNode, quest, coverage) {
+function harvestQuest(questNode, quest, coverage, selfTranslations) {
   const say = Object.create(null);
   let have = 0;
   for (const slot of quest.slots) {
@@ -176,7 +201,7 @@ function harvestQuest(questNode, quest, coverage) {
       have++;
       continue;
     }
-    const authored = SELF_TRANSLATIONS[slot.text];
+    const authored = selfTranslations[slot.text];
     if (hasCjk(authored)) {
       if (tokenSignature(authored) !== tokenSignature(slot.text)) {
         coverage.tokenMismatches.push(key);
@@ -194,6 +219,35 @@ function harvestQuest(questNode, quest, coverage) {
   return have ? say : null;
 }
 
+/** Open the Taiwan Say.img and harvest every scoped quest into `table`/`coverage`. */
+function harvestArchive(
+  wzPath,
+  version,
+  { scoped, selfTranslations, table, coverage },
+) {
+  const archive = new WzArchive(wzPath, version);
+  try {
+    if (!archive.entries.has("Say.img")) {
+      throw new Error("Say.img missing from Quest.wz");
+    }
+    const root = resolveNode(parseImage(archive.imageReader("Say.img")));
+    if (Object.keys(root.children || {}).length > MAX_QUEST_NODES) {
+      throw new Error("Say.img exceeds node budget");
+    }
+    for (const quest of scoped) {
+      const say = harvestQuest(
+        root.children[quest.id],
+        quest,
+        coverage,
+        selfTranslations,
+      );
+      if (say) table[quest.id] = { stages: say };
+    }
+  } finally {
+    archive.close();
+  }
+}
+
 export function extractQuestSay({
   source,
   catalog,
@@ -208,6 +262,7 @@ export function extractQuestSay({
       : resolve(source, "Quest.wz");
   if (!existsSync(wzPath)) throw new Error(`Quest.wz not found at ${wzPath}`);
   const scoped = scopedQuests(catalog, { areas, quests });
+  const selfTranslations = loadSelfTranslations();
   const table = Object.create(null);
   const coverage = {
     scopedQuests: scoped.length,
@@ -220,24 +275,14 @@ export function extractQuestSay({
     gaps: [],
     tokenMismatches: [],
   };
-  withWzIV(iv, () => {
-    const archive = new WzArchive(wzPath, version);
-    try {
-      if (!archive.entries.has("Say.img")) {
-        throw new Error("Say.img missing from Quest.wz");
-      }
-      const root = resolveNode(parseImage(archive.imageReader("Say.img")));
-      if (Object.keys(root.children || {}).length > MAX_QUEST_NODES) {
-        throw new Error("Say.img exceeds node budget");
-      }
-      for (const quest of scoped) {
-        const say = harvestQuest(root.children[quest.id], quest, coverage);
-        if (say) table[quest.id] = { stages: say };
-      }
-    } finally {
-      archive.close();
-    }
-  });
+  withWzIV(iv, () =>
+    harvestArchive(wzPath, version, {
+      scoped,
+      selfTranslations,
+      table,
+      coverage,
+    }),
+  );
   coverage.questsNoSource.sort((a, b) => a - b);
   if (coverage.tokenMismatches.length) {
     throw new Error(
