@@ -179,7 +179,13 @@ export function scanScriptText({
   return result;
 }
 
-const esc = (text) => text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+const esc = (text) =>
+  text
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, "\\n")
+    .replace(/\r/g, "\\r")
+    .replace(/\t/g, "\\t");
 
 /** Render one npc-script-text overlay module from validated from/to pairs. */
 export function renderModule(id, name, pairs) {

@@ -21,6 +21,36 @@ import npc2100 from "./npc-2100.js";
 import npc22000 from "./npc-22000.js";
 import npc9101001 from "./npc-9101001.js";
 
+// batch — 2026-12-12 弓箭手村 region batch 2
+import npc1012000 from "./npc-1012000.js";
+import npc1012002 from "./npc-1012002.js";
+import npc1012005 from "./npc-1012005.js";
+import npc1012006 from "./npc-1012006.js";
+import npc1012007 from "./npc-1012007.js";
+import npc1012008 from "./npc-1012008.js";
+import npc1012100 from "./npc-1012100.js";
+import npc1012103 from "./npc-1012103.js";
+import npc1012104 from "./npc-1012104.js";
+import npc1012105 from "./npc-1012105.js";
+import npc1012112 from "./npc-1012112.js";
+import npc1012115 from "./npc-1012115.js";
+import npc1012117 from "./npc-1012117.js";
+import npc1012119 from "./npc-1012119.js";
+import npc1022101 from "./npc-1022101.js";
+import npc1032114 from "./npc-1032114.js";
+import npc1052004 from "./npc-1052004.js";
+import npc1052005 from "./npc-1052005.js";
+import npc1061009 from "./npc-1061009.js";
+import npc9000020 from "./npc-9000020.js";
+import npc9000021 from "./npc-9000021.js";
+import npc9102100 from "./npc-9102100.js";
+import npc9102101 from "./npc-9102101.js";
+import npc9200100 from "./npc-9200100.js";
+import npc9201001 from "./npc-9201001.js";
+import npc9201022 from "./npc-9201022.js";
+import npc9201132 from "./npc-9201132.js";
+import npc9209001 from "./npc-9209001.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -38,5 +68,145 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9101001",
     name: "Pete(訓練場)",
     definition: npc9101001,
+  }, // batch — 2026-12-12 弓箭手村 region batch 2
+  {
+    id: "npc-script-text-1012000",
+    name: "一般計程車司機(弓箭手村)",
+    definition: npc1012000,
+  },
+  {
+    id: "npc-script-text-1012002",
+    name: "製作道具 NPC(弓箭手村)",
+    definition: npc1012002,
+  },
+  {
+    id: "npc-script-text-1012005",
+    name: "柯伊 Cloy(寵物大師,弓箭手村公園)",
+    definition: npc1012005,
+  },
+  {
+    id: "npc-script-text-1012006",
+    name: "寵物障礙訓練師(弓箭手村)",
+    definition: npc1012006,
+  },
+  {
+    id: "npc-script-text-1012007",
+    name: "弗羅德 Frod(寵物障礙訓練師)",
+    definition: npc1012007,
+  },
+  {
+    id: "npc-script-text-1012008",
+    name: "小遊戲道具 NPC(弓箭手村)",
+    definition: npc1012008,
+  },
+  {
+    id: "npc-script-text-1012100",
+    name: "弓箭手轉職官(弓箭手村)",
+    definition: npc1012100,
+  },
+  {
+    id: "npc-script-text-1012103",
+    name: "美髮院院長(弓箭手村)",
+    definition: npc1012103,
+  },
+  {
+    id: "npc-script-text-1012104",
+    name: "布蘭妮 Brittany(美髮助理)",
+    definition: npc1012104,
+  },
+  {
+    id: "npc-script-text-1012105",
+    name: "皮膚管理中心(弓箭手村)",
+    definition: npc1012105,
+  },
+  {
+    id: "npc-script-text-1012112",
+    name: "托莉 Tory(弓箭手村組隊任務)",
+    definition: npc1012112,
+  },
+  {
+    id: "npc-script-text-1012115",
+    name: "影子偵察 NPC(弓箭手村)",
+    definition: npc1012115,
+  },
+  {
+    id: "npc-script-text-1012117",
+    name: "造型師(弓箭手村)",
+    definition: npc1012117,
+  },
+  {
+    id: "npc-script-text-1012119",
+    name: "特別訓練中心(弓箭手村)",
+    definition: npc1012119,
+  },
+  {
+    id: "npc-script-text-1022101",
+    name: "魯尼 Rooney(前往快樂村)",
+    definition: npc1022101,
+  },
+  {
+    id: "npc-script-text-1032114",
+    name: "特別訓練中心",
+    definition: npc1032114,
+  },
+  {
+    id: "npc-script-text-1052004",
+    name: "整形醫院(弓箭手村)",
+    definition: npc1052004,
+  },
+  {
+    id: "npc-script-text-1052005",
+    name: "整形醫院 隨機券(弓箭手村)",
+    definition: npc1052005,
+  },
+  {
+    id: "npc-script-text-1061009",
+    name: "分身挑戰看守",
+    definition: npc1061009,
+  },
+  {
+    id: "npc-script-text-9000020",
+    name: "日本旅行返回 NPC",
+    definition: npc9000020,
+  },
+  {
+    id: "npc-script-text-9000021",
+    name: "實力比賽招募員",
+    definition: npc9000021,
+  },
+  {
+    id: "npc-script-text-9102100",
+    name: "草叢隱藏道具(寵物任務)",
+    definition: npc9102100,
+  },
+  {
+    id: "npc-script-text-9102101",
+    name: "草叢隱藏道具(寵物任務)",
+    definition: npc9102101,
+  },
+  {
+    id: "npc-script-text-9200100",
+    name: "蕾努博士 Dr. Lenu(瞳孔變色片)",
+    definition: npc9200100,
+  },
+  {
+    id: "npc-script-text-9201001",
+    name: "愛情妖精娜娜 Nana",
+    definition: npc9201001,
+  },
+  {
+    id: "npc-script-text-9201022",
+    name: "前往愛情村/弓箭手村",
+    definition: npc9201022,
+  },
+  {
+    id: "npc-script-text-9201132",
+    name: "紋章入口看守",
+    definition: npc9201132,
+  },
+  {
+    id: "npc-script-text-9209001",
+    name: "楓之谷第七日市集管理員",
+    definition: npc9209001,
   },
 ];
