@@ -388,6 +388,19 @@ import npc9120103 from "./npc-9120103.js";
 import npc9120200 from "./npc-9120200.js";
 import npc9120201 from "./npc-9120201.js";
 
+// batch — 2026-12-12 小區混合 region batch 30
+import npc1063016 from "./npc-1063016.js";
+import npc1063017 from "./npc-1063017.js";
+import npc1092090 from "./npc-1092090.js";
+import npc1092091 from "./npc-1092091.js";
+import npc1092094 from "./npc-1092094.js";
+import npc1092095 from "./npc-1092095.js";
+import npc1104200 from "./npc-1104200.js";
+import npc2042005 from "./npc-2042005.js";
+import npc2071012 from "./npc-2071012.js";
+import npc9000037 from "./npc-9000037.js";
+import npc9030000 from "./npc-9030000.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1900,5 +1913,60 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9120201",
     name: "遠征入口 NPC (昭和村)",
     definition: npc9120201,
+  }, // batch — 2026-12-12 小區混合 region batch 30
+  {
+    id: "npc-script-text-1063016",
+    name: "試煉出口 NPC (弓箭手修煉場)",
+    definition: npc1063016,
+  },
+  {
+    id: "npc-script-text-1063017",
+    name: "大師試煉入口 (弓箭手修煉場)",
+    definition: npc1063017,
+  },
+  {
+    id: "npc-script-text-1092090",
+    name: "擠奶乳牛 (秘密場所)",
+    definition: npc1092090,
+  },
+  {
+    id: "npc-script-text-1092091",
+    name: "擠奶乳牛 (秘密場所)",
+    definition: npc1092091,
+  },
+  {
+    id: "npc-script-text-1092094",
+    name: "飢餓的小牛 (秘密場所)",
+    definition: npc1092094,
+  },
+  {
+    id: "npc-script-text-1092095",
+    name: "飢餓的小牛 (秘密場所)",
+    definition: npc1092095,
+  },
+  {
+    id: "npc-script-text-1104200",
+    name: "騎士同袍 (前往修煉場的路)",
+    definition: npc1104200,
+  },
+  {
+    id: "npc-script-text-2042005",
+    name: "怪物嘉年華2 (休菲凱曼的辦公室)",
+    definition: npc2042005,
+  },
+  {
+    id: "npc-script-text-2071012",
+    name: "害羞 NPC (野豬的領土)",
+    definition: npc2071012,
+  },
+  {
+    id: "npc-script-text-9000037",
+    name: "頭目接力組隊任務 NPC (攝影區入口)",
+    definition: npc9000037,
+  },
+  {
+    id: "npc-script-text-9030000",
+    name: "商人取回 NPC (自由市場入口)",
+    definition: npc9030000,
   },
 ];
