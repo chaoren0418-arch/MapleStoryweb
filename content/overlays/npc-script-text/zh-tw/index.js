@@ -16,11 +16,27 @@ import npc9201099 from "./npc-9201099.js";
 
 export const PROJECT_ID = "zh-tw-npc-script-text";
 
+// batch — 2026-12-12 訓練中心/船夫 batch 1
+import npc2100 from "./npc-2100.js";
+import npc22000 from "./npc-22000.js";
+import npc9101001 from "./npc-9101001.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
     id: "npc-script-text-9201099",
     name: "Mo(新葉城商店)",
     definition: npc9201099,
+  }, // batch — 2026-12-12 訓練中心/船夫 batch 1
+  { id: "npc-script-text-2100", name: "Se(新手訓練中心)", definition: npc2100 },
+  {
+    id: "npc-script-text-22000",
+    name: "夏克斯(前往維多利亞島的船夫)",
+    definition: npc22000,
+  },
+  {
+    id: "npc-script-text-9101001",
+    name: "Pete(訓練場)",
+    definition: npc9101001,
   },
 ];
