@@ -4,6 +4,7 @@ import {
   visualBundle,
   manifest,
 } from "../rendering/stream-validation.js";
+import { resolveManifestWith } from "../rendering/manifest-resolve.js";
 import { planStartupAssets } from "./startup-assets.js";
 
 /** Encoded bytes only; decoded images and GPU textures remain demand-owned. */
@@ -53,8 +54,19 @@ export class StartupPreload {
   async load(job, signal) {
     if (job.kind === "bytes") await this.network.load(job.info, signal);
     else {
-      const value = await this.network.json(job.info, signal);
+      const raw = await this.network.json(job.info, signal);
       signal.throwIfAborted();
+      // A de-duplicated (schema-3) map references the shared character-actions bundle;
+      // reconstruct the schema-2 inline form so its avatar atlases join the preload
+      // frontier (deduplicated by url, so the shared bundle warms the cache once).
+      // resolveManifestWith is a no-op on schema-2 and on visual bundles.
+      const value =
+        job.kind === "map"
+          ? await resolveManifestWith(
+              (descriptor) => this.network.json(descriptor, signal),
+              raw,
+            )
+          : raw;
       const data = job.kind === "map" ? manifest(value) : visualBundle(value);
       for (const info of Object.values(data.atlases)) this.add(info);
       if (job.kind === "map") {

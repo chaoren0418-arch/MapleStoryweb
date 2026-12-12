@@ -266,3 +266,85 @@ test("a small storage quota skips the preload before downloading an unretainable
     expect(network.state.started).toBe(0);
   }
 });
+
+/** A de-duplicated (schema-3) map plus its shared character-actions bundle. */
+function dedupFixture() {
+  const avatarAtlas = asset([9, 9, 9], "png");
+  const sceneAtlas = asset([1, 2, 3], "png");
+  const bounds = { left: 0, top: 0, right: 10, bottom: 10 };
+  const region = asset(
+    { schemaVersion: 2, id: "region", entities: [] },
+    "json",
+  );
+  const bundle = asset(
+    {
+      schemaVersion: 1,
+      kind: "character-actions",
+      actions: {
+        stand1: [
+          { delay: 180, parts: [{ texture: "t_body", x: 0, y: 0, z: 0 }] },
+        ],
+      },
+      avatar: { schemaVersion: 1, skin: 2000, equipment: [] },
+      textures: { t_body: { atlas: "av", x: 0, y: 0, width: 2, height: 2 } },
+      atlases: { av: { ...avatarAtlas.info, width: 2, height: 2 } },
+    },
+    "json",
+  );
+  const map = asset(
+    {
+      schemaVersion: 3,
+      id: "000010000",
+      bounds,
+      camera: { x: 0, y: 0 },
+      atlases: { sc: { ...sceneAtlas.info, width: 2, height: 2 } },
+      textures: { t_scene: { atlas: "sc", x: 0, y: 0, width: 2, height: 2 } },
+      actors: [
+        {
+          id: "character",
+          kind: "character",
+          x: 0,
+          y: 0,
+          z: 1,
+          visible: true,
+          flip: false,
+          opacity: 1,
+          order: 1,
+          action: "stand1",
+          actionsRef: {
+            url: bundle.info.url,
+            sha256: bundle.info.sha256,
+            bytes: bundle.info.bytes,
+          },
+        },
+      ],
+      regions: [
+        { ...region.info, id: "region", always: true, bounds, atlases: ["sc"] },
+      ],
+    },
+    "json",
+  );
+  return { avatarAtlas, sceneAtlas, region, bundle, map };
+}
+
+test("the build-time startup preload resolves a schema-3 map and warms the shared avatar atlas once", async () => {
+  const data = dedupFixture();
+  const network = await networkFixture([
+    data.avatarAtlas,
+    data.sceneAtlas,
+    data.region,
+    data.bundle,
+    data.map,
+  ]);
+  const plan = new StartupPreload(network);
+  plan.add(data.map.info, "map");
+  const result = await plan.run(new AbortController().signal);
+  expect(result.status).toBe("complete");
+  // The avatar atlas existed only inside the shared bundle; resolving the schema-3
+  // manifest must splice it back so it joins the preload frontier.
+  expect(plan.seen.has(data.avatarAtlas.info.url)).toBe(true);
+  expect(plan.seen.has(data.sceneAtlas.info.url)).toBe(true);
+  expect(plan.seen.has(data.region.info.url)).toBe(true);
+  // The shared bundle itself is not a preload job, so it is not double-counted.
+  expect(plan.seen.has(data.bundle.info.url)).toBe(false);
+});

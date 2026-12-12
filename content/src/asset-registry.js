@@ -5,6 +5,7 @@ import {
   validateAssetRef,
 } from "./asset-index.js";
 import { CONTENT_LIMITS, list, requireContent } from "./validation.js";
+import { resolveManifestWith } from "../../client/src/rendering/manifest-resolve.js";
 
 /** Resource I/O is injected: callers retain their existing hash/length/path verification. */
 export class AssetRegistry {
@@ -22,7 +23,14 @@ export class AssetRegistry {
   async map(id) {
     const descriptor = this.catalog.maps[id];
     if (!descriptor) assetNotFound({ kind: "map", id });
-    const manifest = await this.readJson(descriptor);
+    // A de-duplicated (schema-3) manifest is reconstructed to its schema-2 inline form
+    // from the shared character-actions bundle before the schema invariant below; every
+    // content map read flows through here, so compile-map and runtime validation all see
+    // the inline shape. resolveManifestWith is a no-op on an already-inline schema-2 map.
+    const manifest = await resolveManifestWith(
+      (bundleDescriptor) => this.readJson(bundleDescriptor),
+      await this.readJson(descriptor),
+    );
     requireContent(
       manifest.id === id && manifest.schemaVersion === 2,
       "Map identity mismatch",

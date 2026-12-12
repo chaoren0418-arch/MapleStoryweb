@@ -3,6 +3,7 @@ import {
   manifest,
   visualBundle,
 } from "../rendering/stream-validation.js";
+import { resolveManifestWith } from "../rendering/manifest-resolve.js";
 import { assetContainer, regionPackClosure } from "../assets/region-pack.js";
 import { installAssetPack, installRegionPack } from "./region-pack.js";
 
@@ -117,7 +118,16 @@ export class RegionDownloadPlan {
     }
     this.downloads++;
     const json = await this.network.json(job.info, signal, true);
-    const data = job.kind === "map" ? manifest(json) : visualBundle(json);
+    // Reconstruct a de-duplicated (schema-3) map from its shared character-actions
+    // bundle before validation; a no-op on schema-2 maps and on visual bundles.
+    const value =
+      job.kind === "map"
+        ? await resolveManifestWith(
+            (descriptor) => this.network.json(descriptor, signal, true),
+            json,
+          )
+        : json;
+    const data = job.kind === "map" ? manifest(value) : visualBundle(value);
     if (job.kind === "map") {
       this.add(job.minimap, "bundle", `${job.label} — minimap`);
       for (const info of data.regions) {
@@ -154,7 +164,13 @@ export class RegionDownloadPlan {
         { manifest: job.info, minimap: job.minimap },
         signal,
       );
-      const parsed = manifest(data);
+      // Packed delivery carries the map manifest in whichever schema extraction wrote;
+      // reconstruct schema-3 from the shared bundle before validation (no-op on schema-2).
+      const resolved = await resolveManifestWith(
+        (descriptor) => this.network.json(descriptor, signal, true),
+        data,
+      );
+      const parsed = manifest(resolved);
       for (const info of regionPackClosure(job.info, parsed, job.minimap)) {
         this.deliver(info);
       }
