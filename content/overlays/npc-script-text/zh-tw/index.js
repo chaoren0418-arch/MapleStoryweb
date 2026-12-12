@@ -165,6 +165,37 @@ import npc1094005 from "./npc-1094005.js";
 import npc1094006 from "./npc-1094006.js";
 import npc1095002 from "./npc-1095002.js";
 
+// batch — 2026-12-12 天空之城 region batch 10
+import npc1100008 from "./npc-1100008.js";
+import npc2010000 from "./npc-2010000.js";
+import npc2010001 from "./npc-2010001.js";
+import npc2010002 from "./npc-2010002.js";
+import npc2010003 from "./npc-2010003.js";
+import npc2010005 from "./npc-2010005.js";
+import npc2010007 from "./npc-2010007.js";
+import npc2010008 from "./npc-2010008.js";
+import npc2010009 from "./npc-2010009.js";
+import npc2012001 from "./npc-2012001.js";
+import npc2012002 from "./npc-2012002.js";
+import npc2012007 from "./npc-2012007.js";
+import npc2012008 from "./npc-2012008.js";
+import npc2012009 from "./npc-2012009.js";
+import npc2012013 from "./npc-2012013.js";
+import npc2012014 from "./npc-2012014.js";
+import npc2012015 from "./npc-2012015.js";
+import npc2012021 from "./npc-2012021.js";
+import npc2012022 from "./npc-2012022.js";
+import npc2012024 from "./npc-2012024.js";
+import npc2012025 from "./npc-2012025.js";
+import npc2013000 from "./npc-2013000.js";
+import npc2032001 from "./npc-2032001.js";
+import npc2041001 from "./npc-2041001.js";
+import npc2042000 from "./npc-2042000.js";
+import npc2090005 from "./npc-2090005.js";
+import npc9000011 from "./npc-9000011.js";
+import npc9200101 from "./npc-9200101.js";
+import npc9201025 from "./npc-9201025.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -822,5 +853,150 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-1095002",
     name: "特別訓練中心(鯨魚號)",
     definition: npc1095002,
+  }, // batch — 2026-12-12 天空之城 region batch 10
+  {
+    id: "npc-script-text-1100008",
+    name: "收費搭乘 NPC(天空之城)",
+    definition: npc1100008,
+  },
+  {
+    id: "npc-script-text-2010000",
+    name: "以物易物商人(天空之城)",
+    definition: npc2010000,
+  },
+  {
+    id: "npc-script-text-2010001",
+    name: "美髮師 米諾(天空之城)",
+    definition: npc2010001,
+  },
+  {
+    id: "npc-script-text-2010002",
+    name: "整形外科(天空之城)",
+    definition: npc2010002,
+  },
+  {
+    id: "npc-script-text-2010003",
+    name: "製作道具 NPC(天空之城)",
+    definition: npc2010003,
+  },
+  {
+    id: "npc-script-text-2010005",
+    name: "佛羅里娜海灘船夫(天空之城)",
+    definition: npc2010005,
+  },
+  {
+    id: "npc-script-text-2010007",
+    name: "公會管理員(天空之城)",
+    definition: npc2010007,
+  },
+  {
+    id: "npc-script-text-2010008",
+    name: "公會標誌管理員(天空之城)",
+    definition: npc2010008,
+  },
+  {
+    id: "npc-script-text-2010009",
+    name: "公會聯盟 雷納里歐(天空之城)",
+    definition: npc2010009,
+  },
+  {
+    id: "npc-script-text-2012001",
+    name: "前往魔法森林的船員",
+    definition: npc2012001,
+  },
+  {
+    id: "npc-script-text-2012002",
+    name: "魔法森林船上船員",
+    definition: npc2012002,
+  },
+  {
+    id: "npc-script-text-2012007",
+    name: "美髮助理 林茲(天空之城)",
+    definition: npc2012007,
+  },
+  {
+    id: "npc-script-text-2012008",
+    name: "皮膚科(天空之城)",
+    definition: npc2012008,
+  },
+  {
+    id: "npc-script-text-2012009",
+    name: "隨機整形(天空之城)",
+    definition: npc2012009,
+  },
+  {
+    id: "npc-script-text-2012013",
+    name: "前往玩具城的列車員",
+    definition: npc2012013,
+  },
+  {
+    id: "npc-script-text-2012014",
+    name: "傳送石 NPC(天空之城)",
+    definition: npc2012014,
+  },
+  {
+    id: "npc-script-text-2012015",
+    name: "傳送石 NPC(天空之城)",
+    definition: npc2012015,
+  },
+  {
+    id: "npc-script-text-2012021",
+    name: "前往神木村的航班員",
+    definition: npc2012021,
+  },
+  {
+    id: "npc-script-text-2012022",
+    name: "神木村航班員",
+    definition: npc2012022,
+  },
+  {
+    id: "npc-script-text-2012024",
+    name: "燈神下船員(天空之城)",
+    definition: npc2012024,
+  },
+  {
+    id: "npc-script-text-2012025",
+    name: "前往納希的燈神員",
+    definition: npc2012025,
+  },
+  {
+    id: "npc-script-text-2013000",
+    name: "天空之城組隊任務入口",
+    definition: npc2013000,
+  },
+  {
+    id: "npc-script-text-2032001",
+    name: "黑暗水晶精煉師(天空之城)",
+    definition: npc2032001,
+  },
+  {
+    id: "npc-script-text-2041001",
+    name: "列車下車員(天空之城)",
+    definition: npc2041001,
+  },
+  {
+    id: "npc-script-text-2042000",
+    name: "怪物嘉年華 史比蓋爾曼(天空之城)",
+    definition: npc2042000,
+  },
+  {
+    id: "npc-script-text-2090005",
+    name: "委託受理 NPC(天空之城)",
+    definition: npc2090005,
+  },
+  {
+    id: "npc-script-text-9000011",
+    name: "活動嚮導(天空之城,週年活動)",
+    definition: npc9000011,
+  },
+  {
+    id: "npc-script-text-9200101",
+    name: "瞳孔放大片 羅姆斯博士(天空之城)",
+    definition: npc9200101,
+  },
+  {
+    id: "npc-script-text-9201025",
+    name: "愛情妖精娜娜 Nana(天空之城)",
+    definition: npc9201025,
   },
 ];
