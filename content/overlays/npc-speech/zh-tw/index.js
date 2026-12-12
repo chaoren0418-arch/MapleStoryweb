@@ -666,6 +666,23 @@ import npcSpeech9201038 from "./npc-speech-9201038.js";
 import npcSpeech9201039 from "./npc-speech-9201039.js";
 import npcSpeech9201042 from "./npc-speech-9201042.js";
 
+// batch — 自譯氣泡 — 活動/TCG/怪盜(台版無源)
+import npcSpeech9201082 from "./npc-speech-9201082.js";
+import npcSpeech9201083 from "./npc-speech-9201083.js";
+import npcSpeech9201085 from "./npc-speech-9201085.js";
+import npcSpeech9201087 from "./npc-speech-9201087.js";
+import npcSpeech9201088 from "./npc-speech-9201088.js";
+import npcSpeech9201089 from "./npc-speech-9201089.js";
+import npcSpeech9201093 from "./npc-speech-9201093.js";
+import npcSpeech9201094 from "./npc-speech-9201094.js";
+import npcSpeech9201095 from "./npc-speech-9201095.js";
+import npcSpeech9201097 from "./npc-speech-9201097.js";
+import npcSpeech9201098 from "./npc-speech-9201098.js";
+import npcSpeech9201099 from "./npc-speech-9201099.js";
+import npcSpeech9201100 from "./npc-speech-9201100.js";
+import npcSpeech9201101 from "./npc-speech-9201101.js";
+import npcSpeech9201102 from "./npc-speech-9201102.js";
+
 export const NPC_SPEECH_OVERLAYS = [
   {
     id: "npc-speech-2101",
@@ -3822,5 +3839,80 @@ export const NPC_SPEECH_OVERLAYS = [
     id: "npc-speech-9201042",
     name: "修曼(浮動對話)",
     definition: npcSpeech9201042,
+  }, // batch — 自譯氣泡 — 活動/TCG/怪盜(台版無源)
+  {
+    id: "npc-speech-9201082",
+    name: "Spindle(浮動對話)",
+    definition: npcSpeech9201082,
+  },
+  {
+    id: "npc-speech-9201083",
+    name: "The Glimmer Man(浮動對話)",
+    definition: npcSpeech9201083,
+  },
+  {
+    id: "npc-speech-9201085",
+    name: "Nicholas(浮動對話)",
+    definition: npcSpeech9201085,
+  },
+  {
+    id: "npc-speech-9201087",
+    name: "Kate(浮動對話)",
+    definition: npcSpeech9201087,
+  },
+  {
+    id: "npc-speech-9201088",
+    name: "Barry(浮動對話)",
+    definition: npcSpeech9201088,
+  },
+  {
+    id: "npc-speech-9201089",
+    name: "Alex(浮動對話)",
+    definition: npcSpeech9201089,
+  },
+  {
+    id: "npc-speech-9201093",
+    name: "Little Suzy(浮動對話)",
+    definition: npcSpeech9201093,
+  },
+  {
+    id: "npc-speech-9201094",
+    name: "Corine(浮動對話)",
+    definition: npcSpeech9201094,
+  },
+  {
+    id: "npc-speech-9201095",
+    name: "Fiona(浮動對話)",
+    definition: npcSpeech9201095,
+  },
+  {
+    id: "npc-speech-9201097",
+    name: "Joko(浮動對話)",
+    definition: npcSpeech9201097,
+  },
+  {
+    id: "npc-speech-9201098",
+    name: "Lukan(浮動對話)",
+    definition: npcSpeech9201098,
+  },
+  {
+    id: "npc-speech-9201099",
+    name: "Mo(浮動對話)",
+    definition: npcSpeech9201099,
+  },
+  {
+    id: "npc-speech-9201100",
+    name: "Taggrin(浮動對話)",
+    definition: npcSpeech9201100,
+  },
+  {
+    id: "npc-speech-9201101",
+    name: "T-1337(浮動對話)",
+    definition: npcSpeech9201101,
+  },
+  {
+    id: "npc-speech-9201102",
+    name: "Stirgeman(浮動對話)",
+    definition: npcSpeech9201102,
   },
 ];
