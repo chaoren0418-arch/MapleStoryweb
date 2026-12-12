@@ -257,6 +257,11 @@ import npc2040034 from "./npc-2040034.js";
 // batch — 2026-12-12 童話村 region batch 15
 import npc2040052 from "./npc-2040052.js";
 
+// batch — 2026-12-12 水之都 region batch 16
+import npc2060005 from "./npc-2060005.js";
+import npc2060009 from "./npc-2060009.js";
+import npc2060100 from "./npc-2060100.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1290,5 +1295,20 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2040052",
     name: "圖書館管理員 (童話村)",
     definition: npc2040052,
+  }, // batch — 2026-12-12 水之都 region batch 16
+  {
+    id: "npc-script-text-2060005",
+    name: "守護豬任務 NPC (水之都)",
+    definition: npc2060005,
+  },
+  {
+    id: "npc-script-text-2060009",
+    name: "商人 (水之都)",
+    definition: npc2060009,
+  },
+  {
+    id: "npc-script-text-2060100",
+    name: "海女巫 卡爾塔",
+    definition: npc2060100,
   },
 ];
