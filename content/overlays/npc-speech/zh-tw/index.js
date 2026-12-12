@@ -683,6 +683,30 @@ import npcSpeech9201100 from "./npc-speech-9201100.js";
 import npcSpeech9201101 from "./npc-speech-9201101.js";
 import npcSpeech9201102 from "./npc-speech-9201102.js";
 
+// batch — 自譯氣泡 — 雕像/傳送門/劇情(台版無源)
+import npcSpeech9201118 from "./npc-speech-9201118.js";
+import npcSpeech9201119 from "./npc-speech-9201119.js";
+import npcSpeech9201120 from "./npc-speech-9201120.js";
+import npcSpeech9201121 from "./npc-speech-9201121.js";
+import npcSpeech9201122 from "./npc-speech-9201122.js";
+import npcSpeech9201123 from "./npc-speech-9201123.js";
+import npcSpeech9201124 from "./npc-speech-9201124.js";
+import npcSpeech9201125 from "./npc-speech-9201125.js";
+import npcSpeech9201126 from "./npc-speech-9201126.js";
+import npcSpeech9201127 from "./npc-speech-9201127.js";
+import npcSpeech9201128 from "./npc-speech-9201128.js";
+import npcSpeech9201129 from "./npc-speech-9201129.js";
+import npcSpeech9201130 from "./npc-speech-9201130.js";
+import npcSpeech9201131 from "./npc-speech-9201131.js";
+import npcSpeech9201132 from "./npc-speech-9201132.js";
+import npcSpeech9201133 from "./npc-speech-9201133.js";
+import npcSpeech9201135 from "./npc-speech-9201135.js";
+import npcSpeech9201136 from "./npc-speech-9201136.js";
+import npcSpeech9201137 from "./npc-speech-9201137.js";
+import npcSpeech9201138 from "./npc-speech-9201138.js";
+import npcSpeech9201142 from "./npc-speech-9201142.js";
+import npcSpeech9201143 from "./npc-speech-9201143.js";
+
 export const NPC_SPEECH_OVERLAYS = [
   {
     id: "npc-speech-2101",
@@ -3914,5 +3938,115 @@ export const NPC_SPEECH_OVERLAYS = [
     id: "npc-speech-9201102",
     name: "Stirgeman(浮動對話)",
     definition: npcSpeech9201102,
+  }, // batch — 自譯氣泡 — 雕像/傳送門/劇情(台版無源)
+  {
+    id: "npc-speech-9201118",
+    name: "Hill(浮動對話)",
+    definition: npcSpeech9201118,
+  },
+  {
+    id: "npc-speech-9201119",
+    name: "Silence of the Wolf(浮動對話)",
+    definition: npcSpeech9201119,
+  },
+  {
+    id: "npc-speech-9201120",
+    name: "Ervine(浮動對話)",
+    definition: npcSpeech9201120,
+  },
+  {
+    id: "npc-speech-9201121",
+    name: "Lucci(浮動對話)",
+    definition: npcSpeech9201121,
+  },
+  {
+    id: "npc-speech-9201122",
+    name: "Old Bow(浮動對話)",
+    definition: npcSpeech9201122,
+  },
+  {
+    id: "npc-speech-9201123",
+    name: "Warrior Statue(浮動對話)",
+    definition: npcSpeech9201123,
+  },
+  {
+    id: "npc-speech-9201124",
+    name: "Bowman Statue(浮動對話)",
+    definition: npcSpeech9201124,
+  },
+  {
+    id: "npc-speech-9201125",
+    name: "Magician Statue(浮動對話)",
+    definition: npcSpeech9201125,
+  },
+  {
+    id: "npc-speech-9201126",
+    name: "Thief Statue(浮動對話)",
+    definition: npcSpeech9201126,
+  },
+  {
+    id: "npc-speech-9201127",
+    name: "Pirate Statue(浮動對話)",
+    definition: npcSpeech9201127,
+  },
+  {
+    id: "npc-speech-9201128",
+    name: "Demon's Doorway(浮動對話)",
+    definition: npcSpeech9201128,
+  },
+  {
+    id: "npc-speech-9201129",
+    name: "Demon's Doorway(浮動對話)",
+    definition: npcSpeech9201129,
+  },
+  {
+    id: "npc-speech-9201130",
+    name: "Demon's Doorway(浮動對話)",
+    definition: npcSpeech9201130,
+  },
+  {
+    id: "npc-speech-9201131",
+    name: "Demon's Doorway(浮動對話)",
+    definition: npcSpeech9201131,
+  },
+  {
+    id: "npc-speech-9201132",
+    name: "Demon's Doorway(浮動對話)",
+    definition: npcSpeech9201132,
+  },
+  {
+    id: "npc-speech-9201133",
+    name: "Astaroth's Doorway(浮動對話)",
+    definition: npcSpeech9201133,
+  },
+  {
+    id: "npc-speech-9201135",
+    name: "Audrey(浮動對話)",
+    definition: npcSpeech9201135,
+  },
+  {
+    id: "npc-speech-9201136",
+    name: "Olivia(浮動對話)",
+    definition: npcSpeech9201136,
+  },
+  {
+    id: "npc-speech-9201137",
+    name: "Joe(浮動對話)",
+    definition: npcSpeech9201137,
+  },
+  {
+    id: "npc-speech-9201138",
+    name: "Jonas(浮動對話)",
+    definition: npcSpeech9201138,
+  },
+  {
+    id: "npc-speech-9201142",
+    name: "Witch Malady(浮動對話)",
+    definition: npcSpeech9201142,
+  },
+  {
+    id: "npc-speech-9201143",
+    name: "Steward(浮動對話)",
+    definition: npcSpeech9201143,
   },
 ];
