@@ -485,6 +485,14 @@ main {
 .inspection-chrome * {
   box-sizing: border-box;
 }
+/* Dev inspection chrome stays hidden by default (set in index.html and in
+   production, where the dev branch is stripped). It is revealed for a session
+   only via ?devtools=1 (see applyDevToolsVisibility in online/main.js). The
+   override is needed because aside.inspection-chrome sets display:flex. */
+#console-access[hidden],
+#gm-console[hidden] {
+  display: none !important;
+}
 #console-access {
   flex: 0 0 44px;
   width: 44px;

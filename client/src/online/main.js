@@ -654,6 +654,37 @@ function initializeInterfaces() {
     initializeInspection();
     exposeWindowOpener();
     exposeDevWarp();
+    applyDevToolsVisibility();
+  }
+}
+
+/**
+ * The dev inspection chrome (#console-access rail + #gm-console panel) carries
+ * the `hidden` attribute in index.html, so it stays off screen by default —
+ * even in development — and never sits over normal preview/play. Reveal it for a
+ * session with `?devtools=1` (persisted via localStorage "openms:devtools";
+ * `?devtools=0` hides it again). The dev hooks (__mapleDevWarp / __mapleOpenWindow)
+ * and the inspection API are wired regardless of visibility, so verification
+ * still works with the panel hidden. In production the whole branch above is
+ * stripped (import.meta.OPENMS_DEVELOPMENT === false), so the chrome is never
+ * revealed there.
+ */
+function applyDevToolsVisibility() {
+  let on = false;
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.has("devtools")) {
+      on = params.get("devtools") !== "0";
+      localStorage.setItem("openms:devtools", on ? "on" : "off");
+    } else {
+      on = localStorage.getItem("openms:devtools") === "on";
+    }
+  } catch {
+    on = false;
+  }
+  if (!on) return;
+  for (const id of ["console-access", "gm-console"]) {
+    document.getElementById(id)?.removeAttribute("hidden");
   }
 }
 
