@@ -296,6 +296,20 @@ import npc1095000 from "./npc-1095000.js";
 import npc2091005 from "./npc-2091005.js";
 import npc2095000 from "./npc-2095000.js";
 
+// batch — 2026-12-12 納希綠洲城 region batch 21
+import npc2100001 from "./npc-2100001.js";
+import npc2100005 from "./npc-2100005.js";
+import npc2100006 from "./npc-2100006.js";
+import npc2100007 from "./npc-2100007.js";
+import npc2100008 from "./npc-2100008.js";
+import npc2100009 from "./npc-2100009.js";
+import npc2101013 from "./npc-2101013.js";
+import npc2102000 from "./npc-2102000.js";
+import npc2102002 from "./npc-2102002.js";
+import npc2103000 from "./npc-2103000.js";
+import npc2103001 from "./npc-2103001.js";
+import npc2110005 from "./npc-2110005.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1474,5 +1488,65 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2095000",
     name: "拯救戴莉組隊任務 NPC",
     definition: npc2095000,
+  }, // batch — 2026-12-12 納希綠洲城 region batch 21
+  {
+    id: "npc-script-text-2100001",
+    name: "寶石精煉師 瑪茲拉",
+    definition: npc2100001,
+  },
+  {
+    id: "npc-script-text-2100005",
+    name: "美髮助理 夏蒂 (一般)",
+    definition: npc2100005,
+  },
+  {
+    id: "npc-script-text-2100006",
+    name: "美髮師 (VIP)",
+    definition: npc2100006,
+  },
+  {
+    id: "npc-script-text-2100007",
+    name: "納希皮膚護理",
+    definition: npc2100007,
+  },
+  {
+    id: "npc-script-text-2100008",
+    name: "納希整形外科",
+    definition: npc2100008,
+  },
+  {
+    id: "npc-script-text-2100009",
+    name: "整臉助理醫師",
+    definition: npc2100009,
+  },
+  {
+    id: "npc-script-text-2101013",
+    name: "海外直達飛行船 (往維多利亞島)",
+    definition: npc2101013,
+  },
+  {
+    id: "npc-script-text-2102000",
+    name: "精靈飛毯售票員",
+    definition: npc2102000,
+  },
+  {
+    id: "npc-script-text-2102002",
+    name: "入口管理員 (納希)",
+    definition: npc2102002,
+  },
+  {
+    id: "npc-script-text-2103000",
+    name: "綠洲之水任務 NPC",
+    definition: npc2103000,
+  },
+  {
+    id: "npc-script-text-2103001",
+    name: "鐵匠 (納希)",
+    definition: npc2103001,
+  },
+  {
+    id: "npc-script-text-2110005",
+    name: "搭乘服務 NPC (納希)",
+    definition: npc2110005,
   },
 ];
