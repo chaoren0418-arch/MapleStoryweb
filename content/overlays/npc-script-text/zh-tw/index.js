@@ -360,6 +360,12 @@ import npc9201068 from "./npc-9201068.js";
 import npc9201069 from "./npc-9201069.js";
 import npc9201070 from "./npc-9201070.js";
 
+// batch — 2026-12-12 約爾 region batch 27
+import npc9201095 from "./npc-9201095.js";
+import npc9201097 from "./npc-9201097.js";
+import npc9201098 from "./npc-9201098.js";
+import npc9201100 from "./npc-9201100.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1782,5 +1788,25 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201070",
     name: "整形外科 (隨機,新葉城)",
     definition: npc9201070,
+  }, // batch — 2026-12-12 約爾 region batch 27
+  {
+    id: "npc-script-text-9201095",
+    name: "製作商人 (約爾)",
+    definition: npc9201095,
+  },
+  {
+    id: "npc-script-text-9201097",
+    name: "收購商人 (約爾)",
+    definition: npc9201097,
+  },
+  {
+    id: "npc-script-text-9201098",
+    name: "暴風術士 (守衛約爾)",
+    definition: npc9201098,
+  },
+  {
+    id: "npc-script-text-9201100",
+    name: "鴉爪傭兵團首領",
+    definition: npc9201100,
   },
 ];
