@@ -348,6 +348,18 @@ import npc9270038 from "./npc-9270038.js";
 // batch — 2026-12-12 鄉村鎮 region batch 25
 import npc9270047 from "./npc-9270047.js";
 
+// batch — 2026-12-12 新葉城 region batch 26
+import npc9201050 from "./npc-9201050.js";
+import npc9201056 from "./npc-9201056.js";
+import npc9201061 from "./npc-9201061.js";
+import npc9201062 from "./npc-9201062.js";
+import npc9201063 from "./npc-9201063.js";
+import npc9201064 from "./npc-9201064.js";
+import npc9201065 from "./npc-9201065.js";
+import npc9201068 from "./npc-9201068.js";
+import npc9201069 from "./npc-9201069.js";
+import npc9201070 from "./npc-9201070.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1720,5 +1732,55 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9270047",
     name: "遠征入口 NPC (鄉村鎮)",
     definition: npc9270047,
+  }, // batch — 2026-12-12 新葉城 region batch 26
+  {
+    id: "npc-script-text-9201050",
+    name: "新葉城市長 (測驗/導覽)",
+    definition: npc9201050,
+  },
+  {
+    id: "npc-script-text-9201056",
+    name: "收費 NPC (新葉城)",
+    definition: npc9201056,
+  },
+  {
+    id: "npc-script-text-9201061",
+    name: "瞳孔放大片 波馬克",
+    definition: npc9201061,
+  },
+  {
+    id: "npc-script-text-9201062",
+    name: "瞳孔放大片 J.J.",
+    definition: npc9201062,
+  },
+  {
+    id: "npc-script-text-9201063",
+    name: "美髮助理 艾莉 (新葉城)",
+    definition: npc9201063,
+  },
+  {
+    id: "npc-script-text-9201064",
+    name: "美髮店長 馬尼",
+    definition: npc9201064,
+  },
+  {
+    id: "npc-script-text-9201065",
+    name: "新葉城皮膚護理",
+    definition: npc9201065,
+  },
+  {
+    id: "npc-script-text-9201068",
+    name: "地鐵乘車 NPC (新葉城)",
+    definition: npc9201068,
+  },
+  {
+    id: "npc-script-text-9201069",
+    name: "新葉城整形外科",
+    definition: npc9201069,
+  },
+  {
+    id: "npc-script-text-9201070",
+    name: "整形外科 (隨機,新葉城)",
+    definition: npc9201070,
   },
 ];
