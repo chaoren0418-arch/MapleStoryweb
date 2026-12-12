@@ -345,6 +345,9 @@ import npc9270036 from "./npc-9270036.js";
 import npc9270037 from "./npc-9270037.js";
 import npc9270038 from "./npc-9270038.js";
 
+// batch — 2026-12-12 鄉村鎮 region batch 25
+import npc9270047 from "./npc-9270047.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1712,5 +1715,10 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9270038",
     name: "新加坡機場 夏隆",
     definition: npc9270038,
+  }, // batch — 2026-12-12 鄉村鎮 region batch 25
+  {
+    id: "npc-script-text-9270047",
+    name: "遠征入口 NPC (鄉村鎮)",
+    definition: npc9270047,
   },
 ];
