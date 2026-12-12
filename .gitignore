@@ -18,6 +18,11 @@ client/public/generated/*
 # repo-external Taiwan v113 Quest.wz Say.img, applied by the authoritative server at
 # load (quest-say-localization.js). Deterministic (sorted by id, no timestamp).
 !client/public/generated/tms-quest-say.json
+# Quest display-string (name/parent/description + area labels) 繁中 overlay, kept in
+# Git for the same reason: derived from the repo-external Taiwan v113 Quest.wz
+# QuestInfo + Etc.wz QuestCategory, fetched by the client at runtime
+# (catalog-localization.js). Deterministic (sorted by id, no timestamp).
+!client/public/generated/tms-quest-strings.json
 client/dist/
 client/.cache/
 docs/.vitepress/cache/
