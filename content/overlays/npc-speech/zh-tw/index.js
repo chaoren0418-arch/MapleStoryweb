@@ -628,6 +628,17 @@ import npcSpeech9270061 from "./npc-speech-9270061.js";
 import npcSpeech9270062 from "./npc-speech-9270062.js";
 import npcSpeech9270065 from "./npc-speech-9270065.js";
 
+// batch — 自譯氣泡 — 新葉城演藝廣場(台版無源)
+import npcSpeech1052116 from "./npc-speech-1052116.js";
+import npcSpeech1052117 from "./npc-speech-1052117.js";
+import npcSpeech1052119 from "./npc-speech-1052119.js";
+import npcSpeech1052120 from "./npc-speech-1052120.js";
+import npcSpeech1052121 from "./npc-speech-1052121.js";
+import npcSpeech1052122 from "./npc-speech-1052122.js";
+import npcSpeech1052123 from "./npc-speech-1052123.js";
+import npcSpeech1052124 from "./npc-speech-1052124.js";
+import npcSpeech1052125 from "./npc-speech-1052125.js";
+
 export const NPC_SPEECH_OVERLAYS = [
   {
     id: "npc-speech-2101",
@@ -3634,5 +3645,50 @@ export const NPC_SPEECH_OVERLAYS = [
     id: "npc-speech-9270065",
     name: "阿里　(浮動對話)",
     definition: npcSpeech9270065,
+  }, // batch — 自譯氣泡 — 新葉城演藝廣場(台版無源)
+  {
+    id: "npc-speech-1052116",
+    name: "Thompson(浮動對話)",
+    definition: npcSpeech1052116,
+  },
+  {
+    id: "npc-speech-1052117",
+    name: "Blake(浮動對話)",
+    definition: npcSpeech1052117,
+  },
+  {
+    id: "npc-speech-1052119",
+    name: "Lala(浮動對話)",
+    definition: npcSpeech1052119,
+  },
+  {
+    id: "npc-speech-1052120",
+    name: "Maestro Rho(浮動對話)",
+    definition: npcSpeech1052120,
+  },
+  {
+    id: "npc-speech-1052121",
+    name: "Lana(浮動對話)",
+    definition: npcSpeech1052121,
+  },
+  {
+    id: "npc-speech-1052122",
+    name: "Tina(浮動對話)",
+    definition: npcSpeech1052122,
+  },
+  {
+    id: "npc-speech-1052123",
+    name: "Robby Fray(浮動對話)",
+    definition: npcSpeech1052123,
+  },
+  {
+    id: "npc-speech-1052124",
+    name: "Marshall(浮動對話)",
+    definition: npcSpeech1052124,
+  },
+  {
+    id: "npc-speech-1052125",
+    name: "June(浮動對話)",
+    definition: npcSpeech1052125,
   },
 ];
