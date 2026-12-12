@@ -96,6 +96,22 @@ import npc9201126 from "./npc-9201126.js";
 import npc9201127 from "./npc-9201127.js";
 import npc9201131 from "./npc-9201131.js";
 
+// batch — 2026-12-12 睡夢森林 region batch 6
+import npc1061000 from "./npc-1061000.js";
+import npc1061006 from "./npc-1061006.js";
+import npc1061007 from "./npc-1061007.js";
+import npc1061012 from "./npc-1061012.js";
+import npc1061014 from "./npc-1061014.js";
+import npc1061016 from "./npc-1061016.js";
+import npc1061100 from "./npc-1061100.js";
+import npc1063000 from "./npc-1063000.js";
+import npc1063001 from "./npc-1063001.js";
+import npc1063002 from "./npc-1063002.js";
+import npc1063012 from "./npc-1063012.js";
+import npc1063013 from "./npc-1063013.js";
+import npc2040050 from "./npc-2040050.js";
+import npc9201133 from "./npc-9201133.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -448,5 +464,75 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9201131",
     name: "紋章入口看守(維多利亞港)",
     definition: npc9201131,
+  }, // batch — 2026-12-12 睡夢森林 region batch 6
+  {
+    id: "npc-script-text-1061000",
+    name: "製鞋 NPC(睡夢森林)",
+    definition: npc1061000,
+  },
+  {
+    id: "npc-script-text-1061006",
+    name: "神祕雕像(睡夢森林)",
+    definition: npc1061006,
+  },
+  {
+    id: "npc-script-text-1061007",
+    name: "離開確認 NPC(睡夢森林)",
+    definition: npc1061007,
+  },
+  {
+    id: "npc-script-text-1061012",
+    name: "巴洛古Jr. 組隊任務入口",
+    definition: npc1061012,
+  },
+  {
+    id: "npc-script-text-1061014",
+    name: "神殿守護者 武永 Mu Young(遠征)",
+    definition: npc1061014,
+  },
+  {
+    id: "npc-script-text-1061016",
+    name: "巴洛古皮革兌換 NPC",
+    definition: npc1061016,
+  },
+  {
+    id: "npc-script-text-1061100",
+    name: "睡夢森林飯店(三溫暖)",
+    definition: npc1061100,
+  },
+  {
+    id: "npc-script-text-1063000",
+    name: "採集 NPC(睡夢森林)",
+    definition: npc1063000,
+  },
+  {
+    id: "npc-script-text-1063001",
+    name: "採集 NPC(睡夢森林)",
+    definition: npc1063001,
+  },
+  {
+    id: "npc-script-text-1063002",
+    name: "採集 NPC(睡夢森林)",
+    definition: npc1063002,
+  },
+  {
+    id: "npc-script-text-1063012",
+    name: "封印石(睡夢森林)",
+    definition: npc1063012,
+  },
+  {
+    id: "npc-script-text-1063013",
+    name: "封印石(睡夢森林)",
+    definition: npc1063013,
+  },
+  {
+    id: "npc-script-text-2040050",
+    name: "雲遊鍊金術師(魔法/召喚岩石)",
+    definition: npc2040050,
+  },
+  {
+    id: "npc-script-text-9201133",
+    name: "毒氣通道看守(睡夢森林)",
+    definition: npc9201133,
   },
 ];
