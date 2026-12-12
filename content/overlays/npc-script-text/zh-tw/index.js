@@ -310,6 +310,22 @@ import npc2103000 from "./npc-2103000.js";
 import npc2103001 from "./npc-2103001.js";
 import npc2110005 from "./npc-2110005.js";
 
+// batch — 2026-12-12 瑪迦提亞城 region batch 22
+import npc2111000 from "./npc-2111000.js";
+import npc2111003 from "./npc-2111003.js";
+import npc2111006 from "./npc-2111006.js";
+import npc2111011 from "./npc-2111011.js";
+import npc2111013 from "./npc-2111013.js";
+import npc2111014 from "./npc-2111014.js";
+import npc2111015 from "./npc-2111015.js";
+import npc2111017 from "./npc-2111017.js";
+import npc2111018 from "./npc-2111018.js";
+import npc2111019 from "./npc-2111019.js";
+import npc2111025 from "./npc-2111025.js";
+import npc2111026 from "./npc-2111026.js";
+import npc2112003 from "./npc-2112003.js";
+import npc2112004 from "./npc-2112004.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -1548,5 +1564,59 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-2110005",
     name: "搭乘服務 NPC (納希)",
     definition: npc2110005,
+  }, // batch — 2026-12-12 瑪迦提亞城 region batch 22
+  {
+    id: "npc-script-text-2111000",
+    name: "瑪迦提亞長老",
+    definition: npc2111000,
+  },
+  { id: "npc-script-text-2111003", name: "機械人偶", definition: npc2111003 },
+  {
+    id: "npc-script-text-2111006",
+    name: "幽靈 NPC (瑪迦提亞)",
+    definition: npc2111006,
+  },
+  { id: "npc-script-text-2111011", name: "蜘蛛網之牆", definition: npc2111011 },
+  { id: "npc-script-text-2111013", name: "畫框機關", definition: npc2111013 },
+  {
+    id: "npc-script-text-2111014",
+    name: "迪蘭博士的日記",
+    definition: npc2111014,
+  },
+  {
+    id: "npc-script-text-2111015",
+    name: "羅素隆的藥丸",
+    definition: npc2111015,
+  },
+  {
+    id: "npc-script-text-2111017",
+    name: "謎題 NPC (瑪迦提亞)",
+    definition: npc2111017,
+  },
+  {
+    id: "npc-script-text-2111018",
+    name: "謎題 NPC (瑪迦提亞)",
+    definition: npc2111018,
+  },
+  {
+    id: "npc-script-text-2111019",
+    name: "謎題 NPC (瑪迦提亞)",
+    definition: npc2111019,
+  },
+  {
+    id: "npc-script-text-2111025",
+    name: "自動保全系統控制裝置",
+    definition: npc2111025,
+  },
+  { id: "npc-script-text-2111026", name: "魔法五芒星", definition: npc2111026 },
+  {
+    id: "npc-script-text-2112003",
+    name: "羅密歐與茱麗葉PQ (艾爾卡帝諾)",
+    definition: npc2112003,
+  },
+  {
+    id: "npc-script-text-2112004",
+    name: "羅密歐與茱麗葉PQ (傑努美斯)",
+    definition: npc2112004,
   },
 ];
