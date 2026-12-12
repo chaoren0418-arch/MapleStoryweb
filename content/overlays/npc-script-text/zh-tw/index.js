@@ -51,6 +51,25 @@ import npc9201022 from "./npc-9201022.js";
 import npc9201132 from "./npc-9201132.js";
 import npc9209001 from "./npc-9209001.js";
 
+// batch — 2026-12-12 魔法森林 region batch 3
+import npc1022105 from "./npc-1022105.js";
+import npc1032000 from "./npc-1032000.js";
+import npc1032001 from "./npc-1032001.js";
+import npc1032002 from "./npc-1032002.js";
+import npc1032003 from "./npc-1032003.js";
+import npc1032005 from "./npc-1032005.js";
+import npc1032007 from "./npc-1032007.js";
+import npc1032008 from "./npc-1032008.js";
+import npc1032009 from "./npc-1032009.js";
+import npc1032100 from "./npc-1032100.js";
+import npc1032102 from "./npc-1032102.js";
+import npc1032111 from "./npc-1032111.js";
+import npc1072001 from "./npc-1072001.js";
+import npc1100007 from "./npc-1100007.js";
+import npc9040000 from "./npc-9040000.js";
+import npc9201024 from "./npc-9201024.js";
+import npc9201129 from "./npc-9201129.js";
+
 export const NPC_SCRIPT_TEXT_OVERLAYS = [
   // scripted shop NPC self-translation proof (無台版源,自譯) 2026-12-12
   {
@@ -208,5 +227,90 @@ export const NPC_SCRIPT_TEXT_OVERLAYS = [
     id: "npc-script-text-9209001",
     name: "楓之谷第七日市集管理員",
     definition: npc9209001,
+  }, // batch — 2026-12-12 魔法森林 region batch 3
+  {
+    id: "npc-script-text-1022105",
+    name: "特別訓練中心(魔法森林)",
+    definition: npc1022105,
+  },
+  {
+    id: "npc-script-text-1032000",
+    name: "一般計程車司機(魔法森林)",
+    definition: npc1032000,
+  },
+  {
+    id: "npc-script-text-1032001",
+    name: "魔法師轉職官(魔法森林)",
+    definition: npc1032001,
+  },
+  {
+    id: "npc-script-text-1032002",
+    name: "製作道具 NPC(魔法森林)",
+    definition: npc1032002,
+  },
+  {
+    id: "npc-script-text-1032003",
+    name: "謝恩 Shane(忍耐的森林入口)",
+    definition: npc1032003,
+  },
+  {
+    id: "npc-script-text-1032005",
+    name: "VIP 計程車(魔法森林→螞蟻洞)",
+    definition: npc1032005,
+  },
+  {
+    id: "npc-script-text-1032007",
+    name: "魔法森林 NPC",
+    definition: npc1032007,
+  },
+  {
+    id: "npc-script-text-1032008",
+    name: "前往奧爾比斯的船員",
+    definition: npc1032008,
+  },
+  {
+    id: "npc-script-text-1032009",
+    name: "奧爾比斯船上船員",
+    definition: npc1032009,
+  },
+  {
+    id: "npc-script-text-1032100",
+    name: "妖精鍊金術師(魔法森林)",
+    definition: npc1032100,
+  },
+  {
+    id: "npc-script-text-1032102",
+    name: "妖精瑪爾 Mar(龍進化)",
+    definition: npc1032102,
+  },
+  {
+    id: "npc-script-text-1032111",
+    name: "樹液採集(魔法森林)",
+    definition: npc1032111,
+  },
+  {
+    id: "npc-script-text-1072001",
+    name: "魔法師第二轉職測驗官",
+    definition: npc1072001,
+  },
+  {
+    id: "npc-script-text-1100007",
+    name: "收費搭乘 NPC",
+    definition: npc1100007,
+  },
+  {
+    id: "npc-script-text-9040000",
+    name: "公會任務管理員",
+    definition: npc9040000,
+  },
+  {
+    id: "npc-script-text-9201024",
+    name: "愛情妖精娜娜 Nana(魔法森林)",
+    definition: npc9201024,
+  },
+  {
+    id: "npc-script-text-9201129",
+    name: "紋章入口看守(魔法森林)",
+    definition: npc9201129,
   },
 ];
