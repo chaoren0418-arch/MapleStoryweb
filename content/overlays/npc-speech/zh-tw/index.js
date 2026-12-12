@@ -707,6 +707,11 @@ import npcSpeech9201138 from "./npc-speech-9201138.js";
 import npcSpeech9201142 from "./npc-speech-9201142.js";
 import npcSpeech9201143 from "./npc-speech-9201143.js";
 
+// batch — 自譯氣泡 — 聖誕活動(台版無源)
+import npcSpeech9250051 from "./npc-speech-9250051.js";
+import npcSpeech9250053 from "./npc-speech-9250053.js";
+import npcSpeech9250054 from "./npc-speech-9250054.js";
+
 export const NPC_SPEECH_OVERLAYS = [
   {
     id: "npc-speech-2101",
@@ -4048,5 +4053,20 @@ export const NPC_SPEECH_OVERLAYS = [
     id: "npc-speech-9201143",
     name: "Steward(浮動對話)",
     definition: npcSpeech9201143,
+  }, // batch — 自譯氣泡 — 聖誕活動(台版無源)
+  {
+    id: "npc-speech-9250051",
+    name: "Mrs. Claus(浮動對話)",
+    definition: npcSpeech9250051,
+  },
+  {
+    id: "npc-speech-9250053",
+    name: "Christmas Tree(浮動對話)",
+    definition: npcSpeech9250053,
+  },
+  {
+    id: "npc-speech-9250054",
+    name: "Bicho(浮動對話)",
+    definition: npcSpeech9250054,
   },
 ];
