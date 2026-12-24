@@ -21,11 +21,60 @@ import { t } from "../online/i18n.js";
 // 繁中 flex 垂直置中於帶中，而非對位單行；紅蓋塊實證 display y5-35 可全蓋無殘。
 const FTREE_ORANGE = "linear-gradient(#ffc040,#e59100)";
 const FTREE_LABELS = [
-  { x: 4, y: 7, w: 150, h: 40, key: "totalMembers", bg: "#2b2113", color: "#d8b488", align: "center" },
-  { x: 181, y: 44, w: 41, h: 14, key: "leader", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
-  { x: 183, y: 150, w: 40, h: 14, key: "senior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
-  { x: 44, y: 253, w: 37, h: 14, key: "junior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
-  { x: 329, y: 253, w: 37, h: 14, key: "junior", bg: FTREE_ORANGE, color: "#ffffff", align: "center", radius: 3 },
+  {
+    x: 4,
+    y: 7,
+    w: 150,
+    h: 40,
+    key: "totalMembers",
+    bg: "#2b2113",
+    color: "#d8b488",
+    align: "center",
+  },
+  {
+    x: 181,
+    y: 44,
+    w: 41,
+    h: 14,
+    key: "leader",
+    bg: FTREE_ORANGE,
+    color: "#ffffff",
+    align: "center",
+    radius: 3,
+  },
+  {
+    x: 183,
+    y: 150,
+    w: 40,
+    h: 14,
+    key: "senior",
+    bg: FTREE_ORANGE,
+    color: "#ffffff",
+    align: "center",
+    radius: 3,
+  },
+  {
+    x: 44,
+    y: 253,
+    w: 37,
+    h: 14,
+    key: "junior",
+    bg: FTREE_ORANGE,
+    color: "#ffffff",
+    align: "center",
+    radius: 3,
+  },
+  {
+    x: 329,
+    y: 253,
+    w: 37,
+    h: 14,
+    key: "junior",
+    bg: FTREE_ORANGE,
+    color: "#ffffff",
+    align: "center",
+    radius: 3,
+  },
 ];
 
 function localizeFamilyTreeChrome(layer) {
@@ -314,11 +363,7 @@ function inviteJunior(state) {
       reason: t.familyTree.onlyOwnAddJunior,
     };
   }
-  return requestTarget(
-    state,
-    "family.invite",
-    t.family.addJuniorPrompt,
-  );
+  return requestTarget(state, "family.invite", t.family.addJuniorPrompt);
 }
 
 function drawTreeControls(state) {

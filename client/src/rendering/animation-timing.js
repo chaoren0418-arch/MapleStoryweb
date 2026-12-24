@@ -120,8 +120,9 @@ export function advanceActionClock(clock, ms) {
 
 /** Seeking is independent of expression lifetime and resumes a completed one-shot. */
 export function seekActionClock(clock, ms) {
-  if (!Number.isFinite(ms) || ms < 0)
-    {throw new Error("Invalid animation seek milliseconds");}
+  if (!Number.isFinite(ms) || ms < 0) {
+    throw new Error("Invalid animation seek milliseconds");
+  }
   const duration = clock.current.duration;
   clock.elapsedMs = ms;
   clock.completed = clock.playback === "once" && ms >= duration;

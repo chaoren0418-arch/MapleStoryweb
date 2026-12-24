@@ -36,8 +36,9 @@ export class ParticipantProducers {
       else this.pending.delete(id);
     }
     entry.keys = keys;
-    for (const id of keys)
-      {this.pending.set(id, (this.pending.get(id) ?? 0) + 1);}
+    for (const id of keys) {
+      this.pending.set(id, (this.pending.get(id) ?? 0) + 1);
+    }
   }
 
   enqueue(entry, keys) {

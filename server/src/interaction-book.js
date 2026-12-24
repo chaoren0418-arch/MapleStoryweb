@@ -43,7 +43,8 @@ export async function executeBook(actor, message, world) {
       return { value: { kind: "monster-book.cover", changed, cover: itemId } };
     },
   );
-  if (receipt.status === "committed")
-    {await world.participants.publish([actor.id]);}
+  if (receipt.status === "committed") {
+    await world.participants.publish([actor.id]);
+  }
   return receipt;
 }

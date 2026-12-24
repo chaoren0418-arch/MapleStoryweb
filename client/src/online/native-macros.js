@@ -152,8 +152,9 @@ export class NativeMacros {
   update(ms) {
     this.observeState();
     if (!this.queue) return;
-    if (!Number.isFinite(ms) || ms < 0 || ms > 60000)
-      {throw new Error("Invalid macro elapsed time");}
+    if (!Number.isFinite(ms) || ms < 0 || ms > 60000) {
+      throw new Error("Invalid macro elapsed time");
+    }
     this.debt += ms;
     const ticks = Math.floor(this.debt / TICK_MS);
     this.debt %= TICK_MS;
@@ -170,8 +171,9 @@ export class NativeMacros {
     while (
       queue.slot < queue.record.skills.length &&
       !queue.record.skills[queue.slot]
-    )
-      {queue.slot++;}
+    ) {
+      queue.slot++;
+    }
     if (queue.slot === queue.record.skills.length) {
       this.finish(queue);
       return;

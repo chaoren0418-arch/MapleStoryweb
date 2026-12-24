@@ -83,7 +83,8 @@ function drawPartySearch(state) {
     y: 51,
     width: 248,
     height: 16,
-    text: state.tab === 0 ? t.partySearch.findParty : t.partySearch.findPartyMember,
+    text:
+      state.tab === 0 ? t.partySearch.findParty : t.partySearch.findPartyMember,
     bg: "#4488bb",
     color: "#ffffff",
     align: "left",
@@ -246,7 +247,12 @@ function drawSearchResults(state) {
       wrap: true,
       label: (row) => `${memberText(row)}\n${row.mapName}  ${row.text}`,
       tooltip: (row) =>
-        t.partySearch.rowTooltip(row.name, row.minLevel, row.maxLevel, row.text),
+        t.partySearch.rowTooltip(
+          row.name,
+          row.minLevel,
+          row.maxLevel,
+          row.text,
+        ),
       activate: (row) =>
         state.social.execute("search.invite", { targetId: row.id }),
       empty: state.registration.paused

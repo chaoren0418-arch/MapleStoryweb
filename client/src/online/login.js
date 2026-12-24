@@ -1763,12 +1763,25 @@ export class OnlineLogin {
       this.hooks.entered?.();
       return;
     }
+    // Field loading begins at "synchronizing" (and the server re-enters it after a
+    // PRESENTATION_FAILED retry), before the field atlases are acquired. Hand the
+    // residency budget back now — the login/charselect backdrop alone can fill the
+    // whole atlas budget, and holding it until "active" starves the field load, which
+    // can then never reach "active": a deadlock. The surface stays live and returnable;
+    // a real disconnect restarts the artwork below. The loading overlay covers the gap.
+    if (value.status === "synchronizing" || value.status === "connecting") {
+      if (this.visible && this.backdrop) {
+        this.stopBackdrop();
+        this.releasePreview();
+      }
+      return;
+    }
     if (value.status !== "disconnected") return;
     const wasHidden = !this.visible;
     this.visible = true;
     this.host.hidden = false;
     if (wasHidden || value.code === "SIGNED_OUT") this.selectionReset();
-    if (wasHidden) {
+    if (wasHidden || !this.backdrop) {
       // The login surface cannot share the budget with a field it replaced:
       // release the retained field before reserving login artwork.
       this.hooks.releaseField?.();

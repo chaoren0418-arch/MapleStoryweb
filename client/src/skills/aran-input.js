@@ -214,8 +214,9 @@ export class AranInput {
           admission?.ok &&
           this.first === first &&
           this.firstExpiry === expiry
-        )
-          {this.shift();}
+        ) {
+          this.shift();
+        }
       })
       .finally(() => {
         if (this.pending === result) this.pending = null;

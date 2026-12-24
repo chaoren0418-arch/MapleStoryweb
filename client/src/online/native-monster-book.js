@@ -10,8 +10,9 @@ export class NativeMonsterBook extends MonsterBookService {
     try {
       this.admit();
       if (itemId !== 0) this.requireCard(itemId);
-      if (this.store.profile.monsterBook.cover === itemId)
-        {return { ok: true, changed: false };}
+      if (this.store.profile.monsterBook.cover === itemId) {
+        return { ok: true, changed: false };
+      }
       const result = await this.owner.request({
         kind: "monster-book.cover",
         itemId,

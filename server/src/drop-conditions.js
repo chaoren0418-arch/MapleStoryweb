@@ -4,8 +4,9 @@ function mirroredParty(party, peer) {
     peer.id !== party.id ||
     peer.leaderId !== party.leaderId ||
     peer.members.length !== party.members.length
-  )
-    {return false;}
+  ) {
+    return false;
+  }
   for (const id of party.members) if (!peer.members.includes(id)) return false;
   return true;
 }

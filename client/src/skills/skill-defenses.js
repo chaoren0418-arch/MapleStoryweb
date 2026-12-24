@@ -45,10 +45,12 @@ export class SkillDefenses {
     if (temporary?.divineBody) return 0;
     if (this.evade(mob, magic, contact, outcome)) return 0;
     amount = this.mitigate(amount, mob, magic, temporary);
-    if (contact)
-      {amount = this.powerGuard(amount, mob, temporary?.powerGuard, outcome);}
-    if (magic)
-      {this.manaReflection(amount, mob, temporary?.manaReflection, outcome);}
+    if (contact) {
+      amount = this.powerGuard(amount, mob, temporary?.powerGuard, outcome);
+    }
+    if (magic) {
+      this.manaReflection(amount, mob, temporary?.manaReflection, outcome);
+    }
     return amount;
   }
 

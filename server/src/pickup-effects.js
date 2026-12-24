@@ -21,17 +21,19 @@ export async function preparePickupEffect(world, actor, drop) {
     !itemId ||
     (!isPickupItem(world.content.items[itemId]) &&
       Math.floor(itemId / 10000) !== 238)
-  )
-    {return null;}
+  ) {
+    return null;
+  }
   const effect = inspectPickupEffect(
     { itemId, quantity: drop.item.count, instance: drop.item },
     world.content.items,
   );
-  if (!actor.skills || actor.skills.destroyed)
-    {reject(
+  if (!actor.skills || actor.skills.destroyed) {
+    reject(
       "REQUIREMENTS_NOT_MET",
       "Pickup skill-effect authority is unavailable.",
-    );}
+    );
+  }
   applyAlchemist(effect, actor.skills);
   const authority = actor.skills.effects;
   const context = { ...refreshPickupConditions(actor) };
@@ -116,6 +118,7 @@ export function publishPickupEffect(prepared) {
 export function releasePickupEffect(prepared) {
   if (!prepared || prepared.published) return;
   if (prepared.reservation) prepared.authority.abort(prepared.reservation);
-  if (prepared.sourcePrepared)
-    {prepared.resource.releaseSource("item", prepared.effect.state.id);}
+  if (prepared.sourcePrepared) {
+    prepared.resource.releaseSource("item", prepared.effect.state.id);
+  }
 }

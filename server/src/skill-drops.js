@@ -74,8 +74,9 @@ export class AuthoritySkillDrops {
       amount < 1 ||
       amount > DROP_POLICY.mesoLimit ||
       field.drops.size + field.dropReservations >= MAX_FIELD_DROPS
-    )
-      {return false;}
+    ) {
+      return false;
+    }
     let drop;
     try {
       drop = prepareFieldDrop(this.world, this.actor, {
@@ -117,8 +118,9 @@ export class AuthoritySkillDrops {
       );
     }
     for (let index = 0; index < count; index++) {
-      if (selected[index] !== plan.requests[index])
-        {reject("NOT_ALLOWED", "Meso Explosion selection changed.");}
+      if (selected[index] !== plan.requests[index]) {
+        reject("NOT_ALLOWED", "Meso Explosion selection changed.");
+      }
     }
     plan.state = "consumed";
   }
@@ -213,10 +215,12 @@ export function commitSkillDrops(actor, plan, receipt) {
     plan.state !== "reserved" ||
     receipt.status !== "committed" ||
     receipt.value?.dropPlanId !== plan.id
-  )
-    {return false;}
-  if (actor.field !== plan.field || actor.id !== plan.actorId)
-    {reject("STALE_FIELD", "Explosion field changed after commitment.");}
+  ) {
+    return false;
+  }
+  if (actor.field !== plan.field || actor.id !== plan.actorId) {
+    reject("STALE_FIELD", "Explosion field changed after commitment.");
+  }
   for (const drop of plan.requests) {
     plan.field.drops.delete(drop.id);
     drop.active = false;
@@ -242,12 +246,15 @@ export function commitPickpocketDrops(world, actor, plan, receipt) {
     plan.state !== "reserved" ||
     receipt.status !== "committed" ||
     receipt.value?.pickpocketPlanId !== plan.id
-  )
-    {return false;}
-  if (actor.field !== plan.field || actor.id !== plan.actorId)
-    {reject("STALE_FIELD", "Pickpocket field changed after commitment.");}
-  for (const drop of plan.requests)
-    {publishFieldDrop(plan.field, drop, world.now);}
+  ) {
+    return false;
+  }
+  if (actor.field !== plan.field || actor.id !== plan.actorId) {
+    reject("STALE_FIELD", "Pickpocket field changed after commitment.");
+  }
+  for (const drop of plan.requests) {
+    publishFieldDrop(plan.field, drop, world.now);
+  }
   plan.state = "committed";
   return true;
 }

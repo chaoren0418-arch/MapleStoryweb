@@ -94,8 +94,9 @@ export function rollDropRows(rows, context, output, showdown = 1) {
   output.count = 0;
   const mesoUp = admittedMesoUp(context.rates);
   for (const row of rows) {
-    if (row.questId && context.profile.quests[row.questId]?.state !== 1)
-      {continue;}
+    if (row.questId && context.profile.quests[row.questId]?.state !== 1) {
+      continue;
+    }
     const chance = dropChance(row, context.rates, showdown);
     if (Math.floor(randomUnit(context.random) * 999999) >= chance) continue;
     const quantity = rollDropQuantity(row, context.random, mesoUp);
@@ -119,8 +120,9 @@ export function placeDrop(point, source, geometry, index = 0) {
       segment.x2 <= segment.x1 ||
       point.x < segment.x1 ||
       point.x > segment.x2
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const y =
       segment.y1 +
       ((point.x - segment.x1) * (segment.y2 - segment.y1)) /
@@ -147,8 +149,9 @@ export function explosionEligible(slot, rectangle, reservation = null) {
     slot.itemId ||
     slot.state !== "grounded" ||
     slot.disappearing
-  )
-    {return false;}
+  ) {
+    return false;
+  }
   return !(
     slot.x < rectangle.left ||
     slot.x > rectangle.right ||
@@ -162,8 +165,9 @@ export function selectExplosionDrops(slots, rectangle, output, limit) {
   let count = 0;
   for (const slot of slots) {
     if (!explosionEligible(slot, rectangle)) continue;
-    if (count === limit && slot.quantity >= output[count - 1].quantity)
-      {continue;}
+    if (count === limit && slot.quantity >= output[count - 1].quantity) {
+      continue;
+    }
     let index = Math.min(count, limit - 1);
     while (index > 0 && slot.quantity < output[index - 1].quantity) {
       output[index] = output[index - 1];

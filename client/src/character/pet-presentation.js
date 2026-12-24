@@ -40,8 +40,9 @@ export class PetPresentation {
     const previous = this.records.get(itemUid);
     if (previous?.itemId === itemId) return;
     this.releaseUnused(itemUid);
-    if (this.abort.signal.aborted)
-      {throw new Error("Pet presentation is destroyed");}
+    if (this.abort.signal.aborted) {
+      throw new Error("Pet presentation is destroyed");
+    }
     const descriptor =
       this.system.fullCatalog.ui.skillUtility?.pets[itemId]?.bundle;
     if (!descriptor) {
@@ -62,8 +63,9 @@ export class PetPresentation {
   installPreparedPet(owner, itemUid, itemId) {
     let animation;
     try {
-      if (this.abort.signal.aborted)
-        {throw new Error("Pet preparation was cancelled");}
+      if (this.abort.signal.aborted) {
+        throw new Error("Pet preparation was cancelled");
+      }
       const entity = owner.manifest.entities[0];
       if (!entity?.actions.stand0 && !entity?.actions.stand1) {
         throw new Error("Original pet standing animation is unavailable");

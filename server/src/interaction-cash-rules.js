@@ -82,8 +82,9 @@ export function mutateCash(draft, catalog, request, now) {
       break;
     case "cash.buy-avatar":
       cashCurrency(request.currency);
-      for (const sn of request.sns)
-        {buyCash(draft, catalog, { sn, currency: request.currency }, now);}
+      for (const sn of request.sns) {
+        buyCash(draft, catalog, { sn, currency: request.currency }, now);
+      }
       value.sns = request.sns.slice();
       break;
     case "cash.expand-inventory":

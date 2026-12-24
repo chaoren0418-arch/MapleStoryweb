@@ -114,7 +114,9 @@ function objectiveRow(layer, row, y) {
   if (row.kind === "quest") {
     // 00886629/6692 select original strings5262/5263 and fonts13/6.
     const status = document.createElement("span");
-    status.textContent = row.done ? t.questAlarm.complete : t.questAlarm.incomplete;
+    status.textContent = row.done
+      ? t.questAlarm.complete
+      : t.questAlarm.incomplete;
     status.style.cssText = `flex-shrink:0;color:${row.done ? "#336600" : "#ff2020"};`;
     text.append(status);
     return;

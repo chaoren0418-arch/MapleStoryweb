@@ -59,7 +59,9 @@ export class ProfileStore {
       throw new TypeError("Profile transform must be a function.");
     }
     if (this.pending || this.destroyed) {
-      return Promise.reject(profileError("save-busy", "Store is busy or closed."));
+      return Promise.reject(
+        profileError("save-busy", "Store is busy or closed."),
+      );
     }
     const original = structuredClone(this.profile);
     const operation = this.commit(transform, original);
@@ -72,7 +74,10 @@ export class ProfileStore {
     await Promise.resolve();
     try {
       if (this.revision === Number.MAX_SAFE_INTEGER) {
-        throw profileError("revision-exhausted", "Profile revision limit reached.");
+        throw profileError(
+          "revision-exhausted",
+          "Profile revision limit reached.",
+        );
       }
       const draft = structuredClone(this.profile);
       if (transform(draft) !== undefined) {
@@ -113,7 +118,10 @@ export class ProfileStore {
     if (this.destroyed) throw profileError("store-closed", "Store is closed.");
     if (this.dirty) {
       if (this.revision === Number.MAX_SAFE_INTEGER) {
-        throw profileError("revision-exhausted", "Profile revision limit reached.");
+        throw profileError(
+          "revision-exhausted",
+          "Profile revision limit reached.",
+        );
       }
       validateProfile(this.profile, this.items);
       this.revision++;

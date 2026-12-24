@@ -137,7 +137,9 @@ function validTradeOffer(offer, ownerId) {
   ) {
     return false;
   }
-  return new Set(offer.items.map((entry) => entry?.slot)).size === offer.items.length;
+  return (
+    new Set(offer.items.map((entry) => entry?.slot)).size === offer.items.length
+  );
 }
 
 function validTradeParticipants(value) {
@@ -146,13 +148,15 @@ function validTradeParticipants(value) {
   }
   for (let index = 0; index < 2; index++) {
     if (value.members[index]?.id !== value.participants[index]) return false;
-    if (!validTradeOffer(value.offers[index], value.participants[index])) return false;
+    if (!validTradeOffer(value.offers[index], value.participants[index]))
+      return false;
   }
   return true;
 }
 
 function validTradeMessages(messages) {
-  if (!Array.isArray(messages) || messages.length > TRADE_CHAT_LINES) return false;
+  if (!Array.isArray(messages) || messages.length > TRADE_CHAT_LINES)
+    return false;
   let sequence = 0;
   for (const message of messages) {
     if (
@@ -162,8 +166,9 @@ function validTradeMessages(messages) {
       typeof message.text !== "string" ||
       message.text.length > TRADE_CHAT_LENGTH ||
       !message.text.trim()
-    )
-      {return false;}
+    ) {
+      return false;
+    }
     sequence = message.sequence;
   }
   return true;
@@ -171,7 +176,8 @@ function validTradeMessages(messages) {
 
 /** Cross-record membership and consent invariants supplement the closed field schemas. */
 export function validTradeEvent(value) {
-  if (!validTradeParticipants(value) || !validTradeMessages(value.messages)) return false;
+  if (!validTradeParticipants(value) || !validTradeMessages(value.messages))
+    return false;
   const terminal = TRADE_TERMINAL_STATES.includes(value.state);
   if (terminal !== (value.result !== null)) return false;
   return !terminal || validTerminalResult(value);
@@ -185,12 +191,14 @@ function validTerminalResult(value) {
     result.revision !== value.revision ||
     !Array.isArray(result.participantIds) ||
     result.participantIds.length !== 2
-  )
-    {return false;}
+  ) {
+    return false;
+  }
   if (
     result.participantIds.some((id, index) => id !== value.participants[index])
-  )
-    {return false;}
+  ) {
+    return false;
+  }
   switch (value.state) {
     case "committed":
       return result.code === "trade-completed";

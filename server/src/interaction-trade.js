@@ -609,8 +609,9 @@ export function sweepTrade(world, room, now) {
 export async function executeTrade(actor, message, world) {
   let room = null;
   try {
-    if (message.action.kind === "trade.invite")
-      {return invite(actor, message, world);}
+    if (message.action.kind === "trade.invite") {
+      return invite(actor, message, world);
+    }
     room = getRoom(actor, message, world);
     switch (message.action.kind) {
       case "trade.answer":

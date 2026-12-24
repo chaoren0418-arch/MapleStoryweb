@@ -63,15 +63,17 @@ export class NativeTrade {
       (event.tradeId !== this.event.tradeId ||
         event.revision < this.event.revision ||
         (this.terminal && !TRADE_TERMINAL_STATES.includes(event.state)))
-    )
-      {return;}
+    ) {
+      return;
+    }
     this.event = event;
     this.state = STATES[event.state] ?? event.state;
     this.stores = event.participants.map((id) => {
       const member = event.members.find((entry) => entry.id === id);
       const offer = event.offers.find((entry) => entry.ownerId === id);
-      if (!member || !offer)
-        {throw new Error("Trade participant view is unavailable.");}
+      if (!member || !offer) {
+        throw new Error("Trade participant view is unavailable.");
+      }
       return {
         id,
         profile: {
@@ -100,8 +102,9 @@ export class NativeTrade {
       (this.result.code === "trade-cancelled" ||
         this.result.code === "trade-declined") &&
       this.result.side === side
-    )
-      {return null;}
+    ) {
+      return null;
+    }
     return { ...this.result, ...tradeOutcomePresentation(this.result, side) };
   }
   item(entry) {
@@ -198,8 +201,9 @@ export class NativeTrade {
     if (side !== this.selfSide()) {
       refuse("NOT_ALLOWED", "You cannot act for another trade participant.");
     }
-    if (this.pending || this.prompting)
-      {refuse("CHARACTER_BUSY", "A trade request or dialog is pending.");}
+    if (this.pending || this.prompting) {
+      refuse("CHARACTER_BUSY", "A trade request or dialog is pending.");
+    }
     if (
       editable &&
       (this.state !== "open" || this.event.offers[side].confirmed)
@@ -295,8 +299,9 @@ export class NativeTrade {
       refuse("trade-item-offered", "This item is already offered.");
     }
     const item = this.owner.inventory.item(proposal.uid);
-    if (!item)
-      {refuse("trade-item-missing", "The selected inventory item is missing.");}
+    if (!item) {
+      refuse("trade-item-missing", "The selected inventory item is missing.");
+    }
     return item;
   }
   async offerItem(side, proposal) {
@@ -432,8 +437,12 @@ export class NativeTrade {
     return this.run({ kind: "trade.chat", tradeId: this.event.tradeId, text });
   }
   receiveResult(value) {
-    if (value?.kind !== "trade.result" || value.tradeId !== this.event.tradeId)
-      {return;}
+    if (
+      value?.kind !== "trade.result" ||
+      value.tradeId !== this.event.tradeId
+    ) {
+      return;
+    }
     const states = {
       "trade-completed": "committed",
       "trade-declined": "declined",

@@ -274,11 +274,13 @@ export class SkillSummons {
   }
 
   contactOverlaps(target, body) {
-    return !( !body.active ||
+    return !(
+      !body.active ||
       target.x < body.left ||
       target.x >= body.right ||
       target.y < body.top ||
-      target.y > body.bottom );
+      target.y > body.bottom
+    );
   }
 
   stop(record) {

@@ -33,14 +33,16 @@ function playerAt(scene, x, y) {
     throw new Error("Player selection exceeds the resident entity limit.");
   }
   for (const view of scene.views.values()) {
-    if (view.entity.kind !== "player" || !view.animation.container.visible) continue;
+    if (view.entity.kind !== "player" || !view.animation.container.visible)
+      continue;
     const bounds = view.animation.container.getBounds();
     if (
       x < bounds.x ||
       x >= bounds.x + bounds.width ||
       y < bounds.y ||
       y >= bounds.y + bounds.height
-    ) continue;
+    )
+      continue;
     const z = view.animation.container.zIndex;
     if (z >= depth) {
       selected = view.entity.id;
@@ -62,8 +64,9 @@ export class NativeSocialPeers {
     return this.selected?.id ?? null;
   }
   selectedStore() {
-    if (!this.selected)
-      {throw new Error("Select an available server character first.");}
+    if (!this.selected) {
+      throw new Error("Select an available server character first.");
+    }
     return this.selected.id === this.owner.store.id
       ? this.owner.store
       : this.selected;
@@ -86,18 +89,24 @@ export class NativeSocialPeers {
     });
     const outcome = nativeOutcome(receipt);
     if (!outcome.ok) return outcome;
-    if (receipt.value?.kind !== "social.peer" || receipt.value.targetId !== id)
-      {throw new Error("The server returned a different selected character.");}
+    if (
+      receipt.value?.kind !== "social.peer" ||
+      receipt.value.targetId !== id
+    ) {
+      throw new Error("The server returned a different selected character.");
+    }
     const view = await this.social.waitForProjection(
       receipt.value.projectionId,
     );
-    if (token !== this.request || this.social.closed)
-      {return { ok: false, code: "cancelled" };}
-    if (view.selectedPeer?.identity.id !== id)
-      {return {
+    if (token !== this.request || this.social.closed) {
+      return { ok: false, code: "cancelled" };
+    }
+    if (view.selectedPeer?.identity.id !== id) {
+      return {
         ok: false,
         reason: "The selected public character is no longer available.",
-      };}
+      };
+    }
     this.selected = peerStore(view.selectedPeer);
     const panel = await this.owner.ui.open("UserInfo");
     panel.localRefresh();
@@ -120,10 +129,12 @@ export class NativeSocialPeers {
     return Boolean(this.selected && this.selectedStore().profile === profile);
   }
   async openFamily(profile) {
-    if (!this.sameSelection(profile))
-      {return { ok: false, reason: "The selected character changed." };}
-    if (this.selected.id !== this.owner.store.id)
-      {return this.openFamilyTree(this.selected.id);}
+    if (!this.sameSelection(profile)) {
+      return { ok: false, reason: "The selected character changed." };
+    }
+    if (this.selected.id !== this.owner.store.id) {
+      return this.openFamilyTree(this.selected.id);
+    }
     await this.owner.ui.open("Family");
     return { ok: true };
   }
@@ -131,8 +142,9 @@ export class NativeSocialPeers {
     if (
       !this.sameSelection(profile) ||
       this.selected.id === this.owner.store.id
-    )
-      {return { ok: false, reason: "Select another available character." };}
+    ) {
+      return { ok: false, reason: "Select another available character." };
+    }
     return this.social.execute("party.invite", { targetId: this.selected.id });
   }
   async giftWish(profile, sn) {
@@ -140,11 +152,12 @@ export class NativeSocialPeers {
       !this.sameSelection(profile) ||
       this.selected.id === this.owner.store.id ||
       !profile.cash.wishlist.includes(sn)
-    )
-      {return {
+    ) {
+      return {
         ok: false,
         reason: "Select another character's public wish-list item.",
-      };}
+      };
+    }
     const name = profile.name,
       targetId = this.selected.id;
     const panel = await this.owner.ui.open("CashShop");
@@ -165,8 +178,9 @@ export class NativeSocialPeers {
     return result;
   }
   async togglePartyHP(enabled) {
-    if (enabled && !this.owner.store.profile.social.party)
-      {return { ok: false, reason: "The character is not in a party." };}
+    if (enabled && !this.owner.store.profile.social.party) {
+      return { ok: false, reason: "The character is not in a party." };
+    }
     if (enabled) await this.owner.ui.open("PartyHP");
     else this.owner.ui.close("PartyHP", true);
     return { ok: true };
@@ -176,8 +190,9 @@ export class NativeSocialPeers {
   }
   socialPortrait({ layer, member, x, y }) {
     const participant = this.social.getParticipant(member.id);
-    if (!participant)
-      {throw new Error("The server has not published this Messenger member.");}
+    if (!participant) {
+      throw new Error("The server has not published this Messenger member.");
+    }
     const portrait = this.portrait(layer, { x, y, id: participant.id });
     portrait.useSurfaceClock();
     portrait.refresh(participant.profile).catch((error) => {

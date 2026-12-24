@@ -399,11 +399,7 @@ export function drawGuildEditor(state) {
       label: t.guild.disband,
       enabled: () => admitted(state, "guild.disband"),
       action: () =>
-        confirmSocial(
-          state,
-          "guild.disband",
-          t.guild.disbandConfirm,
-        ),
+        confirmSocial(state, "guild.disband", t.guild.disbandConfirm),
     });
   }
   socialButton(state, {

@@ -56,8 +56,9 @@ export function admitPickupEffect(effect, context) {
 /** Detached draft only; dormant conditions never apply recovery or unsupported partial effects. */
 export function applyPickupVitals(draft, effect, context) {
   admitPickupEffect(effect, context);
-  if (itemConditionsMatch(effect.conditions, context))
-    {applyItemVitals(draft, effect.values);}
+  if (itemConditionsMatch(effect.conditions, context)) {
+    applyItemVitals(draft, effect.values);
+  }
 }
 
 /** Field-owned adapter over SkillSystem.effects, never another buff engine.

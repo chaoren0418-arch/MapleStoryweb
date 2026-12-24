@@ -71,8 +71,9 @@ function quote(actor, message, world) {
 
 export async function executeCash(actor, message, world) {
   admitCash(actor, message, world);
-  if (message.action.kind === "cash.recipients")
-    {return recipients(actor, message, world);}
+  if (message.action.kind === "cash.recipients") {
+    return recipients(actor, message, world);
+  }
   if (message.action.kind === "cash.quote") return quote(actor, message, world);
   const request = message.action;
   const ids = [actor.id];

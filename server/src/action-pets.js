@@ -31,7 +31,11 @@ function admitPetUse(actor, action, world) {
     item.slot < 0 ||
     (action.target &&
       (action.target.kind !== "entity" || action.target.entityId !== actor.id))
-  ) reject("NOT_ALLOWED", "Pet activation requires an owned inventory self-use item.");
+  )
+    reject(
+      "NOT_ALLOWED",
+      "Pet activation requires an owned inventory self-use item.",
+    );
   if (!actor.skills?.utilityController.pets || actor.skillPreparing)
     reject("NOT_ALLOWED", "The original pet controller is unavailable.");
   return item;

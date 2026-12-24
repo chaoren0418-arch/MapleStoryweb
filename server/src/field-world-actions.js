@@ -127,18 +127,19 @@ export function bindActorWorldActions(actor, prepared) {
 }
 
 export async function executeWorldAction(actor, message, world) {
-  if (actor.worldActionFace !== actor.profile.appearance.face)
-    {await prepareActorWorldActions(world, actor);}
+  if (actor.worldActionFace !== actor.profile.appearance.face) {
+    await prepareActorWorldActions(world, actor);
+  }
   admitActor(actor, world, message.fieldEpoch);
   const actions = actor.worldActions;
   if (!actions) throw protocolError("CONTENT_MISMATCH");
   const request = message.action;
   let accepted;
-  if (request.kind === "expression.use")
-    {accepted = actions.emote(request.expression);}
-  else if (request.kind === "expression.cash")
-    {accepted = actions.useCashExpression(request.templateId);}
-  else if (request.kind === "seat.toggle") accepted = actions.sit();
+  if (request.kind === "expression.use") {
+    accepted = actions.emote(request.expression);
+  } else if (request.kind === "expression.cash") {
+    accepted = actions.useCashExpression(request.templateId);
+  } else if (request.kind === "seat.toggle") accepted = actions.sit();
   else throw protocolError("INVALID_MESSAGE");
   if (!accepted) {
     const reason = actions.lastResult?.reason ?? "Character action unavailable";
@@ -157,8 +158,9 @@ export async function executeWorldAction(actor, message, world) {
 /** Called immediately before authoritative movement, using shared held-input fields. */
 export function beforeWorldPhysics(world, actor) {
   actor.worldActions?.beforePhysics(actor.input);
-  if (actor.expression && actor.expression.expiresAt <= world.now)
-    {actor.expression = null;}
+  if (actor.expression && actor.expression.expiresAt <= world.now) {
+    actor.expression = null;
+  }
 }
 export function clearActorSeat(actor) {
   if (actor.simulation?.seat) setSimulationSeat(actor.simulation, null);

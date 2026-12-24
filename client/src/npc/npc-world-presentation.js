@@ -127,7 +127,11 @@ export class NpcWorldPresentation {
     slot.speech = new SpeechBubbles(this.options.app, this.options.services);
     slot.speech.setScene(this.scene);
     slot.speech.prepareNpc(this.skin, skin);
-    slot.lines = this.prepareLines(slot.speech, authored.lines, override?.lines);
+    slot.lines = this.prepareLines(
+      slot.speech,
+      authored.lines,
+      override?.lines,
+    );
     for (let index = 0; index < authored.actions.length; index++) {
       slot.actions[index].lines = this.prepareLines(
         slot.speech,

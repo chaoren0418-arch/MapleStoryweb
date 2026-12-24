@@ -10,11 +10,13 @@ export class WorldAnimation {
     this.container = { visible: entity.visible };
     this.actions = new Map();
     const entries = Object.entries(entity.actions);
-    if (entries.length > 65536)
-      {throw new Error("Authored action bound exceeded");}
+    if (entries.length > 65536) {
+      throw new Error("Authored action bound exceeded");
+    }
     for (const [name, frames] of entries) {
-      if (!frames.length || frames.length > 1024)
-        {throw new Error("Authored frame bound exceeded");}
+      if (!frames.length || frames.length > 1024) {
+        throw new Error("Authored frame bound exceeded");
+      }
       this.actions.set(name, compileAction(frames, textures));
     }
     this.action = null;
