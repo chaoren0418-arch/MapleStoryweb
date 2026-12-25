@@ -127,6 +127,8 @@ MySQL 8(HikariCP 連線池)
 
 ## 5. 分階段路線圖(Roadmap)
 
+> **開工指令見 [phase1-kickoff.md](refactor/phase1-kickoff.md)**(給 duet 等執行工具的 Phase 1 進入點)。
+
 ### Phase 0 — 準備與研讀(動工即做)
 - **P0.1** 開新 repo、基本骨架(前端 PixiJS、後端 Java、設定檔、`start.bat`)。
 - **P0.2** 研讀 TWMSv113:封包 opcode 表、加解密、實體/地圖/角色模型、2635 腳本載入方式;產出「協定與資料模型備忘」。
