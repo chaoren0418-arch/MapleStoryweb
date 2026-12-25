@@ -8,7 +8,7 @@
 ## 1. 動機與目標
 
 - **去除「開奇怪環境」**:不要 Docker Desktop、不要 Node runtime 心智負擔;嚮往「編譯完直接跑」(參考 `D:\石器web`)。
-- **前端大範圍重做**:現有前端場景解析度被訂死、難縮放;舊 UI 圖小、高解析放大糊,體驗差。
+- **前端大範圍重做**:現有前端大螢幕下 UI 極小、舊 UI 圖放大糊,體驗差(**真實成因見 §3.2**:UI 縮放封頂 + zoom 寫死,**非相機訂死**)。
 - **完整台版、零翻譯、資料不混亂**:以台版 v113 原生資料為基底,從源頭即繁中。
 - 使用者明示**不怕工作量大**,接受近乎重建。
 
@@ -50,9 +50,10 @@ MySQL 8(HikariCP 連線池)
 
 ### 3.2 前端(瀏覽器客戶端)
 - **世界層(PixiJS v8)**:載入台版 v113 原始 sprite(地圖/人物/怪/NPC/道具/特效);nearest 取樣;**相機解析度策略**=浮動邏輯解析度(大螢幕看更多)或整數 zoom(像素完美)二擇一(Phase 1 先做浮動、保留切換);DPR-aware、鋪滿視口。
+  > **解析度痛點真因**([frontend-arch.md](refactor/frontend-arch.md) 實證):場景相機**並未**訂死在 800×600(`camera.js` followCamera 已泛化、`browser-surface.js` 已 resize 到視口)。真因=(1) UI 根縮放被 `Math.min(1, w/800, h/600)` **封頂**(`game-ui.js:1755`/`login.js:1812`)→ 大螢幕 UI 不放大、顯得極小(**主凶**);(2) `WORLD_ZOOM=2` 寫死(`browser-surface.js:19`);(3) UI 是 Canvas2D 點陣圖、放大就糊。要解的是「zoom 可設定+響應式、UI 可超過 1× 且解析度無關(改 DOM/CSS)」,**非「解開相機」**。
 - **UI 層(DOM/CSS)**:視窗/背包/商店/HUD/按鈕全自繪;**9-slice** 視窗框(任意尺寸不糊)、**MSDF/bitmap 字型**(任意大小清晰)、繁中原生、主題化 CSS。疊在世界 canvas 之上,座標與世界層解耦。
 - **資產載入器**:按需向資產服務要 `.nx`/我方格式,**Service Worker + Cache API / IndexedDB 快取**(只抓一次);預抓當前地圖鄰近資源。
-- **協定層**:實作台版 v113 **原生封包協定 + 加解密**(見 §3.5),把伺服器狀態轉為世界/UI 更新。輸入→送封包→等伺服器授權→套用。
+- **協定層**:實作**自訂協定**(見 §3.5、[protocol-design.md](refactor/protocol-design.md)),把伺服器狀態轉為世界/UI 更新。輸入→送訊息→等伺服器授權→套用。
 - 音效:原始 Sound.wz BGM/SFX,WebAudio。
 
 ### 3.3 後端(Java 權威伺服器)
@@ -65,7 +66,7 @@ MySQL 8(HikariCP 連線池)
 
 ### 3.4 資料與資產(皆來自台版 v113 `.wz`)
 - **伺服器資料**:v113 `.wz` → `wztosql`/`WzXML` → MySQL / 記憶體(TWMS 既有路徑)。
-- **客戶端視覺資產**:v113 `.wz` → **我方萃取管線**(重用 `openms/client/tools/extract.js` 等,指向 `參考資源\v113`)→ generated 視覺格式 → 串流交付。
+- **客戶端視覺資產**:v113 `.wz` → **我方萃取管線**(重用 `openms/client/tools/extract.js` 等,指向 `參考資源\v113`)→ generated 視覺格式 → 串流交付。**近乎現成**:僅需 `new WzArchive(path, 113)` + 讀取包進 `withWzIV("b97d63e9", …)`(`tms-strings.js` 已有範本);見 [asset-pipeline-v113.md](refactor/asset-pipeline-v113.md)。
 - **文字**:v113 `String.wz` 本身即繁中 → **零翻譯層**(這是選 v113 的核心紅利)。
 
 ### 3.5 網路與協定 ★關鍵細節
@@ -182,6 +183,9 @@ MySQL 8(HikariCP 連線池)
 - **多服模型對映**:TWMS World/ChannelServer/`auth_server_*` 與本案「單一世界+多頻道」擴展如何對映(見 server-twms.md §9)。
 - **相機策略**:浮動解析度 vs 整數 zoom(Phase 1 先浮動,保留切換)。
 - **序列化 IDL**:FlatBuffers/Protobuf/自寫 待小 PoC(見 protocol-design.md §5)。
+- **v113 IV 全檔驗證**:`b97d63e9` 僅對 `String.wz` 實證,其餘 `.wz` 需實萃確認(asset-pipeline-v113.md 待深入 #1,最高優先)。
+- **繁中 overlay 退役**:走 v113 後 `--tms-strings`/`--tms-ui` 是否可退(字串直接來自 v113 `String.wz`;待驗證)。
+- **世界層 CJK 高頻文字**:傷害數字等用 DOM overlay 投影的量需 PoC(frontend-arch.md 待深入)。
 - 擱置(非主線):本機 34 個 `claude/*` 分支清理(暫停、未刪);v83 generated 大檔備份(走 v113 後優先度降低)。
 
 ---
@@ -232,8 +236,8 @@ C++→Emscripten + `.nx` 資產 + **LazyFS(WS 按需串流 + 瀏覽器快取)** 
 |---|---|---|
 | ✅ [`protocol-design.md`](refactor/protocol-design.md) | **自訂協定**設計:訊息清單(登入/頻道/進圖/移動/實體同步/戰鬥/對話/商店/交易…)、序列化格式、版本化、client↔server 共用 schema;對照=TWMS 各 handler 現在送了哪些遊戲事件 | TWMS `src/handling/*/handler`、`src/server/*` |
 | ✅ [`server-twms.md`](refactor/server-twms.md) | TWMS 模組圖、實體/地圖/生怪/掉寶模型、2635 腳本(Nashorn)載入與 API、MySQL schema(`sql/testms.sql`,106 表)、Netty(非 MINA)→WebSocket 改造點、HikariCP 接法 | `參考資源\TWMSv113\src`、`sql`、`scripts` |
-| `asset-pipeline-v113.md` | `extract.js` 等工具指向 v113 的改動、recipe、generated 格式、串流打包、`.nx`/我方格式取捨 | `openms\client\tools`、`參考資源\v113` |
-| `frontend-arch.md` | PixiJS v8 世界層結構、相機/解析度策略、DOM/CSS UI 設計系統(9-slice/MSDF/主題/逐窗元件清單)、載入器與快取 | `openms\client\src`、`D:\RO倖存者`、PixiJS v8 docs |
-| `cloud-dev.md` | Codespaces/VM devcontainer、rclone 拉 Drive、MySQL 起法、cloudflared、一鍵腳本 | — |
+| ✅ [`asset-pipeline-v113.md`](refactor/asset-pipeline-v113.md) | `extract.js` 等工具指向 v113 的改動、recipe、generated 格式、串流打包、`.nx`/我方格式取捨 | `openms\client\tools`、`參考資源\v113` |
+| ✅ [`frontend-arch.md`](refactor/frontend-arch.md) | PixiJS v8 世界層結構、相機/解析度策略(真因=UI 封頂+zoom 寫死)、DOM/CSS UI 設計系統(9-slice/MSDF/主題/逐窗元件清單)、載入器與快取 | `openms\client\src`、`D:\RO倖存者`、PixiJS v8 docs |
+| ✅ [`cloud-dev.md`](refactor/cloud-dev.md) | Codespaces/VM devcontainer、rclone 拉 Drive、MySQL 起法、cloudflared、一鍵腳本 | — |
 
-**狀態**:`server-twms.md`、`protocol-design.md` **已完成(2026-12-25)**——子任務平行研讀 TWMS/L1J 產出,主對話已核實關鍵事實(Netty 非 MINA、Nashorn、opcode 執行期外掛、wire seam)。其餘三份(`asset-pipeline-v113.md`、`frontend-arch.md`、`cloud-dev.md`)待做。
+**狀態**:**五份深入文件全部完成(2026-12-25)**,皆由子任務研讀碼庫產出、主對話核實關鍵事實後納入。關鍵更正:(1) TWMS 網路已是 **Netty 非 MINA**;(2) 腳本 **Nashorn**(JDK15+ 風險);(3) opcode 執行期外掛→只有名稱是穩定語意;(4) **v113 萃取近乎現成**(`version=113`+IV `b97d63e9`);(5) **解析度痛點真因=UI 縮放封頂 + `WORLD_ZOOM` 寫死,非相機訂死**(見 §3.2)。
